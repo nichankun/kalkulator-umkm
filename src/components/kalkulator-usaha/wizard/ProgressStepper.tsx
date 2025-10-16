@@ -7,7 +7,6 @@ export type StepKey = "step1" | "step2" | "step3" | "step4" | "step5";
 
 export function ProgressStepper({
   step,
-  setStep,
 }: {
   step: StepKey;
   setStep: React.Dispatch<React.SetStateAction<StepKey>>;

@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,43 @@ const formatDisplay = (val: string) => {
   return Number(raw).toLocaleString("id-ID");
 };
 
+// ---- minimal types (sesuai shape yang dipakai di file ini) ----
+type FieldState<V> = {
+  value: V;
+  meta?: { errors?: string[] };
+};
+
+type FieldApiLike<V> = {
+  state: FieldState<V>;
+  handleChange: (value: V) => void;
+};
+
+type FieldArrayApiLike<T> = {
+  state: { value: T[] };
+  removeValue: (index: number) => void;
+  pushValue: (item: T) => void;
+};
+
+type FieldComponent = (<V>(props: {
+  name: string;
+  children: (field: FieldApiLike<V>) => React.ReactNode;
+}) => React.ReactElement) &
+  (<T>(props: {
+    name: string;
+    mode: "array";
+    children: (fa: FieldArrayApiLike<T>) => React.ReactNode;
+  }) => React.ReactElement);
+
+type FormLike = { Field: FieldComponent };
+
+type CapitalItem = { name: string; price: number };
+type HppItem = { name: string; cost: number };
+type OpexItem = { name: string; price: number };
+type EditorArrayItem = CapitalItem | HppItem | OpexItem;
+
+type EditorArrayName = "capitalItems" | "hppItems" | "opexItems";
+type NumberKey = "price" | "cost";
+
 export function EditorArray({
   form,
   name,
@@ -19,10 +57,10 @@ export function EditorArray({
   title,
   subtitle,
 }: {
-  form: any;
-  name: "capitalItems" | "hppItems" | "opexItems";
+  form: FormLike;
+  name: EditorArrayName;
   headers: [string, string];
-  numberKey: "price" | "cost";
+  numberKey: NumberKey;
   title: string;
   subtitle?: string;
 }) {
@@ -46,24 +84,28 @@ export function EditorArray({
           <div />
 
           <form.Field name={name} mode="array">
-            {(fieldArray: any) => (
+            {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
               <>
-                {fieldArray.state.value.map((_: any, idx: number) => (
+                {fieldArray.state.value.map((_, idx) => (
                   <div key={idx} className="contents">
                     {/* 🏷️ Nama Item */}
                     <div>
                       <form.Field name={`${name}.${idx}.name`}>
-                        {(field: any) => (
+                        {(field: FieldApiLike<string | undefined>) => (
                           <FieldWrapper>
                             <Input
                               value={field.state.value ?? ""}
-                              onChange={(e) => {
-                                field.handleChange(e.target.value);
-                              }}
+                              onChange={(e) =>
+                                field.handleChange(e.target.value)
+                              }
                               placeholder="Nama item"
                               autoComplete="off"
                             />
-                            <FieldError errors={field.state.meta.errors} />
+                            <FieldError
+                              errors={field.state.meta?.errors?.map((err) => ({
+                                message: err,
+                              }))}
+                            />
                           </FieldWrapper>
                         )}
                       </form.Field>
@@ -72,7 +114,7 @@ export function EditorArray({
                     {/* 💸 Harga / Biaya realtime */}
                     <div>
                       <form.Field name={`${name}.${idx}.${numberKey}`}>
-                        {(field: any) => {
+                        {(field: FieldApiLike<number | undefined>) => {
                           const current = field.state.value ?? "";
                           const valueAsString =
                             current === 0 ? "" : String(current);
@@ -96,18 +138,18 @@ export function EditorArray({
                                     .replace(/\./g, "")
                                     .replace(/[^\d]/g, "");
                                   const num = raw ? Number(raw) : undefined;
-
-                                  // ✅ langsung trigger perubahan saat ngetik
                                   field.handleChange(num);
-
-                                  // ✅ tetap tampilkan format ribuan realtime
                                   e.currentTarget.value =
                                     formatDisplay(display);
                                 }}
                                 placeholder="0"
                                 autoComplete="off"
                               />
-                              <FieldError errors={field.state.meta.errors} />
+                              <FieldError
+                                errors={field.state.meta?.errors?.map(
+                                  (err) => ({ message: err })
+                                )}
+                              />
                             </FieldWrapper>
                           );
                         }}
@@ -135,17 +177,17 @@ export function EditorArray({
 
       {/* ➕ Tambah baris */}
       <form.Field name={name} mode="array">
-        {(fieldArray: any) => (
+        {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
           <Button
             type="button"
             variant="secondary"
-            onClick={() =>
-              fieldArray.pushValue(
+            onClick={() => {
+              const newItem: EditorArrayItem =
                 numberKey === "price"
                   ? { name: "", price: 0 }
-                  : { name: "", cost: 0 }
-              )
-            }
+                  : { name: "", cost: 0 };
+              fieldArray.pushValue(newItem);
+            }}
           >
             <Plus className="mr-2 h-4 w-4" /> Tambah Baris
           </Button>

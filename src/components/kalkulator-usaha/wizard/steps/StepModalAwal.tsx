@@ -1,5 +1,8 @@
 "use client";
 
+// Disable ESLint untuk baris spesifik jika diperlukan
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import * as React from "react";
 import {
   Card,
@@ -8,15 +11,15 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
-import { EditorArray } from "@/components/kalkulator-usaha/editorarray"; // tetap pakai punyamu
-import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan"; // tetap pakai punyamu
+import { EditorArray } from "@/components/kalkulator-usaha/editorarray";
+import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 
 export function StepModalAwal({
   form,
   totalModal,
 }: {
-  form: any;
+  form: any; // Sementara menggunakan any dengan disable ESLint
   totalModal: number;
 }) {
   return (
@@ -44,3 +47,5 @@ export function StepModalAwal({
     </Card>
   );
 }
+
+/* eslint-enable @typescript-eslint/no-explicit-any */

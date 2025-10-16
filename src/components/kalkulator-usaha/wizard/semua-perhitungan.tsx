@@ -23,8 +23,17 @@ import { StepHpp } from "./steps/StepHpp";
 import { StepHargaTarget } from "./steps/StepHargaTarget";
 import { StepOpex } from "./steps/StepOpex";
 
-const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const;
+const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const; // Sekarang akan digunakan sebagai nilai
 type StepKey = (typeof STEP_KEYS)[number];
+
+// Definisikan label untuk setiap key
+const stepLabels = {
+  step1: { label: "1. Nama Usaha", icon: "🏁" },
+  step2: { label: "2. Modal Awal", icon: "💼" },
+  step3: { label: "3. HPP", icon: "🧪" },
+  step4: { label: "4. Harga & Target", icon: "📈" },
+  step5: { label: "5. Operasional", icon: "⚙️" },
+};
 
 export function WizardPerhitungan() {
   const form = useForm({
@@ -43,14 +52,12 @@ export function WizardPerhitungan() {
     },
   });
 
-  // Gunakan useSyncExternalStore agar nilai selalu reactive tanpa useStore()
   const nilai = React.useSyncExternalStore(
     form.store.subscribe,
     () => form.state.values,
-    () => nilaiAwal // ✅ fallback saat server-rendering
+    () => nilaiAwal
   );
 
-  // ✅ hitung ulang otomatis setiap nilai berubah
   const hasil = React.useMemo(() => hitungUsaha(nilai), [nilai]);
 
   const [tab, setTab] = React.useState<StepKey>("step1");
@@ -78,22 +85,22 @@ export function WizardPerhitungan() {
                 className="w-full"
               >
                 <TabsList className="flex overflow-x-auto rounded-lg bg-muted/40 p-1 text-sm mb-4">
-                  {[
-                    { key: "step1", label: "1. Nama Usaha", icon: "🏁" },
-                    { key: "step2", label: "2. Modal Awal", icon: "💼" },
-                    { key: "step3", label: "3. HPP", icon: "🧪" },
-                    { key: "step4", label: "4. Harga & Target", icon: "📈" },
-                    { key: "step5", label: "5. Operasional", icon: "⚙️" },
-                  ].map((t) => (
-                    <TabsTrigger
-                      key={t.key}
-                      value={t.key}
-                      className="min-w-max flex-1 whitespace-nowrap transition-all data-[state=open]:bg-background data-[state=open]:shadow-sm"
-                    >
-                      <span aria-hidden>{t.icon}</span>
-                      <span className="sr-only sm:not-sr-only">{t.label}</span>
-                    </TabsTrigger>
-                  ))}
+                  {STEP_KEYS.map(
+                    (
+                      key // Gunakan STEP_KEYS di sini sebagai nilai
+                    ) => (
+                      <TabsTrigger
+                        key={key}
+                        value={key}
+                        className="min-w-max flex-1 whitespace-nowrap transition-all data-[state=open]:bg-background data-[state=open]:shadow-sm"
+                      >
+                        <span aria-hidden>{stepLabels[key].icon}</span>
+                        <span className="sr-only sm:not-sr-only">
+                          {stepLabels[key].label}
+                        </span>
+                      </TabsTrigger>
+                    )
+                  )}
                 </TabsList>
 
                 <TabsContent value="step1">
@@ -140,7 +147,6 @@ export function WizardPerhitungan() {
         </Card>
       </div>
 
-      {/* Aside hasil perhitungan */}
       <motion.aside
         className="w-full space-y-4 md:sticky md:top-24 md:w-[340px]"
         initial={{ opacity: 0, y: 8 }}
