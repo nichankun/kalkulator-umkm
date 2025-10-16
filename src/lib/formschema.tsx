@@ -1,4 +1,3 @@
-// src/lib/formschema.ts
 import { z } from "zod";
 
 // 🔢 Primitif umum
@@ -23,8 +22,7 @@ export const skemaFormulir = z
           })
           .strict()
       )
-      .default([])
-      .transform((v) => v ?? []),
+      .default([]),
 
     hppItems: z
       .array(
@@ -35,8 +33,7 @@ export const skemaFormulir = z
           })
           .strict()
       )
-      .default([])
-      .transform((v) => v ?? []),
+      .default([]),
 
     outputPerBatch: z.coerce
       .number()
@@ -58,32 +55,20 @@ export const skemaFormulir = z
           })
           .strict()
       )
-      .default([])
-      .transform((v) => v ?? []),
+      .default([]),
   })
-  .strict(); // 🚨 Tolak field tak dikenal
+  .strict();
 
 export type NilaiFormulir = z.infer<typeof skemaFormulir>;
 
-// 📊 Nilai awal simulasi (dijaga ketat)
-export const nilaiAwal = {
-  bizName: "Bakso Awan Cerah",
-  capitalItems: [
-    { name: "Kompor gas", price: 600_000 },
-    { name: "Panci besar", price: 250_000 },
-  ],
-  hppItems: [
-    { name: "Daging sapi (per batch)", cost: 220_000 },
-    { name: "Tepung & bumbu (per batch)", cost: 60_000 },
-    { name: "Kemasan (cup/mangkuk) per batch", cost: 30_000 },
-  ],
-  outputPerBatch: 100,
-  price: 12_000,
-  targetPerDay: 60,
-  daysPerMonth: 26,
-  opexItems: [
-    { name: "Gas & listrik", price: 250_000 },
-    { name: "Transportasi", price: 200_000 },
-    { name: "Sewa lapak", price: 500_000 },
-  ],
-} satisfies NilaiFormulir;
+// 📊 Nilai awal bersih: semua kosong / nol
+export const nilaiAwal: NilaiFormulir = {
+  bizName: "",
+  capitalItems: [],
+  hppItems: [],
+  outputPerBatch: 1,
+  price: 0,
+  targetPerDay: 0,
+  daysPerMonth: 30,
+  opexItems: [],
+};

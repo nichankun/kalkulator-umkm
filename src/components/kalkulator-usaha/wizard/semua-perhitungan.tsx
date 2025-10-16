@@ -15,6 +15,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProgressStepper } from "./ProgressStepper";
 import { nilaiAwal, skemaFormulir } from "@/lib/formschema";
+import { hitungUsaha } from "@/lib/hitungusaha";
 import { HasilPerhitungan } from "../hasilperhitungan";
 import { StepIdentitas } from "./steps/StepIdentitas";
 import { StepModalAwal } from "./steps/StepModalAwal";
@@ -29,7 +30,7 @@ export function WizardPerhitungan() {
   const form = useForm({
     defaultValues: nilaiAwal,
     validators: {
-      onBlur: (values) => {
+      onChange: (values) => {
         const parsed = skemaFormulir.safeParse(values);
         if (parsed.success) return;
         const errors: Record<string, string[]> = {};
@@ -42,55 +43,23 @@ export function WizardPerhitungan() {
     },
   });
 
-  const nilai = form.state.values;
-
-  // 🧠 Perhitungan utama – tetap sama
-  const totalModal = React.useMemo(
-    () =>
-      (nilai.capitalItems ?? []).reduce((a, b) => a + Number(b.price || 0), 0),
-    [nilai.capitalItems]
+  // Gunakan useSyncExternalStore agar nilai selalu reactive tanpa useStore()
+  const nilai = React.useSyncExternalStore(
+    form.store.subscribe,
+    () => form.state.values,
+    () => nilaiAwal // ✅ fallback saat server-rendering
   );
 
-  const totalHppPerBatch = React.useMemo(
-    () => (nilai.hppItems ?? []).reduce((a, b) => a + Number(b.cost || 0), 0),
-    [nilai.hppItems]
-  );
-
-  const outputPerBatch = Math.max(1, Number(nilai.outputPerBatch) || 1);
-  const hppPerUnit = totalHppPerBatch / outputPerBatch;
-  const price = Number(nilai.price) || 0;
-  const targetPerDay = Number(nilai.targetPerDay) || 0;
-  const daysPerMonth = Number(nilai.daysPerMonth) || 0;
-
-  const labaKotorPerUnit = Math.max(0, price - hppPerUnit);
-  const unitPerBulan = targetPerDay * daysPerMonth;
-  const omzetBulanan = unitPerBulan * price;
-
-  const biayaOpexBulanan = React.useMemo(
-    () => (nilai.opexItems ?? []).reduce((a, b) => a + Number(b.price || 0), 0),
-    [nilai.opexItems]
-  );
-
-  const biayaProduksiBulanan = hppPerUnit * unitPerBulan;
-  const labaBersihBulanan = Math.max(
-    0,
-    omzetBulanan - biayaProduksiBulanan - biayaOpexBulanan
-  );
-
-  const titikBalik =
-    labaKotorPerUnit <= 0
-      ? Number.POSITIVE_INFINITY
-      : Math.ceil((totalModal + biayaOpexBulanan) / labaKotorPerUnit);
-
-  const balikModalBulan =
-    labaBersihBulanan <= 0
-      ? Number.POSITIVE_INFINITY
-      : Number((totalModal / labaBersihBulanan).toFixed(1));
+  // ✅ hitung ulang otomatis setiap nilai berubah
+  const hasil = React.useMemo(() => hitungUsaha(nilai), [nilai]);
 
   const [tab, setTab] = React.useState<StepKey>("step1");
 
   return (
-    <section className="flex flex-col-reverse gap-8 md:flex-row md:items-start">
+    <section
+      className="flex flex-col-reverse gap-8 md:flex-row md:items-start"
+      id="wizard"
+    >
       <div className="flex-1 space-y-6">
         <Card className="w-full">
           <CardHeader>
@@ -131,20 +100,23 @@ export function WizardPerhitungan() {
                   <StepIdentitas form={form} />
                 </TabsContent>
                 <TabsContent value="step2">
-                  <StepModalAwal form={form} totalModal={totalModal} />
+                  <StepModalAwal form={form} totalModal={hasil.totalModal} />
                 </TabsContent>
                 <TabsContent value="step3">
                   <StepHpp
                     form={form}
-                    totalHppPerBatch={totalHppPerBatch}
-                    hppPerUnit={hppPerUnit}
+                    totalHppPerBatch={hasil.totalHppPerBatch}
+                    hppPerUnit={hasil.hppPerUnit}
                   />
                 </TabsContent>
                 <TabsContent value="step4">
                   <StepHargaTarget form={form} />
                 </TabsContent>
                 <TabsContent value="step5">
-                  <StepOpex form={form} biayaOpexBulanan={biayaOpexBulanan} />
+                  <StepOpex
+                    form={form}
+                    biayaOpexBulanan={hasil.biayaOpexBulanan}
+                  />
                 </TabsContent>
               </Tabs>
 
@@ -168,7 +140,7 @@ export function WizardPerhitungan() {
         </Card>
       </div>
 
-      {/* Aside */}
+      {/* Aside hasil perhitungan */}
       <motion.aside
         className="w-full space-y-4 md:sticky md:top-24 md:w-[340px]"
         initial={{ opacity: 0, y: 8 }}
@@ -177,12 +149,12 @@ export function WizardPerhitungan() {
       >
         <HasilPerhitungan
           bizName={nilai.bizName}
-          revenueMonthly={omzetBulanan}
-          cogsMonthly={biayaProduksiBulanan}
-          opexMonthly={biayaOpexBulanan}
-          netProfitMonthly={labaBersihBulanan}
-          breakevenUnits={titikBalik}
-          paybackMonths={balikModalBulan}
+          revenueMonthly={hasil.omzetBulanan}
+          cogsMonthly={hasil.biayaProduksiBulanan}
+          opexMonthly={hasil.biayaOpexBulanan}
+          netProfitMonthly={hasil.labaBersihBulanan}
+          breakevenUnits={hasil.titikBalik}
+          paybackMonths={hasil.balikModalBulan}
         />
       </motion.aside>
     </section>

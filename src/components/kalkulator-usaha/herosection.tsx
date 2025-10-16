@@ -37,7 +37,7 @@ export function HeroSection() {
           className="w-full sm:w-auto text-base font-semibold transition-transform hover:scale-[1.03]"
           onClick={() =>
             document
-              .getElementById("kalkulator-usaha")
+              .getElementById("wizard")
               ?.scrollIntoView({ behavior: "smooth" })
           }
         >

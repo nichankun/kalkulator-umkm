@@ -5,6 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field as FieldWrapper, FieldError } from "@/components/ui/field";
 
+const formatDisplay = (val: string) => {
+  const raw = val.replace(/\./g, "").replace(/[^\d]/g, "");
+  if (!raw) return "";
+  return Number(raw).toLocaleString("id-ID");
+};
+
 export function EditorArray({
   form,
   name,
@@ -51,10 +57,9 @@ export function EditorArray({
                           <FieldWrapper>
                             <Input
                               value={field.state.value ?? ""}
-                              onChange={(e) =>
-                                field.handleChange(e.target.value)
-                              }
-                              onBlur={field.handleBlur}
+                              onChange={(e) => {
+                                field.handleChange(e.target.value);
+                              }}
                               placeholder="Nama item"
                               autoComplete="off"
                             />
@@ -64,35 +69,41 @@ export function EditorArray({
                       </form.Field>
                     </div>
 
-                    {/* 💸 Harga / Biaya (dengan titik ribuan) */}
+                    {/* 💸 Harga / Biaya realtime */}
                     <div>
                       <form.Field name={`${name}.${idx}.${numberKey}`}>
                         {(field: any) => {
-                          const rawValue = field.state.value ?? 0;
-                          const formattedValue =
-                            rawValue === 0 || rawValue === ""
-                              ? ""
-                              : Number(rawValue).toLocaleString("id-ID");
+                          const current = field.state.value ?? "";
+                          const valueAsString =
+                            current === 0 ? "" : String(current);
 
                           return (
                             <FieldWrapper>
                               <Input
                                 type="text"
                                 inputMode="numeric"
-                                pattern="[0-9]*"
                                 className="text-right"
-                                value={formattedValue}
+                                value={
+                                  valueAsString
+                                    ? Number(valueAsString).toLocaleString(
+                                        "id-ID"
+                                      )
+                                    : ""
+                                }
                                 onChange={(e) => {
-                                  const cleaned = e.target.value.replace(
-                                    /\./g,
-                                    ""
-                                  );
-                                  const num = Number(cleaned);
-                                  field.handleChange(
-                                    Number.isFinite(num) ? num : 0
-                                  );
+                                  const display = e.currentTarget.value;
+                                  const raw = display
+                                    .replace(/\./g, "")
+                                    .replace(/[^\d]/g, "");
+                                  const num = raw ? Number(raw) : undefined;
+
+                                  // ✅ langsung trigger perubahan saat ngetik
+                                  field.handleChange(num);
+
+                                  // ✅ tetap tampilkan format ribuan realtime
+                                  e.currentTarget.value =
+                                    formatDisplay(display);
                                 }}
-                                onBlur={field.handleBlur}
                                 placeholder="0"
                                 autoComplete="off"
                               />
@@ -122,7 +133,7 @@ export function EditorArray({
         </div>
       </div>
 
-      {/* ➕ Tombol tambah baris */}
+      {/* ➕ Tambah baris */}
       <form.Field name={name} mode="array">
         {(fieldArray: any) => (
           <Button
