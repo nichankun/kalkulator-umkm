@@ -44,6 +44,7 @@ export function EditorArray({
               <>
                 {fieldArray.state.value.map((_: any, idx: number) => (
                   <div key={idx} className="contents">
+                    {/* 🏷️ Nama Item */}
                     <div>
                       <form.Field name={`${name}.${idx}.name`}>
                         {(field: any) => (
@@ -63,27 +64,46 @@ export function EditorArray({
                       </form.Field>
                     </div>
 
+                    {/* 💸 Harga / Biaya (dengan titik ribuan) */}
                     <div>
                       <form.Field name={`${name}.${idx}.${numberKey}`}>
-                        {(field: any) => (
-                          <FieldWrapper>
-                            <Input
-                              type="number"
-                              inputMode="numeric"
-                              min={0}
-                              value={Number(field.state.value ?? 0)}
-                              onChange={(e) =>
-                                field.handleChange(Number(e.target.value || 0))
-                              }
-                              onBlur={field.handleBlur}
-                              className="text-right"
-                            />
-                            <FieldError errors={field.state.meta.errors} />
-                          </FieldWrapper>
-                        )}
+                        {(field: any) => {
+                          const rawValue = field.state.value ?? 0;
+                          const formattedValue =
+                            rawValue === 0 || rawValue === ""
+                              ? ""
+                              : Number(rawValue).toLocaleString("id-ID");
+
+                          return (
+                            <FieldWrapper>
+                              <Input
+                                type="text"
+                                inputMode="numeric"
+                                pattern="[0-9]*"
+                                className="text-right"
+                                value={formattedValue}
+                                onChange={(e) => {
+                                  const cleaned = e.target.value.replace(
+                                    /\./g,
+                                    ""
+                                  );
+                                  const num = Number(cleaned);
+                                  field.handleChange(
+                                    Number.isFinite(num) ? num : 0
+                                  );
+                                }}
+                                onBlur={field.handleBlur}
+                                placeholder="0"
+                                autoComplete="off"
+                              />
+                              <FieldError errors={field.state.meta.errors} />
+                            </FieldWrapper>
+                          );
+                        }}
                       </form.Field>
                     </div>
 
+                    {/* 🗑️ Hapus baris */}
                     <div className="flex items-center justify-end">
                       <Button
                         type="button"
@@ -102,6 +122,7 @@ export function EditorArray({
         </div>
       </div>
 
+      {/* ➕ Tombol tambah baris */}
       <form.Field name={name} mode="array">
         {(fieldArray: any) => (
           <Button

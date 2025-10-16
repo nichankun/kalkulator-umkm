@@ -1,16 +1,20 @@
 "use client";
 
-export function BarisRingkasan({
-  label,
-  value,
-}: {
+import * as React from "react";
+
+interface BarisRingkasanProps {
   label: string;
   value: string;
-}) {
+}
+
+export function BarisRingkasan({ label, value }: BarisRingkasanProps) {
   return (
-    <div className="flex items-center justify-between rounded-xl border p-3">
-      <div className="text-sm text-muted-foreground">{label}</div>
-      <div className="font-semibold">{value}</div>
-    </div>
+    <dl
+      className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2.5 text-sm"
+      aria-label={`Ringkasan ${label}`}
+    >
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="font-semibold text-foreground">{value}</dd>
+    </dl>
   );
 }

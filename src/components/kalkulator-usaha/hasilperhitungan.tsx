@@ -31,11 +31,23 @@ export function HasilPerhitungan({
   paybackMonths,
 }: HasilPerhitunganProps) {
   const safeBreakeven = Number.isFinite(breakevenUnits)
-    ? breakevenUnits.toLocaleString("id-ID")
+    ? `${breakevenUnits.toLocaleString("id-ID")} unit`
     : "—";
+
   const safePayback = Number.isFinite(paybackMonths)
-    ? paybackMonths.toLocaleString("id-ID")
+    ? `${Math.ceil(paybackMonths).toLocaleString("id-ID")} bulan`
     : "—";
+
+  // 🧠 Kesimpulan awam otomatis
+  const conclusion = React.useMemo(() => {
+    if (netProfitMonthly <= 0) {
+      return "⚠️ Usaha ini belum menghasilkan laba. Coba evaluasi harga jual atau tekan biaya produksi.";
+    }
+    if (paybackMonths !== Number.POSITIVE_INFINITY && paybackMonths < 12) {
+      return "💸 Usaha ini menguntungkan dan bisa balik modal relatif cepat 🚀";
+    }
+    return "📈 Usaha ini menguntungkan, tapi butuh waktu lebih lama untuk balik modal.";
+  }, [netProfitMonthly, paybackMonths]);
 
   return (
     <Card className="shadow-sm hover:shadow-md transition-all duration-200 border-muted/40 text-sm">
@@ -68,15 +80,30 @@ export function HasilPerhitungan({
           <StatItem label="Omzet" value={formatRupiah(revenueMonthly)} />
           <StatItem label="HPP / Bulan" value={formatRupiah(cogsMonthly)} />
           <StatItem label="Opex" value={formatRupiah(opexMonthly)} />
-          <StatItem label="Break-even" value={safeBreakeven} small />
-          <StatItem label="Payback" value={safePayback} small />
+          <StatItem
+            label="Target Terjual (balik modal)"
+            value={safeBreakeven}
+            small
+          />
+          <StatItem label="Waktu Balik Modal" value={safePayback} small />
+        </div>
+
+        {/* 📊 Kesimpulan awam */}
+        <div className="mt-3 rounded-md bg-muted/30 p-3 text-xs text-muted-foreground leading-relaxed border">
+          {conclusion}
         </div>
       </CardContent>
 
-      {/* 📘 Footer edukatif jadi bar singkat */}
-      <CardFooter className="border-t bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground flex flex-col gap-0.5">
-        <div>📌 Break-even = unit minimal agar balik modal</div>
-        <div>⏳ Payback = estimasi waktu balik modal</div>
+      {/* 📘 Footer edukatif */}
+      <CardFooter className="border-t bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground flex flex-col gap-0.5 leading-relaxed">
+        <div>
+          📌 <strong>Target Terjual (balik modal)</strong> = jumlah minimal
+          produk yang harus dijual supaya modal awal kembali.
+        </div>
+        <div>
+          ⏳ <strong>Waktu Balik Modal</strong> = waktu yang dibutuhkan sampai
+          modal usaha kamu kembali dari keuntungan bersih.
+        </div>
       </CardFooter>
     </Card>
   );

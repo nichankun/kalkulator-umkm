@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import { useForm } from "@tanstack/react-form";
-import { toast } from "sonner";
-import { ChevronRight, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { motion } from "framer-motion";
 import {
   Card,
@@ -15,8 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProgressStepper } from "./ProgressStepper";
-import { nilaiAwal, skemaFormulir, NilaiFormulir } from "@/lib/formschema";
-import { formatRupiah } from "@/lib/idr";
+import { nilaiAwal, skemaFormulir } from "@/lib/formschema";
 import { HasilPerhitungan } from "../hasilperhitungan";
 import { StepIdentitas } from "./steps/StepIdentitas";
 import { StepModalAwal } from "./steps/StepModalAwal";
@@ -24,7 +22,6 @@ import { StepHpp } from "./steps/StepHpp";
 import { StepHargaTarget } from "./steps/StepHargaTarget";
 import { StepOpex } from "./steps/StepOpex";
 
-const STORAGE_KEY = "starter-biz-calc";
 const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const;
 type StepKey = (typeof STEP_KEYS)[number];
 
@@ -32,7 +29,7 @@ export function WizardPerhitungan() {
   const form = useForm({
     defaultValues: nilaiAwal,
     validators: {
-      onSubmit: (values) => {
+      onBlur: (values) => {
         const parsed = skemaFormulir.safeParse(values);
         if (parsed.success) return;
         const errors: Record<string, string[]> = {};
@@ -43,31 +40,22 @@ export function WizardPerhitungan() {
         return errors;
       },
     },
-    onSubmit: async ({ value }) => {
-      if (typeof window === "undefined") return;
-      try {
-        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-        toast("Perhitungan tersimpan sementara ✨", {
-          position: "bottom-right",
-        });
-      } catch {
-        toast.error("Gagal menyimpan ke sessionStorage");
-      }
-    },
   });
 
   const nilai = form.state.values;
 
-  // 🧠 Perhitungan utama – logic tetap sama
+  // 🧠 Perhitungan utama – tetap sama
   const totalModal = React.useMemo(
     () =>
       (nilai.capitalItems ?? []).reduce((a, b) => a + Number(b.price || 0), 0),
     [nilai.capitalItems]
   );
+
   const totalHppPerBatch = React.useMemo(
     () => (nilai.hppItems ?? []).reduce((a, b) => a + Number(b.cost || 0), 0),
     [nilai.hppItems]
   );
+
   const outputPerBatch = Math.max(1, Number(nilai.outputPerBatch) || 1);
   const hppPerUnit = totalHppPerBatch / outputPerBatch;
   const price = Number(nilai.price) || 0;
@@ -77,31 +65,27 @@ export function WizardPerhitungan() {
   const labaKotorPerUnit = Math.max(0, price - hppPerUnit);
   const unitPerBulan = targetPerDay * daysPerMonth;
   const omzetBulanan = unitPerBulan * price;
+
   const biayaOpexBulanan = React.useMemo(
     () => (nilai.opexItems ?? []).reduce((a, b) => a + Number(b.price || 0), 0),
     [nilai.opexItems]
   );
+
   const biayaProduksiBulanan = hppPerUnit * unitPerBulan;
   const labaBersihBulanan = Math.max(
     0,
     omzetBulanan - biayaProduksiBulanan - biayaOpexBulanan
   );
+
   const titikBalik =
     labaKotorPerUnit <= 0
       ? Number.POSITIVE_INFINITY
       : Math.ceil((totalModal + biayaOpexBulanan) / labaKotorPerUnit);
+
   const balikModalBulan =
     labaBersihBulanan <= 0
       ? Number.POSITIVE_INFINITY
       : Number((totalModal / labaBersihBulanan).toFixed(1));
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const parsed = skemaFormulir.safeParse(JSON.parse(raw));
-    if (parsed.success) form.reset(parsed.data);
-  }, []);
 
   const [tab, setTab] = React.useState<StepKey>("step1");
 
@@ -118,21 +102,12 @@ export function WizardPerhitungan() {
           </CardHeader>
 
           <CardContent>
-            <form
-              id="wizard-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                form.handleSubmit();
-              }}
-              autoComplete="off"
-              noValidate
-            >
+            <form id="wizard-form" autoComplete="off" noValidate>
               <Tabs
                 value={tab}
                 onValueChange={(v) => setTab(v as StepKey)}
                 className="w-full"
               >
-                {/* ✅ Pindahkan TabsList ke sini */}
                 <TabsList className="flex overflow-x-auto rounded-lg bg-muted/40 p-1 text-sm mb-4">
                   {[
                     { key: "step1", label: "1. Nama Usaha", icon: "🏁" },
@@ -175,7 +150,8 @@ export function WizardPerhitungan() {
 
               <CardFooter className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div className="text-sm text-muted-foreground">
-                  Semua perhitungan terjadi di perangkatmu. Privasi aman. 🔒
+                  Semua perhitungan terjadi langsung di perangkatmu 💡 Tidak
+                  perlu simpan sesi.
                 </div>
                 <div className="flex w-full gap-2 md:w-auto">
                   <button
@@ -184,13 +160,6 @@ export function WizardPerhitungan() {
                     className="btn-outline flex items-center"
                   >
                     <RotateCcw className="mr-2 h-4 w-4" /> Ulangi
-                  </button>
-                  <button
-                    type="submit"
-                    form="wizard-form"
-                    className="btn-primary flex items-center"
-                  >
-                    Simpan Sesi <ChevronRight className="ml-2 h-4 w-4" />
                   </button>
                 </div>
               </CardFooter>
