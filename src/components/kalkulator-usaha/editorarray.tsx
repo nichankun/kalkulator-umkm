@@ -12,7 +12,7 @@ const formatDisplay = (val: string) => {
   return Number(raw).toLocaleString("id-ID");
 };
 
-// ---- minimal types (sesuai shape yang dipakai di file ini) ----
+// ✅ Tipe field state sederhana (sesuai TanStack Form)
 type FieldState<V> = {
   value: V;
   meta?: { errors?: string[] };
@@ -65,7 +65,8 @@ export function EditorArray({
   subtitle?: string;
 }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      {/* 🧾 Judul tabel */}
       <div>
         <h3 className="font-semibold text-lg">{title}</h3>
         {subtitle && (
@@ -73,8 +74,9 @@ export function EditorArray({
         )}
       </div>
 
+      {/* 📊 Tabel daftar item */}
       <div className="overflow-x-auto rounded-xl border bg-muted/5 p-3">
-        <div className="grid grid-cols-[minmax(0,1fr)_140px_40px] gap-2 items-center">
+        <div className="grid grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-center">
           <div className="text-sm font-medium text-muted-foreground">
             {headers[0]}
           </div>
@@ -86,6 +88,11 @@ export function EditorArray({
           <form.Field name={name} mode="array">
             {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
               <>
+                {fieldArray.state.value.length === 0 && (
+                  <div className="col-span-3 text-sm text-muted-foreground italic">
+                    Belum ada item, tambah satu 👇
+                  </div>
+                )}
                 {fieldArray.state.value.map((_, idx) => (
                   <div key={idx} className="contents">
                     {/* 🏷️ Nama Item */}
@@ -111,13 +118,15 @@ export function EditorArray({
                       </form.Field>
                     </div>
 
-                    {/* 💸 Harga / Biaya realtime */}
+                    {/* 💸 Harga / Biaya */}
                     <div>
                       <form.Field name={`${name}.${idx}.${numberKey}`}>
                         {(field: FieldApiLike<number | undefined>) => {
                           const current = field.state.value ?? "";
                           const valueAsString =
-                            current === 0 ? "" : String(current);
+                            current === 0 || current === ""
+                              ? ""
+                              : String(current);
 
                           return (
                             <FieldWrapper>
@@ -147,7 +156,9 @@ export function EditorArray({
                               />
                               <FieldError
                                 errors={field.state.meta?.errors?.map(
-                                  (err) => ({ message: err })
+                                  (err) => ({
+                                    message: err,
+                                  })
                                 )}
                               />
                             </FieldWrapper>
@@ -156,7 +167,7 @@ export function EditorArray({
                       </form.Field>
                     </div>
 
-                    {/* 🗑️ Hapus baris */}
+                    {/* 🗑️ Hapus Baris */}
                     <div className="flex items-center justify-end">
                       <Button
                         type="button"
@@ -175,7 +186,7 @@ export function EditorArray({
         </div>
       </div>
 
-      {/* ➕ Tambah baris */}
+      {/* ➕ Tambah Baris */}
       <form.Field name={name} mode="array">
         {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
           <Button
@@ -188,6 +199,7 @@ export function EditorArray({
                   : { name: "", cost: 0 };
               fieldArray.pushValue(newItem);
             }}
+            className="w-full md:w-auto"
           >
             <Plus className="mr-2 h-4 w-4" /> Tambah Baris
           </Button>

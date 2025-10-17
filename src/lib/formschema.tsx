@@ -40,7 +40,7 @@ export const skemaFormulir = z
       .refine(Number.isFinite, "Harus angka valid")
       .min(1, "Minimal 1")
       .max(1_000_000, "Terlalu besar")
-      .default(1),
+      .default(100), // ✅ default masuk akal
 
     price: Rupiah.default(0),
     targetPerDay: Rupiah.default(0),
@@ -61,12 +61,12 @@ export const skemaFormulir = z
 
 export type NilaiFormulir = z.infer<typeof skemaFormulir>;
 
-// 📊 Nilai awal bersih: semua kosong / nol
+// 📊 Nilai awal bersih
 export const nilaiAwal: NilaiFormulir = {
   bizName: "",
   capitalItems: [],
   hppItems: [],
-  outputPerBatch: 1,
+  outputPerBatch: 100,
   price: 0,
   targetPerDay: 0,
   daysPerMonth: 30,

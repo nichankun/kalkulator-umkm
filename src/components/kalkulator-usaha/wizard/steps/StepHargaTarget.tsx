@@ -24,7 +24,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Petunjuk } from "@/components/kalkulator-usaha/petunjuk";
 
 // util: format tampilan ribuan saat ketik (tanpa mengubah number di form)
 const formatDisplay = (val: string) => {
@@ -133,9 +132,9 @@ export function StepHargaTarget({ form }: { form: any }) {
         )}
 
         <div className="md:col-span-3">
-          <Petunjuk>
+          <div className="rounded-xl border bg-muted/30 p-3 text-sm text-muted-foreground">
             Coba ubah 10–20% untuk melihat sensitivitas harga 😉
-          </Petunjuk>
+          </div>
         </div>
       </CardContent>
     </Card>
