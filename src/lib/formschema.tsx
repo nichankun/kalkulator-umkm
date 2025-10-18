@@ -1,57 +1,72 @@
 import { z } from "zod";
 
-// 🔢 Primitif umum
-const NonEmptyString = z.string().trim().min(1, "Wajib diisi");
+/* 🧠 Primitive helpers */
+const NonEmptyString = z
+  .string()
+  .trim()
+  .min(1, "Wajib diisi. Jangan dibiarkan kosong ya.");
+
 const Rupiah = z.coerce
   .number()
-  .refine(Number.isFinite, "Harus angka yang valid")
-  .min(0, ">= 0")
-  .max(1_000_000_000, "Terlalu besar, cek kembali nilainya");
+  .refine(Number.isFinite, "Harus angka yang valid.")
+  .min(0, "Tidak boleh negatif.")
+  .max(500_000_000, "Terlalu besar, cek kembali nilainya.");
 
-// 🧱 Schema utama
+/* 🧱 Schema utama */
 export const skemaFormulir = z
   .object({
-    bizName: z.string().trim().min(1, "Nama usaha wajib"),
+    /* 📛 Identitas */
+    bizName: NonEmptyString.describe("Nama usaha atau produk"),
 
+    /* 💼 Modal awal */
     capitalItems: z
       .array(
         z
           .object({
-            name: NonEmptyString,
-            price: Rupiah,
+            name: NonEmptyString.describe("Nama alat/peralatan"),
+            price: Rupiah.describe("Harga per alat (Rp)"),
           })
           .strict()
       )
       .default([]),
 
+    /* 🧪 Biaya produksi */
     hppItems: z
       .array(
         z
           .object({
-            name: NonEmptyString,
-            cost: Rupiah,
+            name: NonEmptyString.describe("Nama bahan atau komponen"),
+            cost: Rupiah.describe("Biaya per komponen (Rp)"),
           })
           .strict()
       )
       .default([]),
 
+    /* 📦 Output per batch */
     outputPerBatch: z.coerce
       .number()
-      .refine(Number.isFinite, "Harus angka valid")
-      .min(1, "Minimal 1")
-      .max(1_000_000, "Terlalu besar")
-      .default(100), // ✅ default masuk akal
+      .refine(Number.isFinite, "Harus angka valid.")
+      .min(1, "Minimal 1 unit per batch.")
+      .max(1_000_000, "Nilainya terlalu besar. Coba cek kembali.")
+      .default(100),
 
-    price: Rupiah.default(0),
-    targetPerDay: Rupiah.default(0),
-    daysPerMonth: Rupiah.default(30),
+    /* 📈 Harga & Target */
+    price: Rupiah.default(0).describe("Harga jual per unit (Rp)"),
+    targetPerDay: Rupiah.default(0).describe("Target unit terjual per hari"),
+    daysPerMonth: z.coerce
+      .number()
+      .refine(Number.isFinite, "Harus angka valid.")
+      .min(1, "Minimal 1 hari jual.")
+      .max(31, "Jumlah hari maksimal 31.")
+      .default(30),
 
+    /* ⚙️ Opex */
     opexItems: z
       .array(
         z
           .object({
-            name: NonEmptyString,
-            price: Rupiah,
+            name: NonEmptyString.describe("Jenis biaya operasional"),
+            price: Rupiah.describe("Biaya per bulan (Rp)"),
           })
           .strict()
       )
@@ -61,12 +76,12 @@ export const skemaFormulir = z
 
 export type NilaiFormulir = z.infer<typeof skemaFormulir>;
 
-// 📊 Nilai awal bersih
+/* 📊 Nilai awal */
 export const nilaiAwal: NilaiFormulir = {
   bizName: "",
   capitalItems: [],
   hppItems: [],
-  outputPerBatch: 100,
+  outputPerBatch: 0,
   price: 0,
   targetPerDay: 0,
   daysPerMonth: 30,

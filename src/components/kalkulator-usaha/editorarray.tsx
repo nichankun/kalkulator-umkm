@@ -12,7 +12,6 @@ const formatDisplay = (val: string) => {
   return Number(raw).toLocaleString("id-ID");
 };
 
-// ✅ Tipe field state sederhana (sesuai TanStack Form)
 type FieldState<V> = {
   value: V;
   meta?: { errors?: string[] };
@@ -65,133 +64,126 @@ export function EditorArray({
   subtitle?: string;
 }) {
   return (
-    <div className="space-y-4">
-      {/* 🧾 Judul tabel */}
-      <div>
-        <h3 className="font-semibold text-lg">{title}</h3>
+    <div className="space-y-6">
+      {/* 🧾 Judul bagian */}
+      <header className="space-y-1">
+        <h3 className="font-semibold text-lg sm:text-xl">{title}</h3>
         {subtitle && (
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {subtitle}
+          </p>
         )}
-      </div>
+      </header>
 
-      {/* 📊 Tabel daftar item */}
-      <div className="overflow-x-auto rounded-xl border bg-muted/5 p-3">
-        <div className="grid grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-center">
-          <div className="text-sm font-medium text-muted-foreground">
-            {headers[0]}
-          </div>
-          <div className="text-sm font-medium text-muted-foreground text-right">
-            {headers[1]}
-          </div>
-          <div />
-
-          <form.Field name={name} mode="array">
-            {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
-              <>
-                {fieldArray.state.value.length === 0 && (
-                  <div className="col-span-3 text-sm text-muted-foreground italic">
-                    Belum ada item, tambah satu 👇
-                  </div>
-                )}
-                {fieldArray.state.value.map((_, idx) => (
-                  <div key={idx} className="contents">
-                    {/* 🏷️ Nama Item */}
-                    <div>
-                      <form.Field name={`${name}.${idx}.name`}>
-                        {(field: FieldApiLike<string | undefined>) => (
-                          <FieldWrapper>
-                            <Input
-                              value={field.state.value ?? ""}
-                              onChange={(e) =>
-                                field.handleChange(e.target.value)
-                              }
-                              placeholder="Nama item"
-                              autoComplete="off"
-                            />
-                            <FieldError
-                              errors={field.state.meta?.errors?.map((err) => ({
-                                message: err,
-                              }))}
-                            />
-                          </FieldWrapper>
-                        )}
-                      </form.Field>
-                    </div>
-
-                    {/* 💸 Harga / Biaya */}
-                    <div>
-                      <form.Field name={`${name}.${idx}.${numberKey}`}>
-                        {(field: FieldApiLike<number | undefined>) => {
-                          const current = field.state.value ?? "";
-                          const valueAsString =
-                            current === 0 || current === ""
-                              ? ""
-                              : String(current);
-
-                          return (
-                            <FieldWrapper>
-                              <Input
-                                type="text"
-                                inputMode="numeric"
-                                className="text-right"
-                                value={
-                                  valueAsString
-                                    ? Number(valueAsString).toLocaleString(
-                                        "id-ID"
-                                      )
-                                    : ""
-                                }
-                                onChange={(e) => {
-                                  const display = e.currentTarget.value;
-                                  const raw = display
-                                    .replace(/\./g, "")
-                                    .replace(/[^\d]/g, "");
-                                  const num = raw ? Number(raw) : undefined;
-                                  field.handleChange(num);
-                                  e.currentTarget.value =
-                                    formatDisplay(display);
-                                }}
-                                placeholder="0"
-                                autoComplete="off"
-                              />
-                              <FieldError
-                                errors={field.state.meta?.errors?.map(
-                                  (err) => ({
-                                    message: err,
-                                  })
-                                )}
-                              />
-                            </FieldWrapper>
-                          );
-                        }}
-                      </form.Field>
-                    </div>
-
-                    {/* 🗑️ Hapus Baris */}
-                    <div className="flex items-center justify-end">
-                      <button
-                        type="button"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-muted"
-                        onClick={() => fieldArray.removeValue(idx)}
-                        aria-label="Hapus baris"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </>
-            )}
-          </form.Field>
+      {/* 📊 Daftar item */}
+      <div className="overflow-x-auto rounded-xl border bg-muted/10 p-4 shadow-sm">
+        {/* Header grid */}
+        <div className="grid grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-center pb-2 border-b text-xs sm:text-sm text-muted-foreground font-medium">
+          <div>{headers[0]}</div>
+          <div className="text-right">{headers[1]}</div>
+          <div></div>
         </div>
+
+        {/* Baris data */}
+        <form.Field name={name} mode="array">
+          {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
+            <>
+              {fieldArray.state.value.length === 0 && (
+                <div className="col-span-3 py-6 text-sm text-center text-muted-foreground italic">
+                  Belum ada item, tambahkan di bawah 👇
+                </div>
+              )}
+
+              {fieldArray.state.value.map((_, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-start py-3 border-b last:border-none hover:bg-muted/20 rounded-lg transition-colors"
+                >
+                  {/* 🏷️ Nama item */}
+                  <form.Field name={`${name}.${idx}.name`}>
+                    {(field: FieldApiLike<string | undefined>) => (
+                      <FieldWrapper>
+                        <Input
+                          value={field.state.value ?? ""}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                          placeholder="Contoh: Mesin Penggiling"
+                          autoComplete="off"
+                          className="h-10"
+                        />
+                        <FieldError
+                          errors={field.state.meta?.errors?.map((err) => ({
+                            message: err,
+                          }))}
+                        />
+                      </FieldWrapper>
+                    )}
+                  </form.Field>
+
+                  {/* 💸 Harga / biaya */}
+                  <form.Field name={`${name}.${idx}.${numberKey}`}>
+                    {(field: FieldApiLike<number | undefined>) => {
+                      const current = field.state.value ?? "";
+                      const valueAsString =
+                        current === 0 || current === "" ? "" : String(current);
+
+                      return (
+                        <FieldWrapper>
+                          <Input
+                            type="text"
+                            inputMode="numeric"
+                            className="text-right h-10"
+                            value={
+                              valueAsString
+                                ? Number(valueAsString).toLocaleString("id-ID")
+                                : ""
+                            }
+                            onChange={(e) => {
+                              const display = e.currentTarget.value;
+                              const raw = display
+                                .replace(/\./g, "")
+                                .replace(/[^\d]/g, "");
+                              const num = raw ? Number(raw) : undefined;
+                              field.handleChange(num);
+                              e.currentTarget.value = formatDisplay(display);
+                            }}
+                            placeholder="0"
+                            autoComplete="off"
+                          />
+                          <FieldError
+                            errors={field.state.meta?.errors?.map((err) => ({
+                              message: err,
+                            }))}
+                          />
+                        </FieldWrapper>
+                      );
+                    }}
+                  </form.Field>
+
+                  {/* 🗑️ Tombol hapus */}
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="button"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-destructive/10 text-destructive transition-colors"
+                      onClick={() => fieldArray.removeValue(idx)}
+                      aria-label={`Hapus baris ${idx + 1}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+        </form.Field>
       </div>
 
-      {/* ➕ Tambah Baris */}
+      {/* ➕ Tombol tambah */}
       <form.Field name={name} mode="array">
         {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
           <Button
             type="button"
             variant="secondary"
+            size="lg"
             onClick={() => {
               const newItem: EditorArrayItem =
                 numberKey === "price"
@@ -199,9 +191,9 @@ export function EditorArray({
                   : { name: "", cost: 0 };
               fieldArray.pushValue(newItem);
             }}
-            className="w-full md:w-auto"
+            className="w-full sm:w-auto font-medium"
           >
-            <Plus className="mr-2 h-4 w-4" /> Tambah Baris
+            <Plus className="mr-2 h-4 w-4" /> Tambah Baris Baru
           </Button>
         )}
       </form.Field>

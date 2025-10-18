@@ -28,6 +28,14 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {children}
+        {/* 📎 Footer */}
+        <footer className="mt-16 pb-8 text-center text-xs sm:text-sm text-muted-foreground border-t border-muted/30 bg-muted/10 py-6 print:hidden">
+          <p>🛠️ Dibuat dengan ❤️ untuk UMKM Indonesia</p>
+          <p className="mt-1">
+            💼 Kalkulator Usaha Pemula – Hitung modal, biaya, dan keuntungan
+            secara otomatis.
+          </p>
+        </footer>
       </body>
     </html>
   );

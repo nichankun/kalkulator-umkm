@@ -26,28 +26,40 @@ export function StepOpex({
   biayaOpexBulanan: number;
 }) {
   return (
-    <Card className="border-dashed mt-4 space-y-4">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">
+    <Card className="border-dashed mt-4 space-y-6 shadow-sm sm:rounded-2xl">
+      <CardHeader className="pb-1">
+        <CardTitle className="text-lg sm:text-xl font-semibold flex items-center gap-2">
           ⚙️ Biaya Operasional Bulanan
         </CardTitle>
-        <CardDescription>
-          Contoh: gas, listrik, transportasi, sewa, kuota internet.
+        <CardDescription className="text-base text-muted-foreground leading-relaxed">
+          Masukkan semua pengeluaran rutin yang harus dibayar setiap bulan agar
+          usahamu tetap berjalan lancar 💡
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+
+      <CardContent className="space-y-8">
+        {/* Daftar Opex */}
         <EditorArray
           form={form as any}
-          title="Biaya Operasional Bulanan"
-          subtitle="Contoh: gas, listrik, transportasi, sewa, kuota internet."
-          headers={["Jenis Biaya", "Biaya (Rp) / bulan"]}
+          title="Daftar Biaya Operasional"
+          subtitle="Contoh: gas, listrik, transportasi, sewa tempat, kuota internet, gaji karyawan, dan lainnya."
+          headers={["Jenis Biaya", "Biaya (Rp) / Bulan"]}
           name="opexItems"
           numberKey="price"
         />
-        <BarisRingkasan
-          label="Total Opex / Bulan"
-          value={formatRupiah(biayaOpexBulanan)}
-        />
+
+        {/* Ringkasan total */}
+        <div className="mt-4">
+          <BarisRingkasan
+            label="📆 Total Biaya Operasional per Bulan"
+            value={formatRupiah(biayaOpexBulanan)}
+          />
+          <p className="text-sm sm:text-base text-muted-foreground mt-2 leading-relaxed">
+            ✨ Tips: Tulis semua biaya tetap maupun variabel agar perhitungan
+            usaha lebih akurat. Termasuk biaya kecil seperti kuota internet atau
+            air galon.
+          </p>
+        </div>
       </CardContent>
     </Card>
   );

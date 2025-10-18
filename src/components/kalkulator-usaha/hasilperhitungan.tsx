@@ -38,95 +38,83 @@ export function HasilPerhitungan({
     ? `${Math.ceil(paybackMonths).toLocaleString("id-ID")} bulan`
     : "—";
 
-  // 🧠 Kesimpulan awam otomatis
   const conclusion = React.useMemo(() => {
     if (netProfitMonthly <= 0) {
-      return "⚠️ Usaha ini belum menghasilkan laba. Coba evaluasi harga jual atau tekan biaya produksi.";
+      return "⚠️ Usaha ini belum menghasilkan laba. Coba evaluasi harga jual atau kurangi biaya produksi.";
     }
     if (paybackMonths !== Number.POSITIVE_INFINITY && paybackMonths < 12) {
-      return "💸 Usaha ini menguntungkan dan bisa balik modal relatif cepat 🚀";
+      return "💸 Usaha ini menguntungkan dan bisa balik modal dalam waktu relatif cepat 🚀";
     }
-    return "📈 Usaha ini menguntungkan, tapi butuh waktu lebih lama untuk balik modal.";
+    return "📈 Usaha ini sudah untung, tetapi butuh waktu lebih lama untuk balik modal.";
   }, [netProfitMonthly, paybackMonths]);
 
   return (
-    <Card className="shadow-sm hover:shadow-md transition-all duration-200 border-muted/40 text-sm">
+    <Card className="w-full max-w-full  mx-auto shadow-sm sm:rounded-2xl transition-all duration-300">
       {/* 🧭 Header */}
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold flex items-center gap-2">
-          💡 Ringkasan Usaha
+      <CardHeader className="pb-2 space-y-1 text-center">
+        <CardTitle className="text-lg font-semibold flex items-center justify-center gap-2">
+          💡 Ringkasan Perhitungan
         </CardTitle>
-        <div className="text-primary font-medium truncate text-sm">
-          {bizName || "(Belum diisi)"}
+        <div className="text-primary font-bold truncate text-base">
+          {bizName || "Nama usaha belum diisi"}
         </div>
         <CardDescription className="text-xs text-muted-foreground">
-          Hasil diperbarui otomatis ✏️
+          Hasil diperbarui otomatis saat kamu mengisi simulasi ✏️
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-3 pt-1">
-        {/* 💰 Highlight utama */}
-        <div className="rounded-md bg-primary/5 py-2 text-center">
-          <div className="text-[11px] text-muted-foreground">
-            Laba Bersih / Bulan
+      <CardContent className="space-y-6 pt-1 px-3 sm:px-6">
+        {/* 💰 Laba utama */}
+        <div className="rounded-lg bg-primary/5 py-3 px-2 text-center shadow-sm border">
+          <div className="text-[11px] sm:text-xs text-muted-foreground mb-1 uppercase tracking-wide">
+            💵 Laba Bersih / Bulan
           </div>
-          <div className="text-lg font-bold text-primary">
+          <div className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
             {formatRupiah(netProfitMonthly)}
           </div>
         </div>
 
-        {/* 📊 Semua statistik utama dalam grid */}
-        <div className="grid grid-cols-2 gap-2">
-          <StatItem label="Omzet" value={formatRupiah(revenueMonthly)} />
-          <StatItem label="HPP / Bulan" value={formatRupiah(cogsMonthly)} />
-          <StatItem label="Opex" value={formatRupiah(opexMonthly)} />
-          <StatItem
-            label="Target Terjual (balik modal)"
-            value={safeBreakeven}
-            small
-          />
-          <StatItem label="Waktu Balik Modal" value={safePayback} small />
+        {/* 📊 Statistik utama - tetap 2 kolom */}
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 w-full">
+          <StatItem label="📊 Omzet" value={formatRupiah(revenueMonthly)} />
+          <StatItem label="🏭 HPP / Bulan" value={formatRupiah(cogsMonthly)} />
+          <StatItem label="⚙️ Opex / Bulan" value={formatRupiah(opexMonthly)} />
+          <StatItem label="🎯 Target Penjualan" value={safeBreakeven} />
         </div>
 
-        {/* 📊 Kesimpulan awam */}
-        <div className="mt-3 rounded-md bg-muted/30 p-3 text-xs text-muted-foreground leading-relaxed border">
+        {/* ⏱️ Estimasi waktu balik modal */}
+        <div className="mt-2 w-full">
+          <StatItem label="⏱️ Waktu Balik Modal" value={safePayback} />
+        </div>
+
+        {/* 📈 Kesimpulan */}
+        <div className="mt-4 rounded-md bg-muted/30 p-3 text-xs sm:text-sm text-muted-foreground leading-relaxed border shadow-sm">
           {conclusion}
         </div>
       </CardContent>
 
       {/* 📘 Footer edukatif */}
-      <CardFooter className="border-t bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground flex flex-col gap-0.5 leading-relaxed">
+      <CardFooter className="border-t bg-muted/20 px-3 sm:px-4 py-3 text-[11px] sm:text-xs text-muted-foreground flex flex-col gap-1 leading-relaxed rounded-b-lg">
         <div>
-          📌 <strong>Target Terjual (balik modal)</strong> = jumlah minimal
-          produk yang harus dijual supaya modal awal kembali.
+          📌 <strong>Target Penjualan</strong> = jumlah minimal produk yang
+          harus dijual agar modal awal kembali.
         </div>
         <div>
-          ⏳ <strong>Waktu Balik Modal</strong> = waktu yang dibutuhkan sampai
-          modal usaha kamu kembali dari keuntungan bersih.
+          ⏳ <strong>Waktu Balik Modal</strong> = estimasi berapa lama modal
+          awal kembali dari laba bersih bulanan.
         </div>
       </CardFooter>
     </Card>
   );
 }
 
-/* 📊 Komponen KPI serbaguna - compact */
-function StatItem({
-  label,
-  value,
-  small = false,
-}: {
-  label: string;
-  value: string;
-  small?: boolean;
-}) {
+function StatItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border bg-card p-2 text-center hover:bg-muted/30 transition-colors">
-      <div className="text-[11px] text-muted-foreground mb-0.5">{label}</div>
-      <div
-        className={`${
-          small ? "text-sm" : "text-[15px]"
-        } font-semibold text-foreground break-words leading-snug`}
-      >
+    <div className="rounded-md border bg-card p-2 sm:p-3 text-center hover:bg-muted/40 transition-colors shadow-sm w-full min-w-0">
+      <div className="text-[11px] sm:text-xs text-muted-foreground mb-1 font-medium leading-tight">
+        {label}
+      </div>
+      <div className="text-sm sm:text-base font-bold text-foreground break-words leading-snug">
         {value}
       </div>
     </div>
