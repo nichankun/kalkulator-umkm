@@ -15,6 +15,7 @@ const stepLabels: Record<StepKey, string> = {
 
 export function ProgressStepper({
   step,
+  setStep,
 }: {
   step: StepKey;
   setStep: React.Dispatch<React.SetStateAction<StepKey>>;
@@ -25,7 +26,7 @@ export function ProgressStepper({
 
   return (
     <div className="mt-6 w-full">
-      {/* Info langkah */}
+      {/* 📊 Info langkah */}
       <div className="mb-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-sm text-muted-foreground">
         <span className="font-medium">
           Langkah {stepIndex + 1} dari {steps.length}
@@ -35,7 +36,7 @@ export function ProgressStepper({
         </span>
       </div>
 
-      {/* Progress bar */}
+      {/* 📈 Progress bar */}
       <Progress
         value={progressVal}
         className="h-3 rounded-full bg-muted transition-all duration-300"
@@ -45,24 +46,25 @@ export function ProgressStepper({
         aria-label={`Progres langkah ${stepIndex + 1} dari ${steps.length}`}
       />
 
-      {/* Langkah kecil di bawah progress */}
+      {/* 🔢 Langkah kecil di bawah progress */}
       <div className="mt-4 flex justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
         {steps.map((key, idx) => (
           <button
             key={key}
+            type="button"
             onClick={() => {
               if (idx <= stepIndex) {
-                // hanya izinkan klik ke langkah sebelumnya
-                // biar UX-nya tetap aman
+                setStep(key);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }
             }}
+            aria-current={idx === stepIndex ? "step" : undefined}
             className={`transition ${
               idx === stepIndex
                 ? "text-primary font-semibold"
                 : idx < stepIndex
                 ? "hover:text-primary cursor-pointer"
-                : "opacity-60"
+                : "opacity-60 cursor-not-allowed"
             }`}
             disabled={idx > stepIndex}
           >

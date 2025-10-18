@@ -24,23 +24,9 @@ import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 
-type FieldState<V> = {
-  value: V;
-  meta?: { errors?: string[]; isTouched?: boolean };
-};
-
-type FieldApiLike<V> = {
-  state: FieldState<V>;
-  handleChange: (value: V) => void;
-  handleBlur?: () => void;
-};
-
-type FieldComponent = <V>(props: {
-  name: string;
-  children: (field: FieldApiLike<V>) => React.ReactNode;
-}) => React.ReactElement;
-
-type FormLike = { Field: FieldComponent };
+// ✅ pakai tipe global & schema
+import type { FormLike, FieldApiLike } from "@/types/form";
+import type { NilaiFormulir } from "@/lib/formschema";
 
 export function StepIdentitas({ form }: { form: FormLike }) {
   return (
@@ -49,7 +35,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
         <CardTitle className="text-lg sm:text-xl font-semibold">
           Identitas Usaha Kamu
         </CardTitle>
-        <CardDescription className="text-base text-muted-foreground leading-relaxed">
+        <CardDescription className="text-base text-foreground leading-relaxed font-medium">
           Masukkan nama usaha atau produk kamu. Informasi ini akan muncul di
           hasil simulasi dan laporan agar hasilnya lebih{" "}
           <strong>personal dan relevan</strong>.
@@ -59,7 +45,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
       <CardContent className="space-y-6">
         <TooltipProvider delayDuration={150}>
           <FieldGroup>
-            <form.Field name="bizName">
+            <form.Field name={"bizName" satisfies keyof NilaiFormulir}>
               {(field: FieldApiLike<string | undefined>) => {
                 const isInvalid = Boolean(field.state.meta?.errors?.length);
                 const hintId = "bizName-hint";
@@ -110,6 +96,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                       aria-invalid={isInvalid || undefined}
                       aria-describedby={hintId}
                       autoComplete="off"
+                      autoFocus
                     />
 
                     {isInvalid && (
@@ -122,7 +109,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                       />
                     )}
 
-                    <FieldDescription className="text-sm text-muted-foreground">
+                    <FieldDescription className="text-sm text-primary font-semibold leading-relaxed">
                       Tips: Gunakan nama yang <strong>jelas</strong> dan{" "}
                       <strong>mudah diingat</strong> agar simulasi terasa lebih
                       profesional.

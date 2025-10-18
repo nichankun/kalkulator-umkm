@@ -82,7 +82,7 @@ export const nilaiAwal: NilaiFormulir = {
   bizName: "",
   capitalItems: [],
   hppItems: [],
-  outputPerBatch: 100, // default realistis agar simulasi langsung berjalan
+  outputPerBatch: 0, // default realistis agar simulasi langsung berjalan
   price: 0,
   targetPerDay: 0,
   daysPerMonth: 30,

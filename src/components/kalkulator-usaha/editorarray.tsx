@@ -6,48 +6,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field as FieldWrapper, FieldError } from "@/components/ui/field";
 
+import type { FormLike, FieldApiLike, FieldArrayApiLike } from "@/types/form";
+import type { NilaiFormulir } from "@/lib/formschema";
+
+/* 🧠 Format angka saat user mengetik */
 const formatDisplay = (val: string) => {
   const raw = val.replace(/\./g, "").replace(/[^\d]/g, "");
   return raw ? Number(raw).toLocaleString("id-ID") : "";
 };
 
-type FieldState<V> = {
-  value: V;
-  meta?: { errors?: string[] };
-};
+/* 📊 Ambil semua key yang merupakan array dari NilaiFormulir */
+type EditorArrayName = {
+  [K in keyof NilaiFormulir]: NilaiFormulir[K] extends unknown[] ? K : never;
+}[keyof NilaiFormulir];
 
-type FieldApiLike<V> = {
-  state: FieldState<V>;
-  handleChange: (value: V) => void;
-};
+/* 🧪 Ambil tipe item di dalam array berdasarkan key */
+type EditorArrayItem<K extends EditorArrayName> =
+  NilaiFormulir[K] extends (infer U)[] ? U : never;
 
-type FieldArrayApiLike<T> = {
-  state: { value: T[] };
-  removeValue: (index: number) => void;
-  pushValue: (item: T) => void;
-};
-
-type FieldComponent = (<V>(props: {
-  name: string;
-  children: (field: FieldApiLike<V>) => React.ReactNode;
-}) => React.ReactElement) &
-  (<T>(props: {
-    name: string;
-    mode: "array";
-    children: (fa: FieldArrayApiLike<T>) => React.ReactNode;
-  }) => React.ReactElement);
-
-type FormLike = { Field: FieldComponent };
-
-type CapitalItem = { name: string; price: number };
-type HppItem = { name: string; cost: number };
-type OpexItem = { name: string; price: number };
-type EditorArrayItem = CapitalItem | HppItem | OpexItem;
-
-type EditorArrayName = "capitalItems" | "hppItems" | "opexItems";
 type NumberKey = "price" | "cost";
 
-export function EditorArray({
+export function EditorArray<K extends EditorArrayName>({
   form,
   name,
   headers,
@@ -56,7 +35,7 @@ export function EditorArray({
   subtitle,
 }: {
   form: FormLike;
-  name: EditorArrayName;
+  name: K;
   headers: [string, string];
   numberKey: NumberKey;
   title: string;
@@ -83,15 +62,15 @@ export function EditorArray({
           <div></div>
         </div>
 
-        {/* 📱 Header khusus mobile */}
+        {/* 📱 Header untuk mobile */}
         <div className="grid grid-cols-1 gap-2 sm:hidden pb-2 border-b text-xs font-semibold text-muted-foreground">
           <div>{headers[0]}</div>
           <div>{headers[1]}</div>
         </div>
 
-        {/* Baris data */}
+        {/* 📍 Baris data */}
         <form.Field name={name} mode="array">
-          {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
+          {(fieldArray: FieldArrayApiLike<EditorArrayItem<K>>) => (
             <>
               {fieldArray.state.value.length === 0 && (
                 <div className="col-span-3 py-6 text-sm text-center text-muted-foreground italic">
@@ -105,8 +84,8 @@ export function EditorArray({
                   className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-start py-3 border-b last:border-none hover:bg-muted/20 rounded-lg transition-colors"
                 >
                   {/* 🏷️ Nama item */}
-                  <form.Field name={`${name}.${idx}.name`}>
-                    {(field: FieldApiLike<string | undefined>) => (
+                  <form.Field name={`${name}.${idx}.name` as const}>
+                    {(field: FieldApiLike<string>) => (
                       <FieldWrapper>
                         <Input
                           value={field.state.value ?? ""}
@@ -125,7 +104,7 @@ export function EditorArray({
                   </form.Field>
 
                   {/* 💸 Harga / Biaya */}
-                  <form.Field name={`${name}.${idx}.${numberKey}`}>
+                  <form.Field name={`${name}.${idx}.${numberKey}` as const}>
                     {(field: FieldApiLike<number | undefined>) => {
                       const current = field.state.value ?? "";
                       const valueAsString =
@@ -184,16 +163,16 @@ export function EditorArray({
 
       {/* ➕ Tombol Tambah */}
       <form.Field name={name} mode="array">
-        {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
+        {(fieldArray: FieldArrayApiLike<EditorArrayItem<K>>) => (
           <Button
             type="button"
             variant="secondary"
             size="lg"
             onClick={() => {
-              const newItem: EditorArrayItem =
+              const newItem =
                 numberKey === "price"
-                  ? { name: "", price: 0 }
-                  : { name: "", cost: 0 };
+                  ? ({ name: "", price: 0 } as EditorArrayItem<K>)
+                  : ({ name: "", cost: 0 } as EditorArrayItem<K>);
               fieldArray.pushValue(newItem);
             }}
             className="w-full sm:w-auto font-medium"

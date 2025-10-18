@@ -12,12 +12,8 @@ import { EditorArray } from "@/components/kalkulator-usaha/editorarray";
 import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 
-type FieldComponent = <V>(props: {
-  name: string;
-  children: (field: any) => React.ReactNode;
-}) => React.ReactElement;
-
-type FormLike = { Field: FieldComponent };
+// ✅ Gunakan tipe global dari satu sumber
+import type { FormLike } from "@/types/form";
 
 export function StepOpex({
   form,
@@ -32,7 +28,7 @@ export function StepOpex({
         <CardTitle className="text-lg sm:text-xl font-semibold">
           Biaya Operasional Bulanan
         </CardTitle>
-        <CardDescription className="text-base text-muted-foreground leading-relaxed">
+        <CardDescription className="text-base text-foreground leading-relaxed font-medium">
           Masukkan semua pengeluaran rutin bulanan yang dibutuhkan agar
           operasional usahamu tetap berjalan lancar dan stabil.
         </CardDescription>
@@ -41,7 +37,7 @@ export function StepOpex({
       <CardContent className="space-y-8">
         {/* Input daftar biaya operasional */}
         <EditorArray
-          form={form as any}
+          form={form}
           title="Daftar Biaya Operasional"
           subtitle="Contoh: gas, listrik, transportasi, sewa tempat, gaji karyawan, kuota internet, dan lainnya."
           headers={["Jenis Biaya", "Biaya (Rp) / Bulan"]}
@@ -55,7 +51,7 @@ export function StepOpex({
             label="Total Biaya Operasional per Bulan"
             value={formatRupiah(biayaOpexBulanan)}
           />
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+          <p className="text-sm sm:text-base text-primary leading-relaxed font-semibold">
             Tips: Cantumkan semua biaya tetap maupun variabel agar hasil
             perhitungan lebih akurat — termasuk biaya kecil seperti kuota
             internet atau air galon.

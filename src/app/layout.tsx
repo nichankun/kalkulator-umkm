@@ -87,8 +87,7 @@ export default function RootLayout({
               otomatis dan mudah dipahami.
             </p>
             <p className="text-[11px] sm:text-xs text-muted-foreground/80 pt-2">
-              © {new Date().getFullYear()} Kalkulator Usaha UMKM • Gratis &
-              Offline
+              © {new Date().getFullYear()} Kalkulator Usaha UMKM
             </p>
           </div>
         </footer>

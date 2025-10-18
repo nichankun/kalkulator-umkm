@@ -26,10 +26,12 @@ import { StepOpex } from "./steps/StepOpex";
 import { StepHpp } from "./steps/StepHpp";
 import { StepHargaTarget } from "./steps/StepHargaTarget";
 
+import type { FormLike } from "@/types/form";
+
 const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const;
 type StepKey = (typeof STEP_KEYS)[number];
 
-const stepLabels = {
+const stepLabels: Record<StepKey, string> = {
   step1: "Identitas Usaha",
   step2: "Modal Awal",
   step3: "Biaya Operasional",
@@ -68,10 +70,15 @@ export function WizardPerhitungan() {
     setTab("step1");
   };
 
+  // ✅ adaptor eksplisit (lebih aman dari pada `as unknown as`)
+  const formAdapter: FormLike = {
+    Field: form.Field as FormLike["Field"],
+  };
+
   return (
     <section
       id="wizard"
-      className="flex flex-col-reverse gap-8 md:flex-row md:items-start w-full max-w-full"
+      className="flex flex-col gap-8 md:flex-row md:items-start w-full max-w-full"
     >
       {/* 🧠 Form Wizard */}
       <Card className="w-full max-w-full shadow-sm sm:rounded-2xl p-3 md:p-4">
@@ -113,35 +120,35 @@ export function WizardPerhitungan() {
 
               {/* Isi tiap langkah */}
               <TabsContent value="step1">
-                <StepIdentitas form={form as any} />
+                <StepIdentitas form={formAdapter} />
               </TabsContent>
               <TabsContent value="step2">
                 <StepModalAwal
-                  form={form as any}
+                  form={formAdapter}
                   totalModal={hasil.totalModal}
                 />
               </TabsContent>
               <TabsContent value="step3">
                 <StepOpex
-                  form={form as any}
+                  form={formAdapter}
                   biayaOpexBulanan={hasil.biayaOpexBulanan}
                 />
               </TabsContent>
               <TabsContent value="step4">
                 <StepHpp
-                  form={form as any}
+                  form={formAdapter}
                   totalHppPerBatch={hasil.totalHppPerBatch}
                   hppPerUnit={hasil.hppPerUnit}
                 />
               </TabsContent>
               <TabsContent value="step5">
-                <StepHargaTarget form={form as any} />
+                <StepHargaTarget form={formAdapter} />
               </TabsContent>
             </Tabs>
 
             {/* Footer */}
             <CardFooter className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed text-center md:text-left">
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed text-center md:text-left">
                 Semua perhitungan dilakukan langsung di perangkatmu — tidak ada
                 data yang disimpan atau dikirim ke server.
               </p>
@@ -163,7 +170,7 @@ export function WizardPerhitungan() {
 
       {/* 📊 Ringkasan Hasil */}
       <motion.aside
-        className="w-full md:sticky md:top-24 md:w-[480px] lg:w-[540px] xl:w-[580px] mt-6 md:mt-0"
+        className="w-full md:sticky md:top-24 md:w-[480px] lg:w-[540px] xl:w-[580px] mt-6 md:mt-0 order-2 md:order-2"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}

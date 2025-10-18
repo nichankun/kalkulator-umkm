@@ -10,6 +10,8 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { formatRupiah } from "@/lib/idr";
+import { KPIItem } from "@/components/kalkulator-usaha/kpiitem"; // ✅ pastikan path sesuai proyekmu
+import { cn } from "@/lib/utils";
 
 interface HasilPerhitunganProps {
   bizName: string;
@@ -21,6 +23,9 @@ interface HasilPerhitunganProps {
   paybackMonths: number;
 }
 
+const formatNumber = (val: number) =>
+  new Intl.NumberFormat("id-ID").format(val);
+
 export function HasilPerhitungan({
   bizName,
   revenueMonthly,
@@ -31,11 +36,11 @@ export function HasilPerhitungan({
   paybackMonths,
 }: HasilPerhitunganProps) {
   const safeBreakeven = Number.isFinite(breakevenUnits)
-    ? `${breakevenUnits.toLocaleString("id-ID")} unit`
+    ? `${formatNumber(breakevenUnits)} unit`
     : "—";
 
   const safePayback = Number.isFinite(paybackMonths)
-    ? `${Math.ceil(paybackMonths).toLocaleString("id-ID")} bulan`
+    ? `${formatNumber(Math.ceil(paybackMonths))} bulan`
     : "—";
 
   const conclusion = React.useMemo(() => {
@@ -65,26 +70,33 @@ export function HasilPerhitungan({
 
       <CardContent className="space-y-6 pt-1 px-3 sm:px-4">
         {/* 💰 Laba utama */}
-        <div className="rounded-lg bg-primary/5 py-4 px-3 text-center border shadow-sm">
-          <div className="text-[11px] sm:text-xs text-muted-foreground mb-1 uppercase tracking-wide">
+        <div
+          className={cn(
+            "rounded-lg py-4 px-3 text-center border shadow-sm transition-colors",
+            netProfitMonthly > 0
+              ? "bg-primary/10 border-primary/30 text-primary"
+              : "bg-destructive/10 border-destructive/30 text-destructive"
+          )}
+        >
+          <div className="text-[11px] sm:text-xs text-foreground/80 mb-1 uppercase tracking-wide">
             Laba Bersih / Bulan
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             {formatRupiah(netProfitMonthly)}
           </div>
         </div>
 
-        {/* 📊 Statistik utama */}
+        {/* 📊 Statistik utama pakai KPIItem */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full">
-          <StatItem label="Omzet" value={formatRupiah(revenueMonthly)} />
-          <StatItem label="HPP / Bulan" value={formatRupiah(cogsMonthly)} />
-          <StatItem label="Opex / Bulan" value={formatRupiah(opexMonthly)} />
-          <StatItem label="Target Penjualan" value={safeBreakeven} />
+          <KPIItem label="Omzet" value={formatRupiah(revenueMonthly)} />
+          <KPIItem label="HPP / Bulan" value={formatRupiah(cogsMonthly)} />
+          <KPIItem label="Opex / Bulan" value={formatRupiah(opexMonthly)} />
+          <KPIItem label="Target Penjualan" value={safeBreakeven} />
         </div>
 
         {/* ⏱️ Estimasi waktu balik modal */}
         <div className="mt-2 w-full">
-          <StatItem label="Waktu Balik Modal" value={safePayback} />
+          <KPIItem label="Waktu Balik Modal" value={safePayback} highlight />
         </div>
 
         {/* 📈 Kesimpulan */}
@@ -105,18 +117,5 @@ export function HasilPerhitungan({
         </div>
       </CardFooter>
     </Card>
-  );
-}
-
-function StatItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border bg-card p-2 sm:p-3 text-center hover:bg-muted/40 transition-colors shadow-sm w-full min-w-0">
-      <div className="text-[11px] sm:text-xs text-muted-foreground mb-1 font-medium leading-tight">
-        {label}
-      </div>
-      <div className="text-sm sm:text-base font-bold text-foreground break-words leading-snug tabular-nums">
-        {value}
-      </div>
-    </div>
   );
 }

@@ -23,6 +23,10 @@ import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 
+// ✅ pakai tipe global & schema
+import type { FormLike, FieldApiLike } from "@/types/form";
+import type { NilaiFormulir } from "@/lib/formschema";
+
 const formatID = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
@@ -33,31 +37,17 @@ const toDisplay = (val: string | number | undefined) => {
   return raw ? formatID.format(Number(raw)) : "";
 };
 
-type FieldState<V> = {
-  value: V;
-  meta?: { errors?: string[]; isTouched?: boolean; isValid?: boolean };
-};
-
-type FieldApiLike<V> = {
-  state: FieldState<V>;
-  handleChange: (value: V) => void;
-  handleBlur?: () => void;
-};
-
-type FieldComponent = <V>(props: {
-  name: string;
-  children: (field: FieldApiLike<V>) => React.ReactNode;
-}) => React.ReactElement;
-
-type FormLike = { Field: FieldComponent };
-
 export function StepHargaTarget({ form }: { form: FormLike }) {
   const [displayValues, setDisplayValues] = React.useState<
     Record<string, string>
   >({});
 
+  // 📊 Field list dengan tipe terikat ke skema
   const fields: {
-    name: "price" | "targetPerDay" | "daysPerMonth";
+    name: Extract<
+      keyof Pick<NilaiFormulir, "price" | "targetPerDay" | "daysPerMonth">,
+      string
+    >;
     label: string;
     tip: string;
     placeholder: string;
@@ -144,7 +134,7 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
                         type="text"
                         inputMode="numeric"
                         placeholder={placeholder}
-                        className="h-11 text-base sm:text-lg rounded-lg"
+                        className="h-11 text-base sm:text-lg rounded-lg text-right"
                         value={displayValue}
                         aria-invalid={isInvalid || undefined}
                         onChange={(e) => {
@@ -175,7 +165,6 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
 
                       {isInvalid && (
                         <FieldError
-                          // shadcn FieldError menerima array of { message: string }
                           errors={
                             field.state.meta?.errors?.map((m) => ({
                               message: m,
@@ -191,11 +180,12 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
           ))}
         </TooltipProvider>
 
+        {/* 📌 Tips bawah */}
         <div className="sm:col-span-3">
-          <div className="rounded-xl border bg-muted/30 p-4 sm:p-5 text-sm sm:text-base text-muted-foreground leading-relaxed">
-            <span className="font-medium">Tips:</span> Coba ubah harga atau
-            target jual sekitar <strong>10–20%</strong> untuk melihat dampaknya
-            ke perkiraan pendapatan.
+          <div className="rounded-xl border bg-muted/30 p-4 sm:p-5 text-sm sm:text-base text-primary leading-relaxed font-medium">
+            <span className="font-semibold">Tips:</span> Coba ubah harga atau
+            target jual <strong>lebih tinggi</strong> untuk melihat dampaknya ke
+            perkiraan pendapatan.
           </div>
         </div>
       </CardContent>

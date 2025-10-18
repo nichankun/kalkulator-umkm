@@ -12,25 +12,26 @@ export function HeroSection() {
       {/* 🏷️ Status badge */}
       <Badge
         variant="secondary"
-        className="mb-5 inline-block bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white shadow-sm px-4 py-1 text-sm tracking-wide rounded-full animate-pulse"
+        className="mb-5 inline-block bg-gradient-to-r from-[#d97706] via-[#eab308] to-[#f97316] text-white shadow-sm px-4 py-1 text-sm tracking-wide rounded-full animate-pulse"
       >
         Beta Publik — 100% Gratis
       </Badge>
 
       {/* ✨ Judul utama */}
-      <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight max-w-4xl mx-auto bg-clip-text text-transparent bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500">
+      <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight max-w-4xl mx-auto bg-clip-text text-transparent bg-gradient-to-br from-[#d97706] via-[#eab308] to-[#f97316]">
         Punya Ide Usaha?{" "}
-        <span className="underline decoration-dashed decoration-purple-400 underline-offset-4">
+        <span className="underline decoration-dashed decoration-[#eab308] underline-offset-4">
           Wujudkan Sekarang
         </span>
       </h1>
 
-      {/* 📊 Subheading */}
-      <p className="mt-5 text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-        Dalam waktu kurang dari <strong>5 menit</strong>, kamu bisa tahu berapa{" "}
-        <strong>modal awal</strong>, <strong>biaya produksi</strong>, dan{" "}
-        <strong>potensi keuntungan</strong> dari usahamu — bahkan sebelum keluar
-        uang sepeser pun.
+      <p className="mt-5 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed text-foreground">
+        Dalam waktu kurang dari{" "}
+        <strong className="text-primary">5 menit</strong>, kamu bisa tahu berapa{" "}
+        <strong className="text-primary">modal awal</strong>,{" "}
+        <strong className="text-primary">biaya produksi</strong>, dan{" "}
+        <strong className="text-primary">potensi keuntungan</strong> dari
+        usahamu — bahkan sebelum keluar uang sepeser pun.
       </p>
 
       {/* ⚙️ CTA Buttons */}
@@ -58,7 +59,7 @@ export function HeroSection() {
       </div>
 
       {/* 📌 Keterangan kecil */}
-      <p className="mt-6 text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+      <p className="mt-6 text-xs sm:text-sm text-foreground/80 max-w-md mx-auto leading-relaxed">
         Semua perhitungan dilakukan langsung di perangkatmu — tidak ada data
         yang dikirim ke server.
       </p>
