@@ -22,14 +22,11 @@ import {
   TooltipTrigger,
   TooltipProvider,
 } from "@/components/ui/tooltip";
-
-// ✅ pakai tipe global & schema
 import type { FormLike, FieldApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
+import { useIsMobile } from "@/hooks/use-mobile";
 
-const formatID = new Intl.NumberFormat("id-ID", {
-  maximumFractionDigits: 0,
-});
+const formatID = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 
 const toDisplay = (val: string | number | undefined) => {
   if (val === undefined || val === null || val === "") return "";
@@ -38,11 +35,11 @@ const toDisplay = (val: string | number | undefined) => {
 };
 
 export function StepHargaTarget({ form }: { form: FormLike }) {
+  const isMobile = useIsMobile();
   const [displayValues, setDisplayValues] = React.useState<
     Record<string, string>
   >({});
 
-  // 📊 Field list dengan tipe terikat ke skema
   const fields: {
     name: Extract<
       keyof Pick<NilaiFormulir, "price" | "targetPerDay" | "daysPerMonth">,
@@ -73,21 +70,33 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
   ];
 
   return (
-    <Card className="mt-4 shadow-sm sm:rounded-2xl">
-      <CardHeader className="pb-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold">
+    <Card
+      className={`mt-4 shadow-sm transition-all ${
+        isMobile ? "mx-2 rounded-xl p-4" : "mx-auto max-w-4xl rounded-2xl p-6"
+      }`}
+    >
+      <CardHeader className={`${isMobile ? "pb-2" : "pb-4"}`}>
+        <CardTitle
+          className={`${isMobile ? "text-lg" : "text-2xl"} font-semibold`}
+        >
           Hitung Harga & Target Penjualan
         </CardTitle>
-        <CardDescription className="text-base text-muted-foreground">
+        <CardDescription
+          className={`${
+            isMobile ? "text-sm" : "text-base"
+          } text-muted-foreground`}
+        >
           Masukkan harga dan target penjualan untuk melihat estimasi pendapatan
           bulanan.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="grid gap-6 sm:grid-cols-3">
+      <CardContent
+        className={`${isMobile ? "space-y-6" : "grid gap-6 sm:grid-cols-3"}`}
+      >
         <TooltipProvider delayDuration={150}>
           {fields.map(({ name, label, tip, placeholder }) => (
-            <FieldGroup key={name}>
+            <FieldGroup key={name} className={`${isMobile ? "w-full" : ""}`}>
               <form.Field name={name}>
                 {(field: FieldApiLike<number | undefined>) => {
                   const isInvalid = Boolean(field.state.meta?.errors?.length);
@@ -99,12 +108,14 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
                   return (
                     <Field
                       data-invalid={isInvalid}
-                      className="flex flex-col gap-2 sm:gap-3"
+                      className="flex flex-col gap-2"
                     >
                       <div className="flex items-center justify-between">
                         <FieldLabel
                           htmlFor={name}
-                          className="font-medium text-sm sm:text-base"
+                          className={`${
+                            isMobile ? "text-sm" : "text-base"
+                          } font-medium`}
                         >
                           {label}
                         </FieldLabel>
@@ -134,7 +145,11 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
                         type="text"
                         inputMode="numeric"
                         placeholder={placeholder}
-                        className="h-11 text-base sm:text-lg rounded-lg text-right"
+                        className={`text-right ${
+                          isMobile
+                            ? "h-10 text-base rounded-lg"
+                            : "h-11 text-lg rounded-lg"
+                        }`}
                         value={displayValue}
                         aria-invalid={isInvalid || undefined}
                         onChange={(e) => {
@@ -181,8 +196,8 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
         </TooltipProvider>
 
         {/* 📌 Tips bawah */}
-        <div className="sm:col-span-3">
-          <div className="rounded-xl border bg-muted/30 p-4 sm:p-5 text-sm sm:text-base text-primary leading-relaxed font-medium">
+        <div className={`${isMobile ? "mt-6" : "sm:col-span-3"}`}>
+          <div className="rounded-xl border bg-muted/30 p-4 text-sm sm:text-base text-primary leading-relaxed font-medium">
             <span className="font-semibold">Tips:</span> Coba ubah harga atau
             target jual <strong>lebih tinggi</strong> untuk melihat dampaknya ke
             perkiraan pendapatan.

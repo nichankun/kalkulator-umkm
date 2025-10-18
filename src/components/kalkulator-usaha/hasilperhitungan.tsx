@@ -10,8 +10,9 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { formatRupiah } from "@/lib/idr";
-import { KPIItem } from "@/components/kalkulator-usaha/kpiitem"; // ✅ pastikan path sesuai proyekmu
+import { KPIItem } from "@/components/kalkulator-usaha/kpiitem";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface HasilPerhitunganProps {
   bizName: string;
@@ -35,6 +36,8 @@ export function HasilPerhitungan({
   breakevenUnits,
   paybackMonths,
 }: HasilPerhitunganProps) {
+  const isMobile = useIsMobile();
+
   const safeBreakeven = Number.isFinite(breakevenUnits)
     ? `${formatNumber(breakevenUnits)} unit`
     : "—";
@@ -54,21 +57,42 @@ export function HasilPerhitungan({
   }, [netProfitMonthly, paybackMonths]);
 
   return (
-    <Card className="w-full mx-auto shadow-sm sm:rounded-2xl transition-all duration-300">
+    <Card
+      className={cn(
+        "w-full mx-auto shadow-sm transition-all duration-300",
+        isMobile
+          ? "rounded-xl p-4 mt-4 mx-2"
+          : "rounded-2xl p-6 mt-6 max-w-4xl sticky top-24"
+      )}
+    >
       {/* 🧭 Header */}
-      <CardHeader className="pb-2 text-center space-y-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold">
+      <CardHeader
+        className={cn("text-center space-y-1", isMobile ? "pb-2" : "pb-4")}
+      >
+        <CardTitle
+          className={cn(isMobile ? "text-lg" : "text-2xl", "font-semibold")}
+        >
           Ringkasan Perhitungan
         </CardTitle>
-        <div className="text-primary font-bold truncate text-base sm:text-lg">
+        <div
+          className={cn(
+            isMobile ? "text-base" : "text-lg",
+            "text-primary font-bold truncate"
+          )}
+        >
           {bizName || "Nama usaha belum diisi"}
         </div>
-        <CardDescription className="text-xs text-muted-foreground">
+        <CardDescription
+          className={cn(
+            isMobile ? "text-[11px]" : "text-xs",
+            "text-muted-foreground"
+          )}
+        >
           Hasil diperbarui otomatis saat kamu mengisi simulasi.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6 pt-1 px-3 sm:px-4">
+      <CardContent className={cn("space-y-6 pt-1", isMobile ? "px-1" : "px-4")}>
         {/* 💰 Laba utama */}
         <div
           className={cn(
@@ -78,16 +102,36 @@ export function HasilPerhitungan({
               : "bg-destructive/10 border-destructive/30 text-destructive"
           )}
         >
-          <div className="text-[11px] sm:text-xs text-foreground/80 mb-1 uppercase tracking-wide">
+          <div
+            className={cn(
+              isMobile ? "text-[10px]" : "text-[11px] sm:text-xs",
+              "text-foreground/80 mb-1 uppercase tracking-wide"
+            )}
+          >
             Laba Bersih / Bulan
           </div>
-          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+
+          <div
+            className="font-extrabold tracking-tight tabular-nums break-words w-full mx-auto transition-[font-size] duration-300 leading-tight"
+            style={{
+              fontSize: isMobile
+                ? "clamp(1.25rem, 5vw, 1.75rem)" // 20px - 28px di mobile
+                : "clamp(1.75rem, 2.5vw, 2.5rem)", // 28px - 40px di desktop
+              wordBreak: "break-word",
+              overflowWrap: "break-word",
+            }}
+          >
             {formatRupiah(netProfitMonthly)}
           </div>
         </div>
 
-        {/* 📊 Statistik utama pakai KPIItem */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full">
+        {/* 📊 Statistik utama */}
+        <div
+          className={cn(
+            "grid w-full",
+            isMobile ? "grid-cols-1 gap-3" : "grid-cols-2 gap-4"
+          )}
+        >
           <KPIItem label="Omzet" value={formatRupiah(revenueMonthly)} />
           <KPIItem label="HPP / Bulan" value={formatRupiah(cogsMonthly)} />
           <KPIItem label="Opex / Bulan" value={formatRupiah(opexMonthly)} />
@@ -100,13 +144,25 @@ export function HasilPerhitungan({
         </div>
 
         {/* 📈 Kesimpulan */}
-        <div className="mt-4 rounded-lg bg-muted/30 p-3 text-xs sm:text-sm text-muted-foreground leading-relaxed border shadow-sm">
+        <div
+          className={cn(
+            "mt-4 rounded-lg bg-muted/30 p-3 border shadow-sm leading-relaxed text-muted-foreground",
+            isMobile ? "text-xs" : "text-sm sm:text-base"
+          )}
+        >
           {conclusion}
         </div>
       </CardContent>
 
       {/* 📘 Footer edukatif */}
-      <CardFooter className="border-t bg-muted/20 px-3 sm:px-4 py-3 text-[11px] sm:text-xs text-muted-foreground flex flex-col gap-1 leading-relaxed rounded-b-lg">
+      <CardFooter
+        className={cn(
+          "border-t bg-muted/20 flex flex-col gap-1 leading-relaxed rounded-b-lg text-muted-foreground",
+          isMobile
+            ? "px-2 py-3 text-[10px]"
+            : "px-4 py-3 text-[11px] sm:text-xs"
+        )}
+      >
         <div>
           🎯 <strong>Target Penjualan</strong> adalah jumlah minimal produk yang
           perlu dijual untuk mengembalikan modal awal.

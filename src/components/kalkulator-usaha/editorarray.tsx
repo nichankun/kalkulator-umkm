@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field as FieldWrapper, FieldError } from "@/components/ui/field";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 import type { FormLike, FieldApiLike, FieldArrayApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
@@ -41,32 +42,48 @@ export function EditorArray<K extends EditorArrayName>({
   title: string;
   subtitle?: string;
 }) {
+  const isMobile = useIsMobile();
+
   return (
     <div className="space-y-6">
       {/* 🧾 Judul Bagian */}
       <header className="space-y-1">
-        <h3 className="font-semibold text-lg sm:text-xl">{title}</h3>
+        <h3 className={`${isMobile ? "text-lg" : "text-xl"} font-semibold`}>
+          {title}
+        </h3>
         {subtitle && (
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p
+            className={`${
+              isMobile ? "text-xs" : "text-sm"
+            } text-muted-foreground leading-relaxed`}
+          >
             {subtitle}
           </p>
         )}
       </header>
 
       {/* 📊 Daftar Item */}
-      <div className="overflow-x-auto rounded-xl border bg-muted/10 p-4 shadow-sm">
+      <div
+        className={`rounded-xl border bg-muted/10 p-4 shadow-sm transition-all ${
+          isMobile ? "overflow-x-visible" : "overflow-x-auto"
+        }`}
+      >
         {/* Header grid */}
-        <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-center pb-2 border-b text-xs sm:text-sm text-muted-foreground font-medium">
-          <div>{headers[0]}</div>
-          <div className="text-right">{headers[1]}</div>
-          <div></div>
-        </div>
+        {!isMobile && (
+          <div className="grid grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-center pb-2 border-b text-sm text-muted-foreground font-medium">
+            <div>{headers[0]}</div>
+            <div className="text-right">{headers[1]}</div>
+            <div></div>
+          </div>
+        )}
 
         {/* 📱 Header untuk mobile */}
-        <div className="grid grid-cols-1 gap-2 sm:hidden pb-2 border-b text-xs font-semibold text-muted-foreground">
-          <div>{headers[0]}</div>
-          <div>{headers[1]}</div>
-        </div>
+        {isMobile && (
+          <div className="grid grid-cols-1 gap-2 pb-2 border-b text-xs font-semibold text-muted-foreground">
+            <div>{headers[0]}</div>
+            <div>{headers[1]}</div>
+          </div>
+        )}
 
         {/* 📍 Baris data */}
         <form.Field name={name} mode="array">
@@ -81,7 +98,11 @@ export function EditorArray<K extends EditorArrayName>({
               {fieldArray.state.value.map((_, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-start py-3 border-b last:border-none hover:bg-muted/20 rounded-lg transition-colors"
+                  className={`grid items-start py-3 border-b last:border-none rounded-lg transition-colors ${
+                    isMobile
+                      ? "grid-cols-1 gap-3 hover:bg-muted/10"
+                      : "grid-cols-[minmax(0,1fr)_160px_40px] gap-3 hover:bg-muted/20"
+                  }`}
                 >
                   {/* 🏷️ Nama item */}
                   <form.Field name={`${name}.${idx}.name` as const}>
@@ -90,9 +111,9 @@ export function EditorArray<K extends EditorArrayName>({
                         <Input
                           value={field.state.value ?? ""}
                           onChange={(e) => field.handleChange(e.target.value)}
-                          placeholder="Contoh: Mesin Penggiling"
+                          placeholder="Contoh"
                           autoComplete="off"
-                          className="h-10 w-full"
+                          className={`${isMobile ? "h-10 text-sm" : "h-10"}`}
                         />
                         <FieldError
                           errors={field.state.meta?.errors?.map((err) => ({
@@ -115,7 +136,9 @@ export function EditorArray<K extends EditorArrayName>({
                           <Input
                             type="text"
                             inputMode="numeric"
-                            className="text-right h-10 w-full"
+                            className={`text-right h-10 w-full ${
+                              isMobile ? "text-sm" : ""
+                            }`}
                             value={
                               valueAsString
                                 ? Number(valueAsString).toLocaleString("id-ID")
@@ -144,10 +167,16 @@ export function EditorArray<K extends EditorArrayName>({
                   </form.Field>
 
                   {/* 🗑️ Tombol hapus */}
-                  <div className="flex items-center justify-end mt-2 sm:mt-0">
+                  <div
+                    className={`flex items-center ${
+                      isMobile ? "justify-start mt-1" : "justify-end mt-2"
+                    }`}
+                  >
                     <button
                       type="button"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-destructive/10 text-destructive transition-colors"
+                      className={`inline-flex items-center justify-center rounded-md hover:bg-destructive/10 text-destructive transition-colors ${
+                        isMobile ? "h-8 w-8" : "h-9 w-9"
+                      }`}
                       onClick={() => fieldArray.removeValue(idx)}
                       aria-label={`Hapus baris ${idx + 1}`}
                     >
@@ -167,7 +196,7 @@ export function EditorArray<K extends EditorArrayName>({
           <Button
             type="button"
             variant="secondary"
-            size="lg"
+            size={isMobile ? "sm" : "lg"}
             onClick={() => {
               const newItem =
                 numberKey === "price"
@@ -175,7 +204,9 @@ export function EditorArray<K extends EditorArrayName>({
                   : ({ name: "", cost: 0 } as EditorArrayItem<K>);
               fieldArray.pushValue(newItem);
             }}
-            className="w-full sm:w-auto font-medium"
+            className={`font-medium ${
+              isMobile ? "w-full text-sm py-2" : "w-full sm:w-auto"
+            }`}
           >
             <Plus className="mr-2 h-4 w-4" /> Tambah Baris Baru
           </Button>

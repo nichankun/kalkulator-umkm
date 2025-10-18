@@ -27,6 +27,8 @@ import { StepHpp } from "./steps/StepHpp";
 import { StepHargaTarget } from "./steps/StepHargaTarget";
 
 import type { FormLike } from "@/types/form";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const;
 type StepKey = (typeof STEP_KEYS)[number];
@@ -40,6 +42,8 @@ const stepLabels: Record<StepKey, string> = {
 };
 
 export function WizardPerhitungan() {
+  const isMobile = useIsMobile();
+
   const form = useForm({
     defaultValues: nilaiAwal,
     validators: {
@@ -68,9 +72,9 @@ export function WizardPerhitungan() {
   const resetForm = () => {
     form.reset(nilaiAwal);
     setTab("step1");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // ✅ adaptor eksplisit (lebih aman dari pada `as unknown as`)
   const formAdapter: FormLike = {
     Field: form.Field as FormLike["Field"],
   };
@@ -78,15 +82,30 @@ export function WizardPerhitungan() {
   return (
     <section
       id="wizard"
-      className="flex flex-col gap-8 md:flex-row md:items-start w-full max-w-full"
+      className={cn(
+        "flex w-full mx-auto gap-8",
+        isMobile ? "flex-col" : "md:flex-row md:items-start"
+      )}
     >
       {/* 🧠 Form Wizard */}
-      <Card className="w-full max-w-full shadow-sm sm:rounded-2xl p-3 md:p-4">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg sm:text-2xl font-bold">
+      <Card
+        className={cn(
+          "flex-1 shadow-sm transition-all",
+          isMobile ? "rounded-xl p-3" : "rounded-2xl p-6"
+        )}
+      >
+        <CardHeader className={cn(isMobile ? "pb-3" : "pb-4")}>
+          <CardTitle
+            className={cn(isMobile ? "text-lg" : "text-2xl", "font-bold")}
+          >
             Simulasi Perhitungan Usaha
           </CardTitle>
-          <CardDescription className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+          <CardDescription
+            className={cn(
+              isMobile ? "text-sm" : "text-base",
+              "text-muted-foreground leading-relaxed"
+            )}
+          >
             Ikuti langkah-langkah di bawah ini untuk menghitung kebutuhan modal,
             biaya produksi, dan estimasi keuntungan secara otomatis.
           </CardDescription>
@@ -104,13 +123,28 @@ export function WizardPerhitungan() {
               className="w-full"
             >
               {/* 🔁 Tabs navigasi */}
-              <div className="overflow-x-auto scrollbar-hide -mx-2 px-2 mb-6">
-                <TabsList className="flex min-w-max w-full space-x-2 rounded-lg bg-muted/40 p-1 text-xs sm:text-sm">
+              <div
+                className={cn(
+                  "overflow-x-auto scrollbar-hide -mx-2 px-2",
+                  isMobile ? "mb-4" : "mb-6"
+                )}
+              >
+                <TabsList
+                  className={cn(
+                    "flex min-w-max w-full space-x-2 rounded-lg bg-muted/40 p-1",
+                    isMobile ? "text-xs" : "text-sm"
+                  )}
+                >
                   {STEP_KEYS.map((key) => (
                     <TabsTrigger
                       key={key}
                       value={key}
-                      className="flex-1 whitespace-nowrap rounded-md transition-all data-[state=open]:bg-background data-[state=open]:shadow-sm"
+                      className={cn(
+                        "flex-1 whitespace-nowrap rounded-md transition-all",
+                        isMobile
+                          ? "py-1 px-2 text-xs"
+                          : "py-2 px-3 data-[state=open]:bg-background data-[state=open]:shadow-sm"
+                      )}
                     >
                       {stepLabels[key]}
                     </TabsTrigger>
@@ -118,7 +152,7 @@ export function WizardPerhitungan() {
                 </TabsList>
               </div>
 
-              {/* Isi tiap langkah */}
+              {/* 📑 Isi tiap langkah */}
               <TabsContent value="step1">
                 <StepIdentitas form={formAdapter} />
               </TabsContent>
@@ -146,18 +180,38 @@ export function WizardPerhitungan() {
               </TabsContent>
             </Tabs>
 
-            {/* Footer */}
-            <CardFooter className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <p className="text-xs sm:text-sm text-foreground leading-relaxed text-center md:text-left">
+            {/* 📌 Footer */}
+            <CardFooter
+              className={cn(
+                "mt-8 flex flex-col gap-4",
+                isMobile
+                  ? "items-center text-center"
+                  : "md:flex-row md:items-center md:justify-between"
+              )}
+            >
+              <p
+                className={cn(
+                  "text-foreground leading-relaxed",
+                  isMobile ? "text-xs" : "text-sm"
+                )}
+              >
                 Semua perhitungan dilakukan langsung di perangkatmu — tidak ada
                 data yang disimpan atau dikirim ke server.
               </p>
 
-              <div className="flex w-full md:w-auto justify-center md:justify-end gap-2">
+              <div
+                className={cn(
+                  "flex gap-2",
+                  isMobile ? "w-full justify-center" : "w-auto justify-end"
+                )}
+              >
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="inline-flex items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted transition"
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-lg border px-4 py-2 font-medium text-muted-foreground hover:bg-muted transition",
+                    isMobile ? "text-sm w-full" : "text-sm"
+                  )}
                 >
                   <RotateCcw className="mr-2 h-4 w-4" />
                   Ulangi dari Awal
@@ -170,10 +224,15 @@ export function WizardPerhitungan() {
 
       {/* 📊 Ringkasan Hasil */}
       <motion.aside
-        className="w-full md:sticky md:top-24 md:w-[480px] lg:w-[540px] xl:w-[580px] mt-6 md:mt-0 order-2 md:order-2"
-        initial={{ opacity: 0, y: 8 }}
+        className={cn(
+          "order-2 w-full",
+          isMobile
+            ? "mt-4"
+            : "mt-0 md:w-[50%] lg:w-[55%] xl:w-[60%] md:sticky md:top-24" // ✅ ini penting
+        )}
+        initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
       >
         <HasilPerhitungan
           bizName={nilai.bizName}

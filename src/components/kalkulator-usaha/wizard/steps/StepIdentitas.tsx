@@ -27,22 +27,35 @@ import {
 // ✅ pakai tipe global & schema
 import type { FormLike, FieldApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function StepIdentitas({ form }: { form: FormLike }) {
+  const isMobile = useIsMobile();
+
   return (
-    <Card className="mt-4 shadow-sm sm:rounded-2xl">
-      <CardHeader className="pb-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold">
+    <Card
+      className={`mt-4 shadow-sm transition-all ${
+        isMobile ? "mx-2 rounded-xl p-4" : "mx-auto max-w-4xl rounded-2xl p-6"
+      }`}
+    >
+      <CardHeader className={`${isMobile ? "pb-2" : "pb-4"}`}>
+        <CardTitle
+          className={`${isMobile ? "text-lg" : "text-2xl"} font-semibold`}
+        >
           Identitas Usaha Kamu
         </CardTitle>
-        <CardDescription className="text-base text-foreground leading-relaxed font-medium">
+        <CardDescription
+          className={`${
+            isMobile ? "text-sm" : "text-base"
+          } text-foreground/80 leading-relaxed`}
+        >
           Masukkan nama usaha atau produk kamu. Informasi ini akan muncul di
           hasil simulasi dan laporan agar hasilnya lebih{" "}
           <strong>personal dan relevan</strong>.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className={`${isMobile ? "space-y-4" : "space-y-6"}`}>
         <TooltipProvider delayDuration={150}>
           <FieldGroup>
             <form.Field name={"bizName" satisfies keyof NilaiFormulir}>
@@ -53,12 +66,14 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                 return (
                   <Field
                     data-invalid={isInvalid}
-                    className="flex flex-col gap-2 sm:gap-3"
+                    className="flex flex-col gap-2"
                   >
                     <div className="flex items-center justify-between">
                       <FieldLabel
                         htmlFor="bizName"
-                        className="font-medium text-sm sm:text-base"
+                        className={`${
+                          isMobile ? "text-sm" : "text-base"
+                        } font-medium`}
                       >
                         Nama Usaha atau Produk
                       </FieldLabel>
@@ -92,7 +107,9 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       placeholder="Contoh: Es Kopi Awan Cerah"
-                      className="h-11 text-base sm:text-lg rounded-lg"
+                      className={`rounded-lg ${
+                        isMobile ? "h-10 text-base" : "h-11 text-lg"
+                      }`}
                       aria-invalid={isInvalid || undefined}
                       aria-describedby={hintId}
                       autoComplete="off"
@@ -109,7 +126,11 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                       />
                     )}
 
-                    <FieldDescription className="text-sm text-primary font-semibold leading-relaxed">
+                    <FieldDescription
+                      className={`${
+                        isMobile ? "text-xs" : "text-sm"
+                      } text-primary font-semibold leading-relaxed`}
+                    >
                       Tips: Gunakan nama yang <strong>jelas</strong> dan{" "}
                       <strong>mudah diingat</strong> agar simulasi terasa lebih
                       profesional.

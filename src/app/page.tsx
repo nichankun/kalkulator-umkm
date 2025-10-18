@@ -1,8 +1,16 @@
+"use client";
+
+import * as React from "react";
+import Script from "next/script";
 import { HeroSection } from "@/components/kalkulator-usaha/herosection";
 import { WizardPerhitungan } from "@/components/kalkulator-usaha/wizard/semua-perhitungan";
-import Script from "next/script";
+import { ScrollToTopOnMount } from "@/components/scrolltotoponmount";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 export default function Page() {
+  const isMobile = useIsMobile();
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -24,7 +32,15 @@ export default function Page() {
   };
 
   return (
-    <main className="min-h-screen bg-background flex flex-col">
+    <main
+      className={cn(
+        "min-h-screen bg-background flex flex-col overflow-x-hidden",
+        isMobile && "overflow-x-hidden"
+      )}
+    >
+      {/* 🚀 Scroll ke atas saat halaman dibuka */}
+      <ScrollToTopOnMount />
+
       {/* 🧠 Schema.org JSON-LD */}
       <Script
         id="jsonld-seo"
@@ -33,18 +49,17 @@ export default function Page() {
       />
 
       {/* 🌟 Hero Section */}
-      <section className="w-full border-b bg-gradient-to-b from-muted/20 to-background py-12 sm:py-16 px-4">
-        <div className="max-w-5xl xl:max-w-6xl mx-auto text-center">
+      <section className="w-full border-b bg-gradient-to-b from-muted/20 to-background py-12 sm:py-16">
+        <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 text-center">
           <HeroSection />
         </div>
       </section>
 
       {/* 📊 Kalkulator Wizard */}
-      <section
-        id="kalkulator"
-        className="max-w-[1400px] mx-auto px-4 md:px-8 py-12 sm:py-16 w-full"
-      >
-        <WizardPerhitungan />
+      <section id="kalkulator" className="w-full bg-background py-12 sm:py-16">
+        <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 flex gap-8 items-start">
+          <WizardPerhitungan />
+        </div>
       </section>
     </main>
   );

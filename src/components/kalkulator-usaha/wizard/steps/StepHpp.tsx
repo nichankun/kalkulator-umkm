@@ -26,13 +26,10 @@ import {
 import { EditorArray } from "@/components/kalkulator-usaha/editorarray";
 import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
 import { formatRupiah } from "@/lib/idr";
-
-// ✅ Gunakan tipe global langsung dari /types/form.ts
 import type { FormLike, FieldApiLike } from "@/types/form";
+import { useIsMobile } from "@/hooks/use-mobile";
 
-const formatID = new Intl.NumberFormat("id-ID", {
-  maximumFractionDigits: 0,
-});
+const formatID = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 
 const toDisplay = (val: string | number | undefined) => {
   if (val === undefined || val === null || val === "") return "";
@@ -49,15 +46,26 @@ export function StepHpp({
   totalHppPerBatch: number;
   hppPerUnit: number;
 }) {
+  const isMobile = useIsMobile();
   const [displayValue, setDisplayValue] = React.useState<string>("");
 
   return (
-    <Card className="mt-4 shadow-sm sm:rounded-2xl">
-      <CardHeader className="pb-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold">
+    <Card
+      className={`mt-4 shadow-sm transition-all ${
+        isMobile ? "mx-2 rounded-xl p-4" : "mx-auto max-w-4xl rounded-2xl p-6"
+      }`}
+    >
+      <CardHeader className={`${isMobile ? "pb-2" : "pb-4"}`}>
+        <CardTitle
+          className={`${isMobile ? "text-lg" : "text-2xl"} font-semibold`}
+        >
           Hitung Biaya Produksi (HPP)
         </CardTitle>
-        <CardDescription className="text-base text-foreground leading-relaxed font-medium">
+        <CardDescription
+          className={`${
+            isMobile ? "text-sm" : "text-base"
+          } text-foreground/80 leading-relaxed`}
+        >
           Masukkan seluruh biaya bahan baku, kemasan, dan jumlah hasil produksi
           dalam satu{" "}
           <span className="text-primary font-semibold">
@@ -65,10 +73,9 @@ export function StepHpp({
           </span>{" "}
           untuk menghitung{" "}
           <span className="text-primary font-bold">HPP per unit</span>.{" "}
-          <span className="text-accent-foreground font-medium">
+          <span className="text-accent-foreground">
             Jika <strong>batch</strong> adalah sekumpulan produk, maka{" "}
-            <strong>unit</strong> adalah produk itu sendiri. Berarti 1 batch
-            bisa menghasilkan 50 atau 100 produk.
+            <strong>unit</strong> adalah produk itu sendiri.
           </span>
         </CardDescription>
       </CardHeader>
@@ -85,7 +92,11 @@ export function StepHpp({
         />
 
         {/* 📊 Input jumlah output */}
-        <div className="rounded-2xl border bg-muted/20 p-4 sm:p-6">
+        <div
+          className={`rounded-2xl border bg-muted/20 ${
+            isMobile ? "p-4" : "p-6"
+          }`}
+        >
           <TooltipProvider delayDuration={150}>
             <FieldGroup>
               <form.Field name="outputPerBatch">
@@ -99,12 +110,14 @@ export function StepHpp({
                   return (
                     <Field
                       data-invalid={isInvalid}
-                      className="flex flex-col gap-2 sm:gap-3"
+                      className="flex flex-col gap-2"
                     >
                       <div className="flex items-center justify-between">
                         <FieldLabel
                           htmlFor="outputPerBatch"
-                          className="font-medium text-sm sm:text-base"
+                          className={`${
+                            isMobile ? "text-sm" : "text-base"
+                          } font-medium`}
                         >
                           Jumlah produk dari 1 batch
                         </FieldLabel>
@@ -139,7 +152,11 @@ export function StepHpp({
                         type="text"
                         inputMode="numeric"
                         placeholder="Contoh: 100"
-                        className="h-11 text-base sm:text-lg rounded-lg text-right"
+                        className={`text-right ${
+                          isMobile
+                            ? "h-10 text-base rounded-lg"
+                            : "h-11 text-lg rounded-lg"
+                        }`}
                         value={currentDisplayValue}
                         aria-invalid={isInvalid || undefined}
                         onChange={(e) => {
@@ -162,10 +179,13 @@ export function StepHpp({
                         }}
                       />
 
-                      <FieldDescription className="text-sm text-primary font-semibold leading-relaxed">
+                      <FieldDescription
+                        className={`${
+                          isMobile ? "text-xs" : "text-sm"
+                        } text-primary font-semibold leading-relaxed`}
+                      >
                         Contoh: jika bahan yang kamu beli dalam satu{" "}
-                        <strong>batch</strong>
-                        (sekumpulan produk) dapat menghasilkan{" "}
+                        <strong>batch</strong> menghasilkan{" "}
                         <strong>100 unit (produk)</strong>, tuliskan{" "}
                         <strong>100</strong> di sini.
                       </FieldDescription>

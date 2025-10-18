@@ -11,9 +11,8 @@ import {
 import { EditorArray } from "@/components/kalkulator-usaha/editorarray";
 import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
 import { formatRupiah } from "@/lib/idr";
-
-// ✅ Gunakan tipe global dari satu sumber
 import type { FormLike } from "@/types/form";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function StepOpex({
   form,
@@ -22,20 +21,32 @@ export function StepOpex({
   form: FormLike;
   biayaOpexBulanan: number;
 }) {
+  const isMobile = useIsMobile();
+
   return (
-    <Card className="mt-4 shadow-sm sm:rounded-2xl">
-      <CardHeader className="pb-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold">
+    <Card
+      className={`mt-4 shadow-sm transition-all ${
+        isMobile ? "mx-2 rounded-xl p-4" : "mx-auto max-w-4xl rounded-2xl p-6"
+      }`}
+    >
+      <CardHeader className={`${isMobile ? "pb-2" : "pb-4"}`}>
+        <CardTitle
+          className={`${isMobile ? "text-lg" : "text-2xl"} font-semibold`}
+        >
           Biaya Operasional Bulanan
         </CardTitle>
-        <CardDescription className="text-base text-foreground leading-relaxed font-medium">
+        <CardDescription
+          className={`${
+            isMobile ? "text-sm" : "text-base"
+          } text-foreground/80 leading-relaxed`}
+        >
           Masukkan semua pengeluaran rutin bulanan yang dibutuhkan agar
           operasional usahamu tetap berjalan lancar dan stabil.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-8">
-        {/* Input daftar biaya operasional */}
+        {/* 📦 Input daftar biaya operasional */}
         <EditorArray
           form={form}
           title="Daftar Biaya Operasional"
@@ -45,14 +56,18 @@ export function StepOpex({
           numberKey="price"
         />
 
-        {/* Ringkasan total OPEX */}
+        {/* 📊 Ringkasan total OPEX */}
         <div className="space-y-3">
           <BarisRingkasan
             label="Total Biaya Operasional per Bulan"
             value={formatRupiah(biayaOpexBulanan)}
           />
-          <p className="text-sm sm:text-base text-primary leading-relaxed font-semibold">
-            Tips: Cantumkan semua biaya tetap maupun variabel agar hasil
+          <p
+            className={`${
+              isMobile ? "text-xs" : "text-sm sm:text-base"
+            } text-primary leading-relaxed font-semibold`}
+          >
+            💡 Tips: Cantumkan semua biaya tetap maupun variabel agar hasil
             perhitungan lebih akurat — termasuk biaya kecil seperti kuota
             internet atau air galon.
           </p>
