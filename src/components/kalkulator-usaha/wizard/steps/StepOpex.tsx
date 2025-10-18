@@ -16,6 +16,7 @@ type FieldComponent = <V>(props: {
   name: string;
   children: (field: any) => React.ReactNode;
 }) => React.ReactElement;
+
 type FormLike = { Field: FieldComponent };
 
 export function StepOpex({
@@ -26,38 +27,38 @@ export function StepOpex({
   biayaOpexBulanan: number;
 }) {
   return (
-    <Card className="border-dashed mt-4 space-y-6 shadow-sm sm:rounded-2xl">
+    <Card className="mt-4 shadow-sm sm:rounded-2xl">
       <CardHeader className="pb-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold flex items-center gap-2">
-          ⚙️ Biaya Operasional Bulanan
+        <CardTitle className="text-lg sm:text-xl font-semibold">
+          Biaya Operasional Bulanan
         </CardTitle>
         <CardDescription className="text-base text-muted-foreground leading-relaxed">
-          Masukkan semua pengeluaran rutin yang harus dibayar setiap bulan agar
-          usahamu tetap berjalan lancar 💡
+          Masukkan semua pengeluaran rutin bulanan yang dibutuhkan agar
+          operasional usahamu tetap berjalan lancar dan stabil.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-8">
-        {/* Daftar Opex */}
+        {/* Input daftar biaya operasional */}
         <EditorArray
           form={form as any}
           title="Daftar Biaya Operasional"
-          subtitle="Contoh: gas, listrik, transportasi, sewa tempat, kuota internet, gaji karyawan, dan lainnya."
+          subtitle="Contoh: gas, listrik, transportasi, sewa tempat, gaji karyawan, kuota internet, dan lainnya."
           headers={["Jenis Biaya", "Biaya (Rp) / Bulan"]}
           name="opexItems"
           numberKey="price"
         />
 
-        {/* Ringkasan total */}
-        <div className="mt-4">
+        {/* Ringkasan total OPEX */}
+        <div className="space-y-3">
           <BarisRingkasan
-            label="📆 Total Biaya Operasional per Bulan"
+            label="Total Biaya Operasional per Bulan"
             value={formatRupiah(biayaOpexBulanan)}
           />
-          <p className="text-sm sm:text-base text-muted-foreground mt-2 leading-relaxed">
-            ✨ Tips: Tulis semua biaya tetap maupun variabel agar perhitungan
-            usaha lebih akurat. Termasuk biaya kecil seperti kuota internet atau
-            air galon.
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            Tips: Cantumkan semua biaya tetap maupun variabel agar hasil
+            perhitungan lebih akurat — termasuk biaya kecil seperti kuota
+            internet atau air galon.
           </p>
         </div>
       </CardContent>

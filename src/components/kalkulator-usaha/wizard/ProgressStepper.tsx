@@ -26,11 +26,11 @@ export function ProgressStepper({
   return (
     <div className="mt-6 w-full">
       {/* Info langkah */}
-      <div className="mb-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-sm text-muted-foreground">
+      <div className="mb-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs sm:text-sm text-muted-foreground">
         <span className="font-medium">
-          📍 Langkah {stepIndex + 1} dari {steps.length}
+          Langkah {stepIndex + 1} dari {steps.length}
         </span>
-        <span className="text-primary font-semibold">
+        <span className="text-primary font-semibold tracking-tight">
           {stepLabels[step] || ""}
         </span>
       </div>
@@ -38,20 +38,36 @@ export function ProgressStepper({
       {/* Progress bar */}
       <Progress
         value={progressVal}
-        className="h-3 rounded-full transition-all duration-300"
+        className="h-3 rounded-full bg-muted transition-all duration-300"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progressVal}
+        aria-label={`Progres langkah ${stepIndex + 1} dari ${steps.length}`}
       />
 
       {/* Langkah kecil di bawah progress */}
-      <div className="mt-3 flex justify-between text-[10px] sm:text-xs text-muted-foreground font-medium">
+      <div className="mt-4 flex justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
         {steps.map((key, idx) => (
-          <span
+          <button
             key={key}
+            onClick={() => {
+              if (idx <= stepIndex) {
+                // hanya izinkan klik ke langkah sebelumnya
+                // biar UX-nya tetap aman
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
             className={`transition ${
-              idx === stepIndex ? "text-primary font-semibold" : ""
+              idx === stepIndex
+                ? "text-primary font-semibold"
+                : idx < stepIndex
+                ? "hover:text-primary cursor-pointer"
+                : "opacity-60"
             }`}
+            disabled={idx > stepIndex}
           >
             {idx + 1}. {stepLabels[key].split(" ")[0]}
-          </span>
+          </button>
         ))}
       </div>
     </div>

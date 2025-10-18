@@ -1,0 +1,6 @@
+# 📌 Izinkan semua mesin pencari untuk mengindeks situs kamu
+User-agent: *
+Allow: /
+
+# 📈 Lokasi sitemap agar Google cepat menemukan halaman
+Sitemap: https://kalkulatorumkm.id/sitemap.xml

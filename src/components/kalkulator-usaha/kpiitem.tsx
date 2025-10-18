@@ -14,9 +14,9 @@ export function KPIItem({
   return (
     <div
       className={cn(
-        "flex flex-col items-start justify-center rounded-xl border bg-card p-4 sm:p-5 shadow-sm transition-all duration-200 hover:shadow-md",
+        "flex flex-col items-start justify-center rounded-lg border bg-card p-4 sm:p-5 shadow-sm transition-colors duration-200 hover:shadow-md hover:bg-muted/30",
         highlight &&
-          "border-emerald-400 bg-emerald-50/50 dark:bg-emerald-900/20 shadow-emerald-100"
+          "border-emerald-400 bg-emerald-50/60 dark:bg-emerald-900/20 shadow-emerald-100"
       )}
       role="group"
       aria-label={`KPI ${label}`}
@@ -24,7 +24,7 @@ export function KPIItem({
       {/* 📊 Label */}
       <div
         className={cn(
-          "text-[11px] sm:text-xs uppercase tracking-wide font-medium text-muted-foreground",
+          "text-[11px] sm:text-xs uppercase tracking-wide font-medium text-muted-foreground leading-tight",
           highlight && "text-emerald-700 dark:text-emerald-300"
         )}
       >
@@ -34,7 +34,7 @@ export function KPIItem({
       {/* 📈 Nilai */}
       <div
         className={cn(
-          "mt-1 font-bold text-xl sm:text-2xl tracking-tight text-foreground break-words",
+          "mt-1 font-bold text-xl sm:text-2xl tracking-tight text-foreground break-words tabular-nums",
           highlight && "text-emerald-700 dark:text-emerald-300"
         )}
       >

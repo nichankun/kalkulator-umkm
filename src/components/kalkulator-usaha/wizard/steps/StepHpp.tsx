@@ -21,15 +21,20 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  TooltipProvider,
 } from "@/components/ui/tooltip";
 import { EditorArray } from "@/components/kalkulator-usaha/editorarray";
 import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 
-const formatDisplay = (val: string | number | undefined) => {
+const formatID = new Intl.NumberFormat("id-ID", {
+  maximumFractionDigits: 0,
+});
+
+const toDisplay = (val: string | number | undefined) => {
   if (val === undefined || val === null || val === "") return "";
   const raw = String(val).replace(/\./g, "").replace(/[^\d]/g, "");
-  return raw ? Number(raw).toLocaleString("id-ID") : "";
+  return raw ? formatID.format(Number(raw)) : "";
 };
 
 type FieldState<V> = {
@@ -62,15 +67,14 @@ export function StepHpp({
   const [displayValue, setDisplayValue] = React.useState<string>("");
 
   return (
-    <Card className="border-dashed mt-4 space-y-6 shadow-sm sm:rounded-2xl">
+    <Card className="mt-4 shadow-sm sm:rounded-2xl">
       <CardHeader className="pb-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold flex items-center gap-2">
-          🧪 Hitung Biaya Produksi (HPP)
+        <CardTitle className="text-lg sm:text-xl font-semibold">
+          Hitung Biaya Produksi (HPP)
         </CardTitle>
         <CardDescription className="text-base text-muted-foreground">
-          Masukkan semua biaya bahan baku, kemasan, dan jumlah hasil produksi
-          dalam satu batch. Ini akan membantu menghitung <strong>HPP</strong>{" "}
-          per unit produk kamu.
+          Masukkan seluruh biaya bahan baku, kemasan, dan jumlah hasil produksi
+          dalam satu batch untuk menghitung <strong>HPP per unit</strong>.
         </CardDescription>
       </CardHeader>
 
@@ -79,7 +83,7 @@ export function StepHpp({
         <EditorArray
           form={form as any}
           title="Biaya Produksi per Batch"
-          subtitle="Masukkan semua komponen biaya (bahan baku, kemasan, dll)."
+          subtitle="Masukkan semua komponen biaya seperti bahan baku dan kemasan."
           headers={["Komponen", "Biaya (Rp)"]}
           name="hppItems"
           numberKey="cost"
@@ -87,104 +91,112 @@ export function StepHpp({
 
         {/* Input jumlah output */}
         <div className="rounded-2xl border bg-muted/20 p-4 sm:p-6">
-          <FieldGroup>
-            <form.Field name="outputPerBatch">
-              {(field: FieldApiLike<number | undefined>) => {
-                const isInvalid = Boolean(field.state.meta?.errors?.length);
-                const rawValue = field.state.value;
-                const currentDisplayValue =
-                  displayValue || formatDisplay(rawValue);
+          <TooltipProvider delayDuration={150}>
+            <FieldGroup>
+              <form.Field name="outputPerBatch">
+                {(field: FieldApiLike<number | undefined>) => {
+                  const isInvalid = Boolean(field.state.meta?.errors?.length);
+                  const rawValue = field.state.value;
+                  const currentDisplayValue =
+                    displayValue || toDisplay(rawValue);
+                  const hintId = "outputPerBatch-hint";
 
-                return (
-                  <Field
-                    data-invalid={isInvalid}
-                    className="flex flex-col gap-2 sm:gap-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <FieldLabel
-                        htmlFor="outputPerBatch"
-                        className="font-medium text-sm sm:text-base"
-                      >
-                        Jumlah produk dari 1 batch
-                      </FieldLabel>
-
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button
-                            type="button"
-                            aria-label="Bantuan output per batch"
-                            className="inline-flex items-center justify-center rounded-full p-1 hover:bg-muted transition focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            <Info className="h-4 w-4 text-muted-foreground" />
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent
-                          side="top"
-                          className="max-w-[220px] text-xs sm:text-sm leading-relaxed"
+                  return (
+                    <Field
+                      data-invalid={isInvalid}
+                      className="flex flex-col gap-2 sm:gap-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <FieldLabel
+                          htmlFor="outputPerBatch"
+                          className="font-medium text-sm sm:text-base"
                         >
-                          <p>
-                            Berapa banyak unit produk yang kamu hasilkan dari
-                            satu kali proses produksi (1 batch).
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
+                          Jumlah produk dari 1 batch
+                        </FieldLabel>
 
-                    <Input
-                      id="outputPerBatch"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="Contoh: 100"
-                      className="h-11 text-base sm:text-lg rounded-lg text-right focus:ring-2 focus:ring-primary transition"
-                      value={currentDisplayValue}
-                      aria-invalid={isInvalid}
-                      onChange={(e) => {
-                        const display = e.currentTarget.value;
-                        const raw = display
-                          .replace(/\./g, "")
-                          .replace(/[^\d]/g, "");
-                        const num = raw ? Number(raw) : undefined;
-                        field.handleChange(num);
-                        setDisplayValue(formatDisplay(display));
-                      }}
-                      onBlur={() => {
-                        const raw = currentDisplayValue
-                          .replace(/\./g, "")
-                          .replace(/[^\d]/g, "");
-                        const num = raw ? Number(raw) : undefined;
-                        field.handleChange(num);
-                        setDisplayValue(formatDisplay(raw));
-                        field.handleBlur?.();
-                      }}
-                    />
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              aria-describedby={hintId}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <Info className="h-4 w-4 text-muted-foreground" />
+                              <span className="sr-only">
+                                Bantuan jumlah produk
+                              </span>
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            side="top"
+                            className="max-w-[240px] text-xs sm:text-sm leading-relaxed"
+                          >
+                            <p id={hintId}>
+                              Berapa banyak unit produk yang dihasilkan dari
+                              satu kali proses produksi (1 batch).
+                            </p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
 
-                    <FieldDescription className="text-sm text-muted-foreground">
-                      Contoh: jika 1 batch menghasilkan 100 botol minuman, isi
-                      100 di sini.
-                    </FieldDescription>
-
-                    {isInvalid && (
-                      <FieldError
-                        errors={field.state.meta?.errors?.map((m) => ({
-                          message: m,
-                        }))}
+                      <Input
+                        id="outputPerBatch"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="Contoh: 100"
+                        className="h-11 text-base sm:text-lg rounded-lg text-right"
+                        value={currentDisplayValue}
+                        aria-invalid={isInvalid || undefined}
+                        onChange={(e) => {
+                          const display = e.currentTarget.value;
+                          const raw = display
+                            .replace(/\./g, "")
+                            .replace(/[^\d]/g, "");
+                          const num = raw ? Number(raw) : undefined;
+                          field.handleChange(num);
+                          setDisplayValue(toDisplay(display));
+                        }}
+                        onBlur={() => {
+                          const raw = currentDisplayValue
+                            .replace(/\./g, "")
+                            .replace(/[^\d]/g, "");
+                          const num = raw ? Number(raw) : undefined;
+                          field.handleChange(num);
+                          setDisplayValue(toDisplay(raw));
+                          field.handleBlur?.();
+                        }}
                       />
-                    )}
-                  </Field>
-                );
-              }}
-            </form.Field>
-          </FieldGroup>
+
+                      <FieldDescription className="text-sm text-muted-foreground">
+                        Contoh: jika 1 batch menghasilkan 100 botol, isi 100 di
+                        sini.
+                      </FieldDescription>
+
+                      {isInvalid && (
+                        <FieldError
+                          errors={
+                            field.state.meta?.errors?.map((m) => ({
+                              message: m,
+                            })) ?? []
+                          }
+                        />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+            </FieldGroup>
+          </TooltipProvider>
         </div>
 
         {/* Ringkasan hasil perhitungan */}
         <div className="space-y-3">
           <BarisRingkasan
-            label="💰 Total Biaya Produksi per Batch"
+            label="Total Biaya Produksi per Batch"
             value={formatRupiah(totalHppPerBatch)}
           />
           <BarisRingkasan
-            label="📦 Biaya Produksi per Unit"
+            label="Biaya Produksi per Unit"
             value={formatRupiah(hppPerUnit)}
           />
         </div>

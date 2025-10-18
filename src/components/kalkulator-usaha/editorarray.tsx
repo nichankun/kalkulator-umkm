@@ -8,8 +8,7 @@ import { Field as FieldWrapper, FieldError } from "@/components/ui/field";
 
 const formatDisplay = (val: string) => {
   const raw = val.replace(/\./g, "").replace(/[^\d]/g, "");
-  if (!raw) return "";
-  return Number(raw).toLocaleString("id-ID");
+  return raw ? Number(raw).toLocaleString("id-ID") : "";
 };
 
 type FieldState<V> = {
@@ -65,7 +64,7 @@ export function EditorArray({
 }) {
   return (
     <div className="space-y-6">
-      {/* 🧾 Judul bagian */}
+      {/* 🧾 Judul Bagian */}
       <header className="space-y-1">
         <h3 className="font-semibold text-lg sm:text-xl">{title}</h3>
         {subtitle && (
@@ -75,13 +74,19 @@ export function EditorArray({
         )}
       </header>
 
-      {/* 📊 Daftar item */}
+      {/* 📊 Daftar Item */}
       <div className="overflow-x-auto rounded-xl border bg-muted/10 p-4 shadow-sm">
         {/* Header grid */}
-        <div className="grid grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-center pb-2 border-b text-xs sm:text-sm text-muted-foreground font-medium">
+        <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-center pb-2 border-b text-xs sm:text-sm text-muted-foreground font-medium">
           <div>{headers[0]}</div>
           <div className="text-right">{headers[1]}</div>
           <div></div>
+        </div>
+
+        {/* 📱 Header khusus mobile */}
+        <div className="grid grid-cols-1 gap-2 sm:hidden pb-2 border-b text-xs font-semibold text-muted-foreground">
+          <div>{headers[0]}</div>
+          <div>{headers[1]}</div>
         </div>
 
         {/* Baris data */}
@@ -90,14 +95,14 @@ export function EditorArray({
             <>
               {fieldArray.state.value.length === 0 && (
                 <div className="col-span-3 py-6 text-sm text-center text-muted-foreground italic">
-                  Belum ada item, tambahkan di bawah 👇
+                  Belum ada data, tambahkan di bawah ini.
                 </div>
               )}
 
               {fieldArray.state.value.map((_, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-start py-3 border-b last:border-none hover:bg-muted/20 rounded-lg transition-colors"
+                  className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_160px_40px] gap-3 items-start py-3 border-b last:border-none hover:bg-muted/20 rounded-lg transition-colors"
                 >
                   {/* 🏷️ Nama item */}
                   <form.Field name={`${name}.${idx}.name`}>
@@ -108,7 +113,7 @@ export function EditorArray({
                           onChange={(e) => field.handleChange(e.target.value)}
                           placeholder="Contoh: Mesin Penggiling"
                           autoComplete="off"
-                          className="h-10"
+                          className="h-10 w-full"
                         />
                         <FieldError
                           errors={field.state.meta?.errors?.map((err) => ({
@@ -119,7 +124,7 @@ export function EditorArray({
                     )}
                   </form.Field>
 
-                  {/* 💸 Harga / biaya */}
+                  {/* 💸 Harga / Biaya */}
                   <form.Field name={`${name}.${idx}.${numberKey}`}>
                     {(field: FieldApiLike<number | undefined>) => {
                       const current = field.state.value ?? "";
@@ -131,7 +136,7 @@ export function EditorArray({
                           <Input
                             type="text"
                             inputMode="numeric"
-                            className="text-right h-10"
+                            className="text-right h-10 w-full"
                             value={
                               valueAsString
                                 ? Number(valueAsString).toLocaleString("id-ID")
@@ -160,7 +165,7 @@ export function EditorArray({
                   </form.Field>
 
                   {/* 🗑️ Tombol hapus */}
-                  <div className="flex items-center justify-end">
+                  <div className="flex items-center justify-end mt-2 sm:mt-0">
                     <button
                       type="button"
                       className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-destructive/10 text-destructive transition-colors"
@@ -177,7 +182,7 @@ export function EditorArray({
         </form.Field>
       </div>
 
-      {/* ➕ Tombol tambah */}
+      {/* ➕ Tombol Tambah */}
       <form.Field name={name} mode="array">
         {(fieldArray: FieldArrayApiLike<EditorArrayItem>) => (
           <Button

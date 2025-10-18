@@ -20,12 +20,17 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  TooltipProvider,
 } from "@/components/ui/tooltip";
 
-const formatDisplay = (val: string | number | undefined) => {
+const formatID = new Intl.NumberFormat("id-ID", {
+  maximumFractionDigits: 0,
+});
+
+const toDisplay = (val: string | number | undefined) => {
   if (val === undefined || val === null || val === "") return "";
   const raw = String(val).replace(/\./g, "").replace(/[^\d]/g, "");
-  return raw ? Number(raw).toLocaleString("id-ID") : "";
+  return raw ? formatID.format(Number(raw)) : "";
 };
 
 type FieldState<V> = {
@@ -60,134 +65,137 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
     {
       name: "price",
       label: "Harga jual per unit (Rp)",
-      tip: "Isi berapa harga jual per satuan produkmu.",
+      tip: "Isi harga jual untuk satu produk.",
       placeholder: "Contoh: 15.000",
     },
     {
       name: "targetPerDay",
       label: "Target jual per hari",
-      tip: "Perkiraan jumlah produk yang ingin kamu jual per hari.",
+      tip: "Perkiraan jumlah produk terjual per hari.",
       placeholder: "Contoh: 20",
     },
     {
       name: "daysPerMonth",
       label: "Hari jual per bulan",
-      tip: "Perkirakan berapa hari kamu berjualan dalam sebulan.",
+      tip: "Berapa hari aktif jualan tiap bulan.",
       placeholder: "Contoh: 26",
     },
   ];
 
   return (
-    <Card className="border-dashed mt-4 space-y-6 shadow-sm sm:rounded-2xl">
+    <Card className="mt-4 shadow-sm sm:rounded-2xl">
       <CardHeader className="pb-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold flex items-center gap-2">
-          📊 Hitung Harga & Target Penjualan
+        <CardTitle className="text-lg sm:text-xl font-semibold">
+          Hitung Harga & Target Penjualan
         </CardTitle>
         <CardDescription className="text-base text-muted-foreground">
-          Masukkan perkiraan harga jual dan target penjualan kamu. Form ini
-          membantu menghitung potensi pendapatan bulanan 📈
+          Masukkan harga dan target penjualan untuk melihat estimasi pendapatan
+          bulanan.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="grid gap-6 sm:grid-cols-3">
-        {fields.map(({ name, label, tip, placeholder }) => (
-          <FieldGroup key={name}>
-            <form.Field name={name}>
-              {(field: FieldApiLike<number | undefined>) => {
-                const isInvalid = Boolean(field.state.meta?.errors?.length);
-                const rawValue = field.state.value;
-                const displayValue =
-                  displayValues[name] || formatDisplay(rawValue);
+        <TooltipProvider delayDuration={150}>
+          {fields.map(({ name, label, tip, placeholder }) => (
+            <FieldGroup key={name}>
+              <form.Field name={name}>
+                {(field: FieldApiLike<number | undefined>) => {
+                  const isInvalid = Boolean(field.state.meta?.errors?.length);
+                  const rawValue = field.state.value;
+                  const displayValue =
+                    displayValues[name] ?? toDisplay(rawValue);
+                  const hintId = `${name}-hint`;
 
-                return (
-                  <Field
-                    data-invalid={isInvalid}
-                    className="flex flex-col gap-2 sm:gap-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <FieldLabel
-                        htmlFor={name}
-                        className="font-medium text-sm sm:text-base"
-                      >
-                        {label}
-                      </FieldLabel>
-
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button
-                            type="button"
-                            aria-label={`Bantuan ${label}`}
-                            className="inline-flex items-center justify-center rounded-full p-1 hover:bg-muted transition focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            <Info className="h-4 w-4 text-muted-foreground" />
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent
-                          side="top"
-                          className="max-w-[200px] text-xs sm:text-sm leading-relaxed"
+                  return (
+                    <Field
+                      data-invalid={isInvalid}
+                      className="flex flex-col gap-2 sm:gap-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <FieldLabel
+                          htmlFor={name}
+                          className="font-medium text-sm sm:text-base"
                         >
-                          <p>{tip}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
+                          {label}
+                        </FieldLabel>
 
-                    <Input
-                      id={name}
-                      type="text"
-                      inputMode="numeric"
-                      placeholder={placeholder}
-                      className="h-11 text-base sm:text-lg rounded-lg border focus:ring-2 focus:ring-primary transition"
-                      value={displayValue}
-                      aria-invalid={isInvalid}
-                      aria-describedby={`${name}-desc`}
-                      onChange={(e) => {
-                        const display = e.currentTarget.value;
-                        const raw = display
-                          .replace(/\./g, "")
-                          .replace(/[^\d]/g, "");
-                        const num = raw ? Number(raw) : undefined;
-                        field.handleChange(num);
-                        setDisplayValues((prev) => ({
-                          ...prev,
-                          [name]: formatDisplay(display),
-                        }));
-                      }}
-                      onBlur={() => {
-                        const raw = displayValue
-                          .replace(/\./g, "")
-                          .replace(/[^\d]/g, "");
-                        const num = raw ? Number(raw) : undefined;
-                        field.handleChange(num);
-                        setDisplayValues((prev) => ({
-                          ...prev,
-                          [name]: formatDisplay(raw),
-                        }));
-                        field.handleBlur?.();
-                      }}
-                    />
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              aria-describedby={hintId}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <Info className="h-4 w-4 text-muted-foreground" />
+                              <span className="sr-only">Bantuan: {label}</span>
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            side="top"
+                            className="max-w-[240px] text-xs sm:text-sm leading-relaxed"
+                          >
+                            <p id={hintId}>{tip}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
 
-                    {isInvalid && (
-                      <FieldError
-                        errors={field.state.meta?.errors?.map((m) => ({
-                          message: m,
-                        }))}
+                      <Input
+                        id={name}
+                        type="text"
+                        inputMode="numeric"
+                        placeholder={placeholder}
+                        className="h-11 text-base sm:text-lg rounded-lg"
+                        value={displayValue}
+                        aria-invalid={isInvalid || undefined}
+                        onChange={(e) => {
+                          const display = e.currentTarget.value;
+                          const raw = display
+                            .replace(/\./g, "")
+                            .replace(/[^\d]/g, "");
+                          const num = raw ? Number(raw) : undefined;
+                          field.handleChange(num);
+                          setDisplayValues((prev) => ({
+                            ...prev,
+                            [name]: toDisplay(display),
+                          }));
+                        }}
+                        onBlur={() => {
+                          const raw = displayValue
+                            .replace(/\./g, "")
+                            .replace(/[^\d]/g, "");
+                          const num = raw ? Number(raw) : undefined;
+                          field.handleChange(num);
+                          setDisplayValues((prev) => ({
+                            ...prev,
+                            [name]: toDisplay(raw),
+                          }));
+                          field.handleBlur?.();
+                        }}
                       />
-                    )}
-                  </Field>
-                );
-              }}
-            </form.Field>
-          </FieldGroup>
-        ))}
+
+                      {isInvalid && (
+                        <FieldError
+                          // shadcn FieldError menerima array of { message: string }
+                          errors={
+                            field.state.meta?.errors?.map((m) => ({
+                              message: m,
+                            })) ?? []
+                          }
+                        />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+            </FieldGroup>
+          ))}
+        </TooltipProvider>
 
         <div className="sm:col-span-3">
-          <div
-            id="price-desc"
-            className="rounded-xl border bg-muted/30 p-4 sm:p-5 text-sm sm:text-base text-muted-foreground leading-relaxed"
-          >
-            💡 <span className="font-medium">Tips:</span> Coba ubah harga atau
-            target jual sekitar <strong>10–20%</strong> untuk melihat seberapa
-            besar pengaruhnya terhadap pendapatan kamu.
+          <div className="rounded-xl border bg-muted/30 p-4 sm:p-5 text-sm sm:text-base text-muted-foreground leading-relaxed">
+            <span className="font-medium">Tips:</span> Coba ubah harga atau
+            target jual sekitar <strong>10–20%</strong> untuk melihat dampaknya
+            ke perkiraan pendapatan.
           </div>
         </div>
       </CardContent>

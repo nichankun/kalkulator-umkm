@@ -16,6 +16,7 @@ type FieldComponent = <V>(props: {
   name: string;
   children: (field: any) => React.ReactNode;
 }) => React.ReactElement;
+
 type FormLike = { Field: FieldComponent };
 
 export function StepModalAwal({
@@ -26,39 +27,39 @@ export function StepModalAwal({
   totalModal: number;
 }) {
   return (
-    <Card className="border-dashed mt-4 space-y-6 shadow-sm sm:rounded-2xl">
+    <Card className="mt-4 shadow-sm sm:rounded-2xl">
       <CardHeader className="pb-1">
-        <CardTitle className="text-lg sm:text-xl font-semibold flex items-center gap-2">
-          💼 Modal Awal Usaha
+        <CardTitle className="text-lg sm:text-xl font-semibold">
+          Modal Awal Usaha
         </CardTitle>
         <CardDescription className="text-base text-muted-foreground leading-relaxed">
-          Masukkan semua alat dan perlengkapan yang perlu kamu beli sebelum
-          usaha dimulai. Data ini membantu menghitung total kebutuhan modal awal
-          💡
+          Masukkan seluruh alat dan perlengkapan yang perlu dibeli sebelum usaha
+          dimulai. Data ini akan membantu menghitung total kebutuhan modal awal
+          secara akurat.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-8">
-        {/* Input daftar modal */}
+        {/* Input daftar modal awal */}
         <EditorArray
           form={form as any}
           title="Daftar Modal Awal"
-          subtitle="Tambahkan semua peralatan atau perlengkapan yang harus dibeli di awal."
+          subtitle="Tambahkan semua peralatan atau perlengkapan yang harus dibeli sebelum usaha berjalan."
           headers={["Nama Barang", "Harga (Rp)"]}
           name="capitalItems"
           numberKey="price"
         />
 
         {/* Ringkasan total modal */}
-        <div className="mt-4">
+        <div className="space-y-3">
           <BarisRingkasan
-            label="💰 Total Modal Awal yang Dibutuhkan"
+            label="Total Modal Awal yang Dibutuhkan"
             value={formatRupiah(totalModal)}
           />
-          <p className="text-sm sm:text-base text-muted-foreground mt-2 leading-relaxed">
-            ✨ Tips: Sertakan semua kebutuhan penting seperti mesin, peralatan
-            masak, etalase, atau perlengkapan lain agar perhitungan modal lebih
-            akurat.
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            Tips: Sertakan semua kebutuhan penting seperti mesin, peralatan
+            produksi, etalase, atau perlengkapan lain agar perhitungan modal
+            lebih akurat.
           </p>
         </div>
       </CardContent>
