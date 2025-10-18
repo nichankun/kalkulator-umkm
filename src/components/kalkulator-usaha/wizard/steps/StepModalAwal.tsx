@@ -1,8 +1,5 @@
 "use client";
 
-// Disable ESLint untuk baris spesifik jika diperlukan
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import * as React from "react";
 import {
   Card,
@@ -15,11 +12,17 @@ import { EditorArray } from "@/components/kalkulator-usaha/editorarray";
 import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 
+type FieldComponent = <V>(props: {
+  name: string;
+  children: (field: any) => React.ReactNode;
+}) => React.ReactElement;
+type FormLike = { Field: FieldComponent };
+
 export function StepModalAwal({
   form,
   totalModal,
 }: {
-  form: any; // Sementara menggunakan any dengan disable ESLint
+  form: FormLike;
   totalModal: number;
 }) {
   return (
@@ -32,7 +35,7 @@ export function StepModalAwal({
       </CardHeader>
       <CardContent className="space-y-4">
         <EditorArray
-          form={form}
+          form={form as any}
           title="Modal Awal (Peralatan)"
           subtitle="Tambahkan semua alat yang perlu dibeli sebelum mulai."
           headers={["Nama Barang", "Harga (Rp)"]}
@@ -47,5 +50,3 @@ export function StepModalAwal({
     </Card>
   );
 }
-
-/* eslint-enable @typescript-eslint/no-explicit-any */

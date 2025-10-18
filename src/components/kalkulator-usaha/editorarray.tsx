@@ -169,14 +169,14 @@ export function EditorArray({
 
                     {/* 🗑️ Hapus Baris */}
                     <div className="flex items-center justify-end">
-                      <Button
+                      <button
                         type="button"
-                        size="icon"
-                        variant="ghost"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-muted"
                         onClick={() => fieldArray.removeValue(idx)}
+                        aria-label="Hapus baris"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </Button>
+                      </button>
                     </div>
                   </div>
                 ))}

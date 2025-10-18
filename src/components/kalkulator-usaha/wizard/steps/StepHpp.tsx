@@ -1,7 +1,5 @@
 "use client";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import * as React from "react";
 import { Info } from "lucide-react";
 import {
@@ -34,12 +32,27 @@ const formatDisplay = (val: string) => {
   return Number(raw).toLocaleString("id-ID");
 };
 
+type FieldState<V> = {
+  value: V;
+  meta?: { errors?: string[]; isTouched?: boolean; isValid?: boolean };
+};
+type FieldApiLike<V> = {
+  state: FieldState<V>;
+  handleChange: (value: V) => void;
+  handleBlur?: () => void;
+};
+type FieldComponent = <V>(props: {
+  name: string;
+  children: (field: FieldApiLike<V>) => React.ReactNode;
+}) => React.ReactElement;
+type FormLike = { Field: FieldComponent };
+
 export function StepHpp({
   form,
   totalHppPerBatch,
   hppPerUnit,
 }: {
-  form: any;
+  form: FormLike;
   totalHppPerBatch: number;
   hppPerUnit: number;
 }) {
@@ -56,7 +69,7 @@ export function StepHpp({
 
       <CardContent className="space-y-6">
         <EditorArray
-          form={form}
+          form={form as any}
           title="Biaya Produksi per Batch (HPP)"
           subtitle="Masukkan bahan baku, kemasan, dll."
           headers={["Komponen", "Biaya (Rp)"]}
@@ -67,10 +80,8 @@ export function StepHpp({
         <div className="rounded-xl border bg-muted/20 p-4">
           <FieldGroup>
             <form.Field name="outputPerBatch">
-              {(field: any) => {
-                const isInvalid =
-                  field.state.meta?.isTouched &&
-                  field.state.meta?.errors?.length;
+              {(field: FieldApiLike<number | undefined>) => {
+                const isInvalid = Boolean(field.state.meta?.errors?.length);
                 const current = field.state.value;
                 const valueAsString =
                   current === undefined || current === null
@@ -78,9 +89,9 @@ export function StepHpp({
                     : String(current);
 
                 return (
-                  <Field data-invalid={Boolean(isInvalid)}>
+                  <Field data-invalid={isInvalid}>
                     <div className="flex items-center gap-2">
-                      <FieldLabel htmlFor={field.name}>
+                      <FieldLabel htmlFor={"outputPerBatch"}>
                         Output per Batch (unit)
                       </FieldLabel>
                       <Tooltip>
@@ -102,7 +113,7 @@ export function StepHpp({
                     </div>
 
                     <Input
-                      id={field.name}
+                      id={"outputPerBatch"}
                       type="text"
                       inputMode="numeric"
                       className="text-right"
@@ -116,25 +127,22 @@ export function StepHpp({
                         const raw = display
                           .replace(/\./g, "")
                           .replace(/[^\d]/g, "");
-                        const num = raw
-                          ? Number(raw)
-                          : (undefined as unknown as number);
-                        field.handleChange(
-                          Number.isFinite(num)
-                            ? num
-                            : (undefined as unknown as number)
-                        );
+                        const num = raw ? Number(raw) : undefined;
+                        field.handleChange(num as any);
                         e.currentTarget.value = formatDisplay(display);
                       }}
-                      onBlur={field.handleBlur}
                       placeholder="contoh: 100"
-                      aria-invalid={Boolean(isInvalid)}
+                      aria-invalid={isInvalid}
                     />
                     <FieldDescription>
                       Contoh: 1 batch menghasilkan 100 unit.
                     </FieldDescription>
                     {isInvalid ? (
-                      <FieldError errors={field.state.meta?.errors} />
+                      <FieldError
+                        errors={field.state.meta?.errors?.map((m) => ({
+                          message: m,
+                        }))}
+                      />
                     ) : null}
                   </Field>
                 );
@@ -154,5 +162,3 @@ export function StepHpp({
     </Card>
   );
 }
-
-/* eslint-enable @typescript-eslint/no-explicit-any */

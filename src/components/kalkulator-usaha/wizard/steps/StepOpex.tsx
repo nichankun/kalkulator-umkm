@@ -1,8 +1,5 @@
 "use client";
 
-// Disable ESLint untuk baris spesifik jika diperlukan
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import * as React from "react";
 import {
   Card,
@@ -15,11 +12,17 @@ import { EditorArray } from "@/components/kalkulator-usaha/editorarray";
 import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 
+type FieldComponent = <V>(props: {
+  name: string;
+  children: (field: any) => React.ReactNode;
+}) => React.ReactElement;
+type FormLike = { Field: FieldComponent };
+
 export function StepOpex({
   form,
   biayaOpexBulanan,
 }: {
-  form: any; // Sementara menggunakan any dengan disable ESLint
+  form: FormLike;
   biayaOpexBulanan: number;
 }) {
   return (
@@ -34,7 +37,7 @@ export function StepOpex({
       </CardHeader>
       <CardContent className="space-y-4">
         <EditorArray
-          form={form}
+          form={form as any}
           title="Biaya Operasional Bulanan"
           subtitle="Contoh: gas, listrik, transportasi, sewa, kuota internet."
           headers={["Jenis Biaya", "Biaya (Rp) / bulan"]}
@@ -49,5 +52,3 @@ export function StepOpex({
     </Card>
   );
 }
-
-/* eslint-enable @typescript-eslint/no-explicit-any */

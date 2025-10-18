@@ -23,10 +23,9 @@ import { StepHpp } from "./steps/StepHpp";
 import { StepHargaTarget } from "./steps/StepHargaTarget";
 import { StepOpex } from "./steps/StepOpex";
 
-const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const; // Sekarang akan digunakan sebagai nilai
+const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const;
 type StepKey = (typeof STEP_KEYS)[number];
 
-// Definisikan label untuk setiap key
 const stepLabels = {
   step1: { label: "1. Nama Usaha", icon: "🏁" },
   step2: { label: "2. Modal Awal", icon: "💼" },
@@ -85,43 +84,42 @@ export function WizardPerhitungan() {
                 className="w-full"
               >
                 <TabsList className="flex overflow-x-auto rounded-lg bg-muted/40 p-1 text-sm mb-4">
-                  {STEP_KEYS.map(
-                    (
-                      key // Gunakan STEP_KEYS di sini sebagai nilai
-                    ) => (
-                      <TabsTrigger
-                        key={key}
-                        value={key}
-                        className="min-w-max flex-1 whitespace-nowrap transition-all data-[state=open]:bg-background data-[state=open]:shadow-sm"
-                      >
-                        <span aria-hidden>{stepLabels[key].icon}</span>
-                        <span className="sr-only sm:not-sr-only">
-                          {stepLabels[key].label}
-                        </span>
-                      </TabsTrigger>
-                    )
-                  )}
+                  {STEP_KEYS.map((key) => (
+                    <TabsTrigger
+                      key={key}
+                      value={key}
+                      className="min-w-max flex-1 whitespace-nowrap transition-all data-[state=open]:bg-background data-[state=open]:shadow-sm"
+                    >
+                      <span aria-hidden>{stepLabels[key].icon}</span>
+                      <span className="sr-only sm:not-sr-only">
+                        {stepLabels[key].label}
+                      </span>
+                    </TabsTrigger>
+                  ))}
                 </TabsList>
 
                 <TabsContent value="step1">
-                  <StepIdentitas form={form} />
+                  <StepIdentitas form={form as any} />
                 </TabsContent>
                 <TabsContent value="step2">
-                  <StepModalAwal form={form} totalModal={hasil.totalModal} />
+                  <StepModalAwal
+                    form={form as any}
+                    totalModal={hasil.totalModal}
+                  />
                 </TabsContent>
                 <TabsContent value="step3">
                   <StepHpp
-                    form={form}
+                    form={form as any}
                     totalHppPerBatch={hasil.totalHppPerBatch}
                     hppPerUnit={hasil.hppPerUnit}
                   />
                 </TabsContent>
                 <TabsContent value="step4">
-                  <StepHargaTarget form={form} />
+                  <StepHargaTarget form={form as any} />
                 </TabsContent>
                 <TabsContent value="step5">
                   <StepOpex
-                    form={form}
+                    form={form as any}
                     biayaOpexBulanan={hasil.biayaOpexBulanan}
                   />
                 </TabsContent>

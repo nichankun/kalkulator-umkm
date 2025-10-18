@@ -1,4 +1,4 @@
-import { NilaiFormulir } from "./formschema";
+import type { NilaiFormulir } from "./formschema";
 
 export interface HasilPerhitunganData {
   totalModal: number;

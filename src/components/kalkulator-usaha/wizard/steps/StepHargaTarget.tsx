@@ -1,8 +1,5 @@
 "use client";
 
-// Disable ESLint untuk baris spesifik jika diperlukan
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import * as React from "react";
 import { Info } from "lucide-react";
 import {
@@ -25,14 +22,28 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-// util: format tampilan ribuan saat ketik (tanpa mengubah number di form)
 const formatDisplay = (val: string) => {
   const raw = val.replace(/\./g, "").replace(/[^\d]/g, "");
   if (!raw) return "";
   return Number(raw).toLocaleString("id-ID");
 };
 
-export function StepHargaTarget({ form }: { form: any }) {
+type FieldState<V> = {
+  value: V;
+  meta?: { errors?: string[]; isTouched?: boolean; isValid?: boolean };
+};
+type FieldApiLike<V> = {
+  state: FieldState<V>;
+  handleChange: (value: V) => void;
+  handleBlur?: () => void;
+};
+type FieldComponent = <V>(props: {
+  name: string;
+  children: (field: FieldApiLike<V>) => React.ReactNode;
+}) => React.ReactElement;
+type FormLike = { Field: FieldComponent };
+
+export function StepHargaTarget({ form }: { form: FormLike }) {
   return (
     <Card className="border-dashed mt-4 space-y-4">
       <CardHeader className="pb-2">
@@ -47,16 +58,13 @@ export function StepHargaTarget({ form }: { form: any }) {
           (fieldName) => (
             <FieldGroup key={fieldName}>
               <form.Field name={fieldName}>
-                {(field: any) => {
-                  // Ganti dengan any dan disable ESLint sementara
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid;
-
+                {(field: FieldApiLike<number | undefined>) => {
+                  const isInvalid = Boolean(field.state.meta?.errors?.length);
                   const current = field.state.value;
                   const valueAsString =
                     current === undefined || current === null
                       ? ""
-                      : String(current); // Perbaiki sintaks di sini
+                      : String(current);
 
                   const label =
                     fieldName === "price"
@@ -75,7 +83,7 @@ export function StepHargaTarget({ form }: { form: any }) {
                   return (
                     <Field data-invalid={isInvalid}>
                       <div className="flex items-center gap-2">
-                        <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+                        <FieldLabel htmlFor={fieldName}>{label}</FieldLabel>
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
@@ -93,7 +101,7 @@ export function StepHargaTarget({ form }: { form: any }) {
                       </div>
 
                       <Input
-                        id={field.name}
+                        id={fieldName}
                         type="text"
                         inputMode="numeric"
                         value={
@@ -106,22 +114,19 @@ export function StepHargaTarget({ form }: { form: any }) {
                           const raw = display
                             .replace(/\./g, "")
                             .replace(/[^\d]/g, "");
-                          const num = raw
-                            ? Number(raw)
-                            : (undefined as unknown as number);
-                          field.handleChange(
-                            Number.isFinite(num)
-                              ? num
-                              : (undefined as unknown as number)
-                          );
-                          e.currentTarget.value = formatDisplay(display); // Pastikan formatDisplay dipanggil benar
+                          const num = raw ? Number(raw) : undefined;
+                          field.handleChange(num as any);
+                          e.currentTarget.value = formatDisplay(display);
                         }}
-                        onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
                       />
 
                       {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
+                        <FieldError
+                          errors={field.state.meta?.errors?.map((m) => ({
+                            message: m,
+                          }))}
+                        />
                       )}
                     </Field>
                   );
@@ -140,5 +145,3 @@ export function StepHargaTarget({ form }: { form: any }) {
     </Card>
   );
 }
-
-/* eslint-enable @typescript-eslint/no-explicit-any */

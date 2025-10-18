@@ -1,8 +1,5 @@
 "use client";
 
-// Disable ESLint untuk baris spesifik jika diperlukan
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import * as React from "react";
 import { Info } from "lucide-react";
 import {
@@ -26,7 +23,22 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export function StepIdentitas({ form }: { form: any }) {
+type FieldState<V> = {
+  value: V;
+  meta?: { errors?: string[]; isTouched?: boolean };
+};
+type FieldApiLike<V> = {
+  state: FieldState<V>;
+  handleChange: (value: V) => void;
+  handleBlur?: () => void;
+};
+type FieldComponent = <V>(props: {
+  name: string;
+  children: (field: FieldApiLike<V>) => React.ReactNode;
+}) => React.ReactElement;
+type FormLike = { Field: FieldComponent };
+
+export function StepIdentitas({ form }: { form: FormLike }) {
   return (
     <Card className="border-dashed mt-4">
       <CardHeader className="pb-2">
@@ -38,14 +50,12 @@ export function StepIdentitas({ form }: { form: any }) {
       <CardContent className="space-y-4">
         <FieldGroup>
           <form.Field name="bizName">
-            {(field: any) => {
-              // Ganti FieldApi dengan any, dengan disable ESLint
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
+            {(field: FieldApiLike<string | undefined>) => {
+              const isInvalid = Boolean(field.state.meta?.errors?.length);
               return (
                 <Field data-invalid={isInvalid}>
                   <div className="flex items-center gap-2">
-                    <FieldLabel htmlFor={field.name}>
+                    <FieldLabel htmlFor={"bizName"}>
                       Nama Usaha / Produk
                     </FieldLabel>
                     <Tooltip>
@@ -63,16 +73,21 @@ export function StepIdentitas({ form }: { form: any }) {
                       </TooltipContent>
                     </Tooltip>
                   </div>
-
                   <Input
-                    id={field.name}
+                    id={"bizName"}
                     value={field.state.value ?? ""}
                     onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
                     placeholder="Contoh: Bakso Awan Cerah"
                     aria-invalid={isInvalid}
+                    autoComplete="off"
                   />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      errors={field.state.meta?.errors?.map((m) => ({
+                        message: m,
+                      }))}
+                    />
+                  )}
                   <FieldDescription>
                     Tips: Nama yang jelas bikin simulasi lebih personal.
                   </FieldDescription>
@@ -85,5 +100,3 @@ export function StepIdentitas({ form }: { form: any }) {
     </Card>
   );
 }
-
-/* eslint-enable @typescript-eslint/no-explicit-any */
