@@ -59,13 +59,10 @@ export function HasilPerhitungan({
   return (
     <Card
       className={cn(
-        "w-full mx-auto shadow-sm transition-all duration-300",
-        isMobile
-          ? "rounded-xl p-4 mt-4 mx-2"
-          : "rounded-2xl p-6 mt-6 max-w-4xl sticky top-24"
+        "w-full h-full flex flex-col flex-1 shadow-sm transition-all duration-300",
+        isMobile ? "rounded-xl p-4 mt-4" : "rounded-2xl p-6 mt-6"
       )}
     >
-      {/* 🧭 Header */}
       <CardHeader
         className={cn("text-center space-y-1", isMobile ? "pb-2" : "pb-4")}
       >
@@ -92,7 +89,12 @@ export function HasilPerhitungan({
         </CardDescription>
       </CardHeader>
 
-      <CardContent className={cn("space-y-6 pt-1", isMobile ? "px-1" : "px-4")}>
+      <CardContent
+        className={cn(
+          "space-y-6 pt-1 flex-1 flex flex-col",
+          isMobile ? "px-1" : "px-4"
+        )}
+      >
         {/* 💰 Laba utama */}
         <div
           className={cn(
@@ -115,8 +117,8 @@ export function HasilPerhitungan({
             className="font-extrabold tracking-tight tabular-nums break-words w-full mx-auto transition-[font-size] duration-300 leading-tight"
             style={{
               fontSize: isMobile
-                ? "clamp(1.25rem, 5vw, 1.75rem)" // 20px - 28px di mobile
-                : "clamp(1.75rem, 2.5vw, 2.5rem)", // 28px - 40px di desktop
+                ? "clamp(1.25rem, 5vw, 1.75rem)"
+                : "clamp(1.75rem, 2.5vw, 2.5rem)",
               wordBreak: "break-word",
               overflowWrap: "break-word",
             }}
@@ -154,10 +156,9 @@ export function HasilPerhitungan({
         </div>
       </CardContent>
 
-      {/* 📘 Footer edukatif */}
       <CardFooter
         className={cn(
-          "border-t bg-muted/20 flex flex-col gap-1 leading-relaxed rounded-b-lg text-muted-foreground",
+          "mt-auto border-t bg-muted/20 flex flex-col gap-1 leading-relaxed rounded-b-lg text-muted-foreground",
           isMobile
             ? "px-2 py-3 text-[10px]"
             : "px-4 py-3 text-[11px] sm:text-xs"

@@ -6,7 +6,6 @@ import { HeroSection } from "@/components/kalkulator-usaha/herosection";
 import { WizardPerhitungan } from "@/components/kalkulator-usaha/wizard/semua-perhitungan";
 import { ScrollToTopOnMount } from "@/components/scrolltotoponmount";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
 
 export default function Page() {
   const isMobile = useIsMobile();
@@ -33,12 +32,11 @@ export default function Page() {
 
   return (
     <main
-      className={cn(
-        "min-h-screen bg-background flex flex-col overflow-x-hidden",
-        isMobile && "overflow-x-hidden"
-      )}
+      className={`min-h-screen bg-background flex flex-col ${
+        isMobile ? "overflow-x-hidden" : ""
+      }`}
     >
-      {/* 🚀 Scroll ke atas saat halaman dibuka */}
+      {/* 🚀 Auto scroll ke atas saat pertama kali dibuka */}
       <ScrollToTopOnMount />
 
       {/* 🧠 Schema.org JSON-LD */}
@@ -49,17 +47,28 @@ export default function Page() {
       />
 
       {/* 🌟 Hero Section */}
-      <section className="w-full border-b bg-gradient-to-b from-muted/20 to-background py-12 sm:py-16">
-        <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 text-center">
+      <section
+        className={`w-full border-b bg-gradient-to-b from-muted/20 to-background${
+          isMobile ? "py-10 px-4" : "py-12 sm:py-16 px-4"
+        }`}
+      >
+        <div
+          className={`mx-auto text-center ${
+            isMobile ? "max-w-lg" : "max-w-5xl xl:max-w-6xl"
+          }`}
+        >
           <HeroSection />
         </div>
       </section>
-
       {/* 📊 Kalkulator Wizard */}
-      <section id="kalkulator" className="w-full bg-background py-12 sm:py-16">
-        <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 flex gap-8 items-start">
-          <WizardPerhitungan />
-        </div>
+      <section
+        className={`w-full mx-auto ${
+          isMobile
+            ? "px-4 py-10 max-w-2xl"
+            : "px-4 md:px-8 py-12 sm:py-16 max-w-[1400px]"
+        }`}
+      >
+        <WizardPerhitungan />
       </section>
     </main>
   );

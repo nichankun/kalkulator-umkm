@@ -83,14 +83,14 @@ export function WizardPerhitungan() {
     <section
       id="wizard"
       className={cn(
-        "flex w-full mx-auto gap-8",
-        isMobile ? "flex-col" : "md:flex-row md:items-start"
+        "flex w-full mx-auto gap-8 items-stretch",
+        isMobile ? "flex-col" : "md:flex-row"
       )}
     >
       {/* 🧠 Form Wizard */}
       <Card
         className={cn(
-          "flex-1 shadow-sm transition-all",
+          "flex-1 h-full flex flex-col shadow-sm transition-all",
           isMobile ? "rounded-xl p-3" : "rounded-2xl p-6"
         )}
       >
@@ -115,12 +115,17 @@ export function WizardPerhitungan() {
           </div>
         </CardHeader>
 
-        <CardContent className="p-0">
-          <form id="wizard-form" autoComplete="off" noValidate>
+        <CardContent className="p-0 flex-1 flex flex-col">
+          <form
+            id="wizard-form"
+            autoComplete="off"
+            noValidate
+            className="h-full flex flex-col"
+          >
             <Tabs
               value={tab}
               onValueChange={(v) => setTab(v as StepKey)}
-              className="w-full"
+              className="w-full flex-1 flex flex-col"
             >
               {/* 🔁 Tabs navigasi */}
               <div
@@ -153,31 +158,33 @@ export function WizardPerhitungan() {
               </div>
 
               {/* 📑 Isi tiap langkah */}
-              <TabsContent value="step1">
-                <StepIdentitas form={formAdapter} />
-              </TabsContent>
-              <TabsContent value="step2">
-                <StepModalAwal
-                  form={formAdapter}
-                  totalModal={hasil.totalModal}
-                />
-              </TabsContent>
-              <TabsContent value="step3">
-                <StepOpex
-                  form={formAdapter}
-                  biayaOpexBulanan={hasil.biayaOpexBulanan}
-                />
-              </TabsContent>
-              <TabsContent value="step4">
-                <StepHpp
-                  form={formAdapter}
-                  totalHppPerBatch={hasil.totalHppPerBatch}
-                  hppPerUnit={hasil.hppPerUnit}
-                />
-              </TabsContent>
-              <TabsContent value="step5">
-                <StepHargaTarget form={formAdapter} />
-              </TabsContent>
+              <div className="flex-1">
+                <TabsContent value="step1">
+                  <StepIdentitas form={formAdapter} />
+                </TabsContent>
+                <TabsContent value="step2">
+                  <StepModalAwal
+                    form={formAdapter}
+                    totalModal={hasil.totalModal}
+                  />
+                </TabsContent>
+                <TabsContent value="step3">
+                  <StepOpex
+                    form={formAdapter}
+                    biayaOpexBulanan={hasil.biayaOpexBulanan}
+                  />
+                </TabsContent>
+                <TabsContent value="step4">
+                  <StepHpp
+                    form={formAdapter}
+                    totalHppPerBatch={hasil.totalHppPerBatch}
+                    hppPerUnit={hasil.hppPerUnit}
+                  />
+                </TabsContent>
+                <TabsContent value="step5">
+                  <StepHargaTarget form={formAdapter} />
+                </TabsContent>
+              </div>
             </Tabs>
 
             {/* 📌 Footer */}
@@ -225,24 +232,24 @@ export function WizardPerhitungan() {
       {/* 📊 Ringkasan Hasil */}
       <motion.aside
         className={cn(
-          "order-2 w-full",
-          isMobile
-            ? "mt-4"
-            : "mt-0 md:w-[50%] lg:w-[55%] xl:w-[60%] md:sticky md:top-24" // ✅ ini penting
+          "order-2 w-full flex flex-col h-full",
+          isMobile ? "mt-4" : "mt-0 md:w-[50%] lg:w-[55%] xl:w-[60%]"
         )}
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
       >
-        <HasilPerhitungan
-          bizName={nilai.bizName}
-          revenueMonthly={hasil.omzetBulanan}
-          cogsMonthly={hasil.biayaProduksiBulanan}
-          opexMonthly={hasil.biayaOpexBulanan}
-          netProfitMonthly={hasil.labaBersihBulanan}
-          breakevenUnits={hasil.titikBalik}
-          paybackMonths={hasil.balikModalBulan}
-        />
+        <div className="flex-1 h-full flex">
+          <HasilPerhitungan
+            bizName={nilai.bizName}
+            revenueMonthly={hasil.omzetBulanan}
+            cogsMonthly={hasil.biayaProduksiBulanan}
+            opexMonthly={hasil.biayaOpexBulanan}
+            netProfitMonthly={hasil.labaBersihBulanan}
+            breakevenUnits={hasil.titikBalik}
+            paybackMonths={hasil.balikModalBulan}
+          />
+        </div>
       </motion.aside>
     </section>
   );
