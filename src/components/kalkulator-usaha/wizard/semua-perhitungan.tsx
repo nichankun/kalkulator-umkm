@@ -13,14 +13,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProgressStepper, type StepKey } from "./ProgressStepper";
 
@@ -102,21 +94,21 @@ export function WizardPerhitungan() {
   return (
     <section id="wizard" className="min-w-0 w-full scroll-mt-20">
       <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-stretch">
-        {/* Form */}
-        <Card className="min-w-0 flex flex-col h-full rounded-2xl shadow-sm p-5 md:p-6">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-xl md:text-2xl font-bold tracking-tight">
+        {/* Form (tanpa Card) */}
+        <div className="min-w-0 flex flex-col h-full p-4 md:p-6 bg-transparent">
+          <div className="pb-4">
+            <h1 className="text-xl md:text-2xl font-bold tracking-tight">
               Simulasi Usaha
-            </CardTitle>
-            <CardDescription className="text-sm md:text-base text-muted-foreground">
+            </h1>
+            <p className="text-sm md:text-base text-muted-foreground">
               Isi data. Hasil dihitung otomatis.
-            </CardDescription>
+            </p>
             <div className="mt-4">
               <ProgressStepper step={tab} setStep={setTab} />
             </div>
-          </CardHeader>
+          </div>
 
-          <CardContent className="min-w-0 p-0 flex-1 flex flex-col">
+          <div className="min-w-0 p-0 flex-1 flex flex-col">
             <form
               id="wizard-form"
               autoComplete="off"
@@ -152,7 +144,7 @@ export function WizardPerhitungan() {
                   </TabsList>
                   {!nilai.outputPerBatch && (
                     <p className="text-xs text-amber-600 mt-2 px-2">
-                      Isi jumlah produk per batch untuk lanjut ke Harga &
+                      Isi jumlah produk per batch untuk lanjut ke Harga &amp;
                       Target.
                     </p>
                   )}
@@ -187,7 +179,7 @@ export function WizardPerhitungan() {
                 </div>
               </Tabs>
 
-              <CardFooter className="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <p className="text-xs md:text-sm text-muted-foreground">
                   Data disimpan lokal di perangkatmu.
                 </p>
@@ -234,12 +226,12 @@ export function WizardPerhitungan() {
                     </DialogContent>
                   </Dialog>
                 </div>
-              </CardFooter>
+              </div>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        {/* Ringkasan */}
+        {/* Ringkasan (tetap pakai Card sesuai permintaan) */}
         <div className="min-w-0 order-2 md:order-none flex flex-col h-full min-h-[700px]">
           <HasilPerhitungan
             bizName={nilai.bizName}

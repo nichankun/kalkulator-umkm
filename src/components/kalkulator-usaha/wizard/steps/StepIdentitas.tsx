@@ -2,13 +2,6 @@
 
 import * as React from "react";
 import { Info } from "lucide-react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Field,
@@ -26,19 +19,24 @@ import {
 import type { FormLike, FieldApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
 
+/**
+ * UI remake: tanpa <Card>.
+ * Struktur: <section> + header + body.
+ * Logic & form hooks tetap.
+ */
 export function StepIdentitas({ form }: { form: FormLike }) {
   return (
-    <Card className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl rounded-2xl p-5 md:p-6 shadow-sm">
-      <CardHeader className="pb-3 md:pb-4">
-        <CardTitle className="text-xl md:text-2xl font-semibold tracking-tight">
+    <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
+      <header className="space-y-1 mb-4">
+        <h2 className="text-xl md:text-2xl font-semibold tracking-tight">
           Data Usaha
-        </CardTitle>
-        <CardDescription className="text-sm md:text-base text-muted-foreground">
+        </h2>
+        <p className="text-sm md:text-base text-muted-foreground">
           Tulis nama usaha/produk. Dipakai di ringkasan.
-        </CardDescription>
-      </CardHeader>
+        </p>
+      </header>
 
-      <CardContent className="min-w-0 space-y-4 md:space-y-6">
+      <div className="min-w-0 space-y-4 md:space-y-6">
         <TooltipProvider delayDuration={120}>
           <FieldGroup>
             <form.Field name={"bizName" satisfies keyof NilaiFormulir}>
@@ -108,7 +106,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
             </form.Field>
           </FieldGroup>
         </TooltipProvider>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

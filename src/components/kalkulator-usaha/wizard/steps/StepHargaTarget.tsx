@@ -2,13 +2,6 @@
 
 import * as React from "react";
 import { Info } from "lucide-react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Field,
@@ -32,6 +25,9 @@ const formatNumber = (val: string | number | undefined) => {
   return raw ? nfID2.format(Number(raw)) : "";
 };
 
+/**
+ * UI remake: tanpa <Card>.
+ */
 export function StepHargaTarget({ form }: { form: FormLike }) {
   const [displayValues, setDisplayValues] = React.useState<
     Record<string, string>
@@ -73,17 +69,17 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
   );
 
   return (
-    <Card className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl rounded-2xl p-5 md:p-6 shadow-sm">
-      <CardHeader className="pb-3 md:pb-4">
-        <CardTitle className="text-xl md:text-2xl font-semibold tracking-tight">
+    <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
+      <header className="space-y-1 mb-4">
+        <h2 className="text-xl md:text-2xl font-semibold tracking-tight">
           Harga & Target
-        </CardTitle>
-        <CardDescription className="text-sm md:text-base text-muted-foreground">
+        </h2>
+        <p className="text-sm md:text-base text-muted-foreground">
           Isi harga jual dan target penjualan.
-        </CardDescription>
-      </CardHeader>
+        </p>
+      </header>
 
-      <CardContent className="min-w-0">
+      <div className="min-w-0">
         <TooltipProvider delayDuration={120}>
           <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {fields.map(({ name, label, tip, placeholder }) => (
@@ -182,7 +178,7 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
             </div>
           </div>
         </TooltipProvider>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

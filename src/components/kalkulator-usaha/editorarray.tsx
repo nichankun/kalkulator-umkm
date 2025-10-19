@@ -21,7 +21,6 @@ const parseNumeric = (s: string) => {
   return raw ? Number(raw) : undefined;
 };
 
-// Ambil key array dari skema
 type ArrayName = {
   [K in keyof NilaiFormulir]: NilaiFormulir[K] extends unknown[] ? K : never;
 }[keyof NilaiFormulir];
@@ -50,18 +49,18 @@ export const EditorArray = React.memo(function EditorArray<
   return (
     <section className="min-w-0 space-y-6">
       <header className="space-y-1">
-        <h3 className="text-xl font-semibold text-pretty">{title}</h3>
+        <h3 className="text-lg font-semibold">{title}</h3>
         {subtitle && (
-          <p className="text-sm text-muted-foreground leading-relaxed text-balance">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             {subtitle}
           </p>
         )}
       </header>
 
-      <div className="min-w-0 rounded-xl border bg-muted/10 p-4 shadow-sm overflow-hidden">
-        <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px] items-center gap-3 pb-2 border-b text-xs sm:text-sm text-muted-foreground font-medium">
-          <div className="truncate">{headers[0]}</div>
-          <div className="text-right truncate">{headers[1]}</div>
+      <div className="min-w-0 space-y-4">
+        <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px] items-center gap-3 pb-2 text-xs sm:text-sm text-muted-foreground font-medium border-b">
+          <div>{headers[0]}</div>
+          <div className="text-right">{headers[1]}</div>
           <div aria-hidden />
         </div>
 
@@ -69,25 +68,25 @@ export const EditorArray = React.memo(function EditorArray<
           {(fa: FieldArrayApiLike<ItemOf<K>>) => (
             <div className="min-w-0 space-y-4">
               {fa.state.value.length === 0 && (
-                <div className="py-6 text-center text-sm text-muted-foreground italic">
-                  Belum ada data, tambahkan di bawah.
+                <div className="py-4 text-center text-sm text-muted-foreground italic">
+                  Belum ada data. Tambahkan di bawah.
                 </div>
               )}
 
               {fa.state.value.map((_, idx) => (
                 <div
                   key={idx}
-                  className="grid gap-3 py-3 border-b last:border-none rounded-lg sm:grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px] grid-cols-1 hover:bg-muted/20 transition"
+                  className="grid gap-3 py-2 border-b last:border-none sm:grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px] grid-cols-1"
                 >
                   <form.Field name={`${name}.${idx}.name` as const}>
                     {(f: FieldApiLike<string>) => (
-                      <FieldWrapper className="min-w-0">
+                      <FieldWrapper>
                         <Input
                           value={f.state.value ?? ""}
                           onChange={(e) => f.handleChange(e.target.value)}
                           placeholder="Contoh: Mesin press"
                           autoComplete="off"
-                          className="h-10 w-full"
+                          className="h-10"
                         />
                         <FieldError
                           errors={f.state.meta?.errors?.map((m) => ({
@@ -100,11 +99,11 @@ export const EditorArray = React.memo(function EditorArray<
 
                   <form.Field name={`${name}.${idx}.${numberKey}` as const}>
                     {(f: FieldApiLike<number | undefined>) => (
-                      <FieldWrapper className="min-w-0">
+                      <FieldWrapper>
                         <Input
                           type="text"
                           inputMode="numeric"
-                          className="h-10 w-full text-right"
+                          className="h-10 text-right"
                           value={formatID(f.state.value)}
                           onChange={(e) =>
                             f.handleChange(parseNumeric(e.currentTarget.value))
@@ -153,7 +152,7 @@ export const EditorArray = React.memo(function EditorArray<
             }}
             className="w-full sm:w-auto font-medium"
           >
-            <Plus className="mr-2 h-4 w-4" /> Tambah Baris Baru
+            <Plus className="mr-2 h-4 w-4" /> Tambah Item
           </Button>
         )}
       </form.Field>

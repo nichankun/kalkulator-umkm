@@ -7,10 +7,10 @@ export type StepKey = "step1" | "step2" | "step3" | "step4" | "step5";
 
 const STEPS: StepKey[] = ["step1", "step2", "step3", "step4", "step5"];
 const STEP_LABELS: Record<StepKey, string> = {
-  step1: "Identitas Usaha",
+  step1: "Identitas",
   step2: "Modal Awal",
-  step3: "Biaya Operasional",
-  step4: "Biaya Produksi (HPP)",
+  step3: "Biaya Bulanan",
+  step4: "HPP",
   step5: "Harga & Target",
 };
 
@@ -25,13 +25,14 @@ export function ProgressStepper({
   const progressVal = ((stepIndex + 1) / STEPS.length) * 100;
 
   return (
-    <div className="mt-6 w-full">
+    <div className="w-full mt-6">
       {/* Info langkah */}
       <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between text-muted-foreground">
-        <span className="text-[11px] sm:text-sm font-medium">
-          Langkah {stepIndex + 1} dari {STEPS.length}
+        <span className="text-[11px] sm:text-sm">
+          Langkah <strong>{stepIndex + 1}</strong> dari{" "}
+          <strong>{STEPS.length}</strong>
         </span>
-        <span className="mt-1 sm:mt-0 text-sm sm:text-base text-primary font-semibold tracking-tight">
+        <span className="mt-1 sm:mt-0 text-sm sm:text-base text-foreground font-semibold tracking-tight">
           {STEP_LABELS[step]}
         </span>
       </div>
@@ -39,14 +40,14 @@ export function ProgressStepper({
       {/* Progress bar */}
       <Progress
         value={progressVal}
-        className="h-2 sm:h-3 rounded-full bg-muted transition-all duration-300"
+        className="h-2 sm:h-2.5 rounded-full bg-muted transition-all duration-300"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progressVal}
         aria-label={`Progres langkah ${stepIndex + 1} dari ${STEPS.length}`}
       />
 
-      {/* Step indicator bawah */}
+      {/* Step indicator */}
       <nav
         className="mt-4 grid grid-flow-col auto-cols-fr gap-1 text-[10px] sm:text-xs text-muted-foreground font-medium"
         aria-label="Langkah wizard"
@@ -59,25 +60,22 @@ export function ProgressStepper({
               key={key}
               type="button"
               onClick={() => {
-                if (!isPast && !isCurrent) return; // prevent future steps
+                if (!isPast && !isCurrent) return;
                 setStep(key);
               }}
               aria-current={isCurrent ? "step" : undefined}
               aria-label={`Langkah ${idx + 1}: ${STEP_LABELS[key]}`}
               className={[
-                "min-w-0 truncate rounded-md px-1.5 sm:px-2 py-1 transition",
+                "truncate rounded-md px-2 py-1 transition text-center",
                 isCurrent
-                  ? "text-primary font-semibold bg-background shadow-sm"
+                  ? "bg-primary/10 text-primary font-semibold"
                   : isPast
                   ? "hover:text-primary cursor-pointer"
                   : "opacity-50 cursor-not-allowed",
               ].join(" ")}
               disabled={!isPast && !isCurrent}
-              title={STEP_LABELS[key]}
             >
-              <span className="truncate">
-                {idx + 1}. {STEP_LABELS[key].split(" ")[0]}
-              </span>
+              {idx + 1}. {STEP_LABELS[key]}
             </button>
           );
         })}
