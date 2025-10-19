@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { useDeferredValue, useMemo } from "react";
 import { useForm } from "@tanstack/react-form";
 import { RotateCcw } from "lucide-react";
-
+import { usePersistedForm } from "@/hooks/usePersistedForm";
 import {
   Card,
   CardContent,
@@ -37,6 +38,7 @@ const STEP_LABELS: Record<StepKey, string> = {
 };
 
 export function WizardPerhitungan() {
+  // Form init dengan validator Zod via safeParse (edge-safe, no runtime crash)
   const form = useForm({
     defaultValues: nilaiAwal,
     validators: {
@@ -53,13 +55,17 @@ export function WizardPerhitungan() {
     },
   });
 
+  // subscribe ke store → realtime, super ringan
   const nilai = React.useSyncExternalStore(
     form.store.subscribe,
     () => form.state.values,
     () => nilaiAwal
   );
 
-  const hasil = React.useMemo(() => hitungUsaha(nilai), [nilai]);
+  // Hindari rerender beruntun saat user mengetik cepat
+  const nilaiDeferred = useDeferredValue(nilai);
+  const hasil = useMemo(() => hitungUsaha(nilaiDeferred), [nilaiDeferred]);
+
   const [tab, setTab] = React.useState<StepKey>("step1");
 
   const resetForm = () => {
@@ -70,20 +76,23 @@ export function WizardPerhitungan() {
     } catch {}
   };
 
-  const formAdapter: FormLike = { Field: form.Field as FormLike["Field"] };
+  // Adapter agar komponen step tetap tip-top dengan tipe minimal
+  const formAdapter: FormLike = React.useMemo(
+    () => ({ Field: form.Field as FormLike["Field"] }),
+    [form.Field]
+  );
 
   return (
     <section id="wizard" className="min-w-0 w-full">
       <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-stretch">
-        {/* 📊 Simulasi Perhitungan Usaha */}
+        {/* Kiri: Form wizard */}
         <Card className="min-w-0 flex flex-col h-full rounded-2xl shadow-sm p-4 sm:p-6">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg sm:text-2xl font-bold">
               Simulasi Perhitungan Usaha
             </CardTitle>
             <CardDescription className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Ikuti langkah-langkah di bawah ini untuk menghitung kebutuhan
-              modal, biaya produksi, dan estimasi keuntungan secara otomatis.
+              Isi data usaha kamu, hasilnya dihitung otomatis dan realtime.
             </CardDescription>
             <div className="mt-4">
               <ProgressStepper step={tab} setStep={setTab} />
@@ -147,8 +156,8 @@ export function WizardPerhitungan() {
 
               <CardFooter className="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
-                  Semua perhitungan dilakukan langsung di perangkatmu — tidak
-                  ada data yang disimpan atau dikirim ke server.
+                  Data diproses lokal di perangkatmu. Tidak ada yang dikirim ke
+                  server.
                 </p>
                 <div className="flex gap-2 w-full md:w-auto md:justify-end">
                   <button
@@ -165,7 +174,7 @@ export function WizardPerhitungan() {
           </CardContent>
         </Card>
 
-        {/* 📈 Ringkasan Hasil Perhitungan */}
+        {/* Kanan: Ringkasan */}
         <div className="min-w-0 order-2 md:order-none flex flex-col h-full min-h-[700px]">
           <HasilPerhitungan
             bizName={nilai.bizName}
@@ -175,7 +184,7 @@ export function WizardPerhitungan() {
             netProfitMonthly={hasil.labaBersihBulanan}
             breakevenUnits={hasil.titikBalik}
             paybackMonths={hasil.balikModalBulan}
-            monthlyUnits={hasil.monthlyUnits} // ✅ tambahan penting agar penjualan tidak 0
+            monthlyUnits={hasil.monthlyUnits}
           />
         </div>
       </div>

@@ -23,15 +23,16 @@ import {
   TooltipTrigger,
   TooltipProvider,
 } from "@/components/ui/tooltip";
-import { EditorArray } from "@/components/kalkulator-usaha/editorarray";
-import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
+import { EditorArray } from "../../editorarray";
+import { BarisRingkasan } from "../../barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 import type { FormLike, FieldApiLike } from "@/types/form";
 
+const nfID = new Intl.NumberFormat("id-ID");
 const formatAngka = (val: string | number | undefined) => {
   if (val === undefined || val === null || val === "") return "";
   const raw = String(val).replace(/\./g, "").replace(/[^\d]/g, "");
-  return raw ? new Intl.NumberFormat("id-ID").format(Number(raw)) : "";
+  return raw ? nfID.format(Number(raw)) : "";
 };
 
 export function StepHpp({
@@ -52,32 +53,23 @@ export function StepHpp({
           Hitung Biaya Produksi (HPP)
         </CardTitle>
         <CardDescription className="text-sm sm:text-base text-foreground/80 leading-relaxed text-balance">
-          Masukkan seluruh biaya bahan baku, kemasan, dan jumlah hasil produksi
-          dalam satu{" "}
-          <span className="text-primary font-semibold">
-            batch (sekumpulan produk)
-          </span>{" "}
-          untuk menghitung{" "}
-          <span className="text-primary font-bold">HPP per unit</span>.{" "}
-          <span className="text-accent-foreground">
-            Jika <strong>batch</strong> adalah sekumpulan produk, maka{" "}
-            <strong>unit</strong> adalah produk itu sendiri.
-          </span>
+          Masukkan seluruh biaya bahan baku, kemasan, dan jumlah hasil per{" "}
+          <span className="text-primary font-semibold">batch</span> untuk
+          menghitung{" "}
+          <span className="text-primary font-bold">HPP per unit</span>.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="min-w-0 overflow-hidden space-y-8">
-        {/* 🧪 Input Biaya Per Batch */}
         <EditorArray
           form={form}
           title="Biaya Produksi per Batch"
-          subtitle="Masukkan semua komponen biaya seperti bahan baku dan kemasan."
+          subtitle="Masukkan komponen biaya seperti bahan baku & kemasan."
           headers={["Komponen", "Biaya (Rp)"]}
           name="hppItems"
           numberKey="cost"
         />
 
-        {/* 📦 Jumlah Produk */}
         <div className="rounded-2xl border bg-muted/20 p-4 sm:p-6">
           <TooltipProvider delayDuration={150}>
             <FieldGroup>
@@ -101,7 +93,6 @@ export function StepHpp({
                         >
                           Jumlah produk dari 1 batch
                         </FieldLabel>
-
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
@@ -120,8 +111,8 @@ export function StepHpp({
                             className="max-w-[240px] text-xs sm:text-sm leading-relaxed"
                           >
                             <p id={hintId}>
-                              Berapa banyak unit produk yang dihasilkan dari
-                              satu kali proses produksi (1 batch).
+                              Berapa unit dihasilkan dari satu proses produksi
+                              (1 batch).
                             </p>
                           </TooltipContent>
                         </Tooltip>
@@ -156,9 +147,8 @@ export function StepHpp({
                       />
 
                       <FieldDescription className="text-xs sm:text-sm text-primary font-semibold leading-relaxed">
-                        Contoh: jika bahan dalam satu <strong>batch</strong>{" "}
-                        menghasilkan <strong>100 unit produk</strong>, tuliskan{" "}
-                        <strong>100</strong> di sini.
+                        Contoh: jika 1 <strong>batch</strong> menghasilkan{" "}
+                        <strong>100 unit</strong>, tulis <strong>100</strong>.
                       </FieldDescription>
 
                       {isInvalid && (
@@ -178,7 +168,6 @@ export function StepHpp({
           </TooltipProvider>
         </div>
 
-        {/* 📊 Ringkasan HPP */}
         <div className="space-y-3">
           <BarisRingkasan
             label="Total Biaya Produksi per Batch"

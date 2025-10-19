@@ -34,9 +34,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
           Identitas Usaha Kamu
         </CardTitle>
         <CardDescription className="text-sm sm:text-base text-foreground/80 leading-relaxed text-balance">
-          Masukkan nama usaha atau produk kamu. Informasi ini akan muncul di
-          hasil simulasi dan laporan agar hasilnya lebih{" "}
-          <strong>personal dan relevan</strong>.
+          Masukkan nama usaha atau produk. Ditampilkan di ringkasan dan laporan.
         </CardDescription>
       </CardHeader>
 
@@ -60,7 +58,6 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                       >
                         Nama Usaha atau Produk
                       </FieldLabel>
-
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <button
@@ -77,8 +74,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                           className="max-w-[240px] text-xs sm:text-sm leading-relaxed"
                         >
                           <p id={hintId}>
-                            Nama ini akan tampil di ringkasan simulasi dan
-                            laporan hasil perhitungan.
+                            Nama ini tampil di ringkasan simulasi dan laporan.
                           </p>
                         </TooltipContent>
                       </Tooltip>
@@ -108,9 +104,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                     )}
 
                     <FieldDescription className="text-xs sm:text-sm text-primary font-semibold leading-relaxed">
-                      Tips: Gunakan nama yang <strong>jelas</strong> dan{" "}
-                      <strong>mudah diingat</strong> agar simulasi terasa lebih
-                      profesional.
+                      Tips: Gunakan nama yang jelas & mudah diingat.
                     </FieldDescription>
                   </Field>
                 );

@@ -12,7 +12,6 @@ export function KPIItem({
   value?: string;
   highlight?: boolean;
 }) {
-  // 🔍 Antisipasi value panjang banget (misal: "Lebih dari 100 tahun 😬")
   const displayValue = value && value.trim() !== "" ? value : "—";
   const isLong = displayValue.length > 24;
 
@@ -39,17 +38,17 @@ export function KPIItem({
         {label}
       </div>
 
-      {/* 📊 Nilai */}
+      {/* 📊 Nilai (kini lebih kecil & selaras) */}
       <div
         className={cn(
-          "mt-1 w-full min-w-0 font-bold tracking-tight text-foreground text-right tabular-nums leading-tight break-words transition-all duration-200",
+          "mt-1 w-full min-w-0 font-semibold tracking-tight text-foreground text-right tabular-nums leading-tight break-words transition-all duration-200",
           highlight && "text-emerald-600 dark:text-emerald-300",
-          isLong && "text-sm sm:text-base" // 📉 Turunkan font kalau terlalu panjang
+          isLong && "text-sm sm:text-base"
         )}
         style={{
           fontSize: isLong
-            ? "clamp(0.85rem, 0.9vw + 0.6rem, 1.3rem)"
-            : "clamp(1rem, 1.2vw + 0.6rem, 1.75rem)",
+            ? "clamp(0.8rem, 0.7vw + 0.6rem, 1rem)" // ~13–16px
+            : "clamp(0.9rem, 0.8vw + 0.7rem, 1.1rem)", // ~14–17px
           wordBreak: "break-word",
           overflowWrap: "anywhere",
         }}

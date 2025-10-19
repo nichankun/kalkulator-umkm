@@ -5,17 +5,17 @@ import { Badge } from "@/components/ui/badge";
 
 export function HeroSection() {
   return (
-    <section className="min-w-0 text-center px-4 py-10 sm:py-16 min-h-[60vh] flex flex-col items-center justify-center">
+    <section className="min-w-0 text-center px-4 py-12 sm:py-20 min-h-[60vh] flex flex-col items-center justify-center">
       <Badge
         variant="secondary"
-        className="mb-5 inline-block bg-gradient-to-r from-[#d97706] via-[#eab308] to-[#f97316] text-white shadow-sm px-4 py-1 text-xs sm:text-sm tracking-wide rounded-full"
+        className="mb-6 inline-block bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400 text-white shadow-sm px-4 py-1 text-xs sm:text-sm tracking-wide rounded-full"
       >
         Beta Publik — 100% Gratis
       </Badge>
 
-      <h1 className="font-extrabold tracking-tight leading-tight max-w-4xl mx-auto bg-clip-text text-transparent bg-gradient-to-br from-[#d97706] via-[#eab308] to-[#f97316] text-3xl sm:text-5xl md:text-6xl">
+      <h1 className="font-extrabold tracking-tight leading-tight max-w-4xl mx-auto bg-clip-text text-transparent bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 text-3xl sm:text-5xl md:text-6xl">
         Punya Ide Usaha?{" "}
-        <span className="underline decoration-dashed decoration-[#eab308] underline-offset-4">
+        <span className="underline decoration-dashed decoration-blue-400 underline-offset-4">
           Wujudkan Sekarang
         </span>
       </h1>

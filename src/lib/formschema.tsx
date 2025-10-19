@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-/* 🧠 Primitive Helpers */
+/* ── Primitive Helpers ─────────────────────────────────────────────────────── */
+
 const NonEmptyString = z
   .string()
   .trim()
@@ -18,7 +19,29 @@ const Unit = z.coerce
   .min(0, "Tidak boleh negatif.")
   .max(1_000_000, "Jumlah terlalu besar.");
 
-/* 🧱 Skema Utama Formulir */
+/* ── Skema Utama ──────────────────────────────────────────────────────────── */
+
+const CapitalItem = z
+  .object({
+    name: NonEmptyString.describe("Nama alat atau perlengkapan"),
+    price: Rupiah.describe("Harga per alat (Rp)"),
+  })
+  .strict();
+
+const HppItem = z
+  .object({
+    name: NonEmptyString.describe("Nama bahan atau komponen"),
+    cost: Rupiah.describe("Biaya per komponen (Rp)"),
+  })
+  .strict();
+
+const OpexItem = z
+  .object({
+    name: NonEmptyString.describe("Jenis biaya operasional"),
+    price: Rupiah.describe("Biaya per bulan (Rp)"),
+  })
+  .strict();
+
 export const skemaFormulir = z
   .object({
     /* 📛 Identitas Usaha */
@@ -26,29 +49,14 @@ export const skemaFormulir = z
 
     /* 💼 Modal Awal */
     capitalItems: z
-      .array(
-        z
-          .object({
-            name: NonEmptyString.describe("Nama alat atau perlengkapan"),
-            price: Rupiah.describe("Harga per alat (Rp)"),
-          })
-          .strict()
-      )
-      .default([]),
+      .array(CapitalItem)
+      .default([])
+      .describe("Daftar modal awal"),
 
     /* 🧪 Biaya Produksi (HPP) */
-    hppItems: z
-      .array(
-        z
-          .object({
-            name: NonEmptyString.describe("Nama bahan atau komponen"),
-            cost: Rupiah.describe("Biaya per komponen (Rp)"),
-          })
-          .strict()
-      )
-      .default([]),
+    hppItems: z.array(HppItem).default([]).describe("Komponen HPP per batch"),
 
-    /* 📦 Jumlah Output per Batch */
+    /* 📦 Output per Batch */
     outputPerBatch: z.coerce
       .number()
       .refine(Number.isFinite, "Harus berupa angka yang valid.")
@@ -68,27 +76,19 @@ export const skemaFormulir = z
       .default(30),
 
     /* ⚙️ Biaya Operasional Bulanan */
-    opexItems: z
-      .array(
-        z
-          .object({
-            name: NonEmptyString.describe("Jenis biaya operasional"),
-            price: Rupiah.describe("Biaya per bulan (Rp)"),
-          })
-          .strict()
-      )
-      .default([]),
+    opexItems: z.array(OpexItem).default([]),
   })
   .strict();
 
 export type NilaiFormulir = z.infer<typeof skemaFormulir>;
 
-/* 📊 Nilai Awal Formulir */
+/* ── Nilai Awal ───────────────────────────────────────────────────────────── */
+
 export const nilaiAwal: NilaiFormulir = {
   bizName: "",
   capitalItems: [],
   hppItems: [],
-  outputPerBatch: 1, // ✅ sinkron dengan schema
+  outputPerBatch: 1,
   price: 0,
   targetPerDay: 0,
   daysPerMonth: 30,

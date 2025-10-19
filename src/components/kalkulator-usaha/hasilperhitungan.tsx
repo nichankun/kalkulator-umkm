@@ -10,7 +10,7 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { formatRupiah } from "@/lib/idr";
-import { KPIItem } from "@/components/kalkulator-usaha/kpiitem";
+import { KPIItem } from "./kpiitem";
 import { cn } from "@/lib/utils";
 
 interface HasilPerhitunganProps {
@@ -36,17 +36,13 @@ export function HasilPerhitungan({
   paybackMonths,
   monthlyUnits,
 }: HasilPerhitunganProps) {
-  // 🎯 Titik impas (unit)
   const safeBreakeven = Number.isFinite(breakevenUnits)
     ? `${fmtID(Math.max(0, Math.round(breakevenUnits)))} unit`
     : "—";
-
-  // 📦 Penjualan per bulan
   const safeMonthlyUnits =
     monthlyUnits > 0 ? `${fmtID(monthlyUnits)} unit` : "—";
 
-  // ⏳ Waktu balik modal → ditampilkan lebih manusiawi
-  const safePayback = (() => {
+  const safePayback = React.useMemo(() => {
     if (!Number.isFinite(paybackMonths)) return "—";
     if (paybackMonths > 1200) return "Lebih dari 100 tahun 😬";
     if (paybackMonths > 60)
@@ -54,20 +50,19 @@ export function HasilPerhitungan({
         paybackMonths / 12
       ).toFixed(1)} tahun)`;
     return `${fmtID(Math.ceil(paybackMonths))} bulan`;
-  })();
+  }, [paybackMonths]);
 
-  // 🧠 Kesimpulan dinamis
   const conclusion = React.useMemo(() => {
     if (!Number.isFinite(netProfitMonthly) || netProfitMonthly <= 0) {
-      return "⚠️ Usaha ini belum menghasilkan laba. Pertimbangkan menaikkan harga atau memangkas biaya produksi/operasional.";
+      return "⚠️ Belum menghasilkan laba. Naikkan harga atau pangkas biaya.";
     }
     if (Number.isFinite(paybackMonths) && paybackMonths < 12) {
-      return "💸 Usaha menguntungkan dan berpotensi balik modal dalam waktu relatif cepat.";
+      return "💸 Menguntungkan dan balik modal relatif cepat.";
     }
     if (paybackMonths > 1200) {
-      return "🪫 Usaha tetap untung, tapi waktu balik modalnya sangat lama. Pertimbangkan menaikkan margin keuntungan.";
+      return "🪫 Tetap untung, tapi balik modalnya sangat lama. Perbesar margin.";
     }
-    return "📈 Usaha sudah untung, namun membutuhkan waktu lebih lama untuk balik modal.";
+    return "📈 Sudah untung, namun butuh waktu lebih lama untuk balik modal.";
   }, [netProfitMonthly, paybackMonths]);
 
   return (
@@ -105,13 +100,23 @@ export function HasilPerhitungan({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-          <KPIItem label="Omzet" value={formatRupiah(revenueMonthly)} />
-          <KPIItem label="HPP / Bulan" value={formatRupiah(cogsMonthly)} />
-          <KPIItem label="Opex / Bulan" value={formatRupiah(opexMonthly)} />
+          <KPIItem label="Omzet / Bulan" value={formatRupiah(revenueMonthly)} />
+          <KPIItem
+            label="Produksi (HPP) / Bulan"
+            value={formatRupiah(cogsMonthly)}
+          />
+          <KPIItem
+            label="Operasional / Bulan"
+            value={formatRupiah(opexMonthly)}
+          />
           <KPIItem label="Penjualan / Bulan" value={safeMonthlyUnits} />
-          <KPIItem label="Titik Impas" value={safeBreakeven} />
         </div>
-
+        <div className="mt-2 w-full">
+          <KPIItem
+            label="Minimal Penjualan untuk Balik Modal"
+            value={safeBreakeven}
+          />
+        </div>
         <div className="mt-2 w-full">
           <KPIItem label="Waktu Balik Modal" value={safePayback} highlight />
         </div>
@@ -123,16 +128,13 @@ export function HasilPerhitungan({
 
       <CardFooter className="mt-auto border-t bg-muted/20 flex flex-col gap-1 leading-relaxed rounded-b-lg text-muted-foreground px-3 sm:px-4 py-3 text-[11px] sm:text-xs">
         <div>
-          📦 <strong>Penjualan / Bulan</strong> adalah jumlah unit yang
-          diproduksi dan dijual tiap bulan berdasarkan target kamu.
+          📦 <strong>Penjualan / Bulan</strong> adalah jumlah unit berdasarkan
+          target.
         </div>
+
         <div>
-          🎯 <strong>Titik Impas</strong> menunjukkan jumlah unit minimal yang
-          perlu dijual agar balik modal.
-        </div>
-        <div>
-          ⏳ <strong>Waktu Balik Modal</strong> adalah estimasi berapa lama
-          modal awal kembali dari laba bersih bulanan.
+          ⏳ <strong>Waktu Balik Modal</strong> estimasi lama kembalinya modal
+          awal.
         </div>
       </CardFooter>
     </Card>

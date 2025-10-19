@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect } from "react";
+import * as React from "react";
+import { usePathname } from "next/navigation";
 
 export function ScrollManager() {
-  useEffect(() => {
+  const pathname = usePathname();
+
+  React.useEffect(() => {
+    // 🔧 Pastikan scrollRestoration tidak override scroll kita
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
 
-    // Jalankan setelah layout selesai render biar gak loncat
-    const timeout = setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }, 100);
+    // 🧠 Scroll ke atas saat route berubah
+    const timeout = window.setTimeout(() => {
+      // pakai smooth di client modern, fallback ke instant
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 50);
 
-    return () => clearTimeout(timeout);
-  }, []);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [pathname]); // 🪄 setiap kali path berubah, scroll ke atas
 
   return null;
 }

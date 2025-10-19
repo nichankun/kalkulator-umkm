@@ -1,71 +1,88 @@
 import type { NilaiFormulir } from "./formschema";
 
 export interface HasilPerhitunganData {
+  /** Total modal awal (Rp) */
   totalModal: number;
+  /** Total HPP per batch (Rp) */
   totalHppPerBatch: number;
+  /** HPP per unit (Rp) */
   hppPerUnit: number;
+  /** Omzet bulanan (Rp) */
   omzetBulanan: number;
+  /** Total OPEX bulanan (Rp) */
   biayaOpexBulanan: number;
+  /** Total biaya produksi bulanan (Rp) */
   biayaProduksiBulanan: number;
+  /** Laba bersih bulanan (Rp) */
   labaBersihBulanan: number;
+  /** Break-even dalam UNIT terjual (bukan bulan) */
   titikBalik: number;
+  /** Estimasi bulan untuk balik modal (Infinity jika tidak mungkin) */
   balikModalBulan: number;
+  /** Produksi/Penjualan unit per bulan (target) */
   monthlyUnits: number;
 }
 
-// 🧪 Helper: parse angka jujur
+/* ── Helpers pure & safe ──────────────────────────────────────────────────── */
+
+/** Parse angka dari unknown/string "jujur" (hapus simbol, spasi, dsb). */
 const toNumber = (val: unknown): number | undefined => {
   if (val === null || val === undefined) return undefined;
+  if (typeof val === "number") return Number.isFinite(val) ? val : undefined;
   if (typeof val === "string") {
     const cleaned = val.replace(/[^\d.-]/g, "");
-    return cleaned === "" ? undefined : Number(cleaned);
+    if (
+      cleaned === "" ||
+      cleaned === "-" ||
+      cleaned === "." ||
+      cleaned === "-."
+    )
+      return undefined;
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : undefined;
   }
-  return typeof val === "number" && Number.isFinite(val) ? val : undefined;
+  return undefined;
 };
 
-// 🛡️ Helper: jaga hasil tetap finite
-const safe = (n: number): number =>
-  Number.isFinite(n) && !Number.isNaN(n) ? n : 0;
+/** Pastikan finite; kalau tidak, kembalikan 0. */
+const safe = (n: number): number => (Number.isFinite(n) ? n : 0);
+
+/** Penjumlahan aman untuk array angka. */
+const sum = (arr: readonly number[]) => arr.reduce((a, b) => a + b, 0);
+
+/* ── Core Calculation (pure, deterministic) ───────────────────────────────── */
 
 export function hitungUsaha(nilai: NilaiFormulir): HasilPerhitunganData {
   // 💼 Total modal awal
   const totalModal = safe(
-    (nilai.capitalItems ?? []).reduce(
-      (acc, item) => acc + safe(toNumber(item.price) ?? 0),
-      0
-    )
+    sum((nilai.capitalItems ?? []).map((i) => safe(toNumber(i.price) ?? 0)))
   );
 
-  // ⚙️ Biaya operasional bulanan → SELALU dihitung real-time
+  // ⚙️ OPEX bulanan
   const biayaOpexBulanan = safe(
-    (nilai.opexItems ?? []).reduce(
-      (acc, item) => acc + safe(toNumber(item.price) ?? 0),
-      0
-    )
+    sum((nilai.opexItems ?? []).map((i) => safe(toNumber(i.price) ?? 0)))
   );
 
-  // 🏭 Total biaya produksi per batch
+  // 🏭 Total HPP per batch
   const totalHppPerBatch = safe(
-    (nilai.hppItems ?? []).reduce(
-      (acc, item) => acc + safe(toNumber(item.cost) ?? 0),
-      0
-    )
+    sum((nilai.hppItems ?? []).map((i) => safe(toNumber(i.cost) ?? 0)))
   );
 
   const outputPerBatch = safe(toNumber(nilai.outputPerBatch) ?? 0);
   const hppPerUnit =
     outputPerBatch > 0 ? safe(totalHppPerBatch / outputPerBatch) : 0;
 
-  // ✅ Ambil semua variabel utama
+  // Variabel utama
   const price = toNumber(nilai.price);
   const targetPerDay = toNumber(nilai.targetPerDay);
   const daysPerMonth = toNumber(nilai.daysPerMonth);
 
-  // 📊 Kalau harga atau target belum diisi → tetap tampilkan Opex
+  // Jika belum lengkap → tetap kembalikan metrik yang bisa dihitung real-time
   if (
     price === undefined ||
     targetPerDay === undefined ||
-    daysPerMonth === undefined
+    daysPerMonth === undefined ||
+    outputPerBatch <= 0
   ) {
     return {
       totalModal,
@@ -75,54 +92,38 @@ export function hitungUsaha(nilai: NilaiFormulir): HasilPerhitunganData {
       biayaOpexBulanan,
       biayaProduksiBulanan: 0,
       labaBersihBulanan: 0,
-      titikBalik: Infinity,
-      balikModalBulan: Infinity,
+      titikBalik: Number.POSITIVE_INFINITY,
+      balikModalBulan: Number.POSITIVE_INFINITY,
       monthlyUnits: 0,
     };
   }
 
-  // 📊 Kalau output belum valid → tetap tampilkan Opex juga
-  if (outputPerBatch <= 0) {
-    return {
-      totalModal,
-      totalHppPerBatch,
-      hppPerUnit: 0,
-      omzetBulanan: 0,
-      biayaOpexBulanan,
-      biayaProduksiBulanan: 0,
-      labaBersihBulanan: 0,
-      titikBalik: Infinity,
-      balikModalBulan: Infinity,
-      monthlyUnits: 0,
-    };
-  }
-
-  // 📦 Produksi bulanan & omzet
+  // 📦 Produksi/penjualan bulanan (target) & omzet
   const monthlyUnits = safe(targetPerDay * daysPerMonth);
   const omzetBulanan = safe(monthlyUnits * price);
 
   // 🏭 Biaya produksi bulanan
   const biayaProduksiBulanan = safe(hppPerUnit * monthlyUnits);
 
-  // 💰 Laba bersih per bulan
+  // 💰 Laba bersih bulanan
   const labaBersihBulanan = safe(
-    Math.max(0, omzetBulanan - biayaProduksiBulanan - biayaOpexBulanan)
+    omzetBulanan - biayaProduksiBulanan - biayaOpexBulanan
   );
 
-  // 🎯 Titik impas
+  // 🎯 Titik impas (UNIT, bukan bulan)
   const opexPerUnit = monthlyUnits > 0 ? biayaOpexBulanan / monthlyUnits : 0;
   const labaBersihPerUnit = price - hppPerUnit - opexPerUnit;
 
   const titikBalik =
     labaBersihPerUnit > 0
-      ? safe(Math.ceil(totalModal / labaBersihPerUnit))
-      : Infinity;
+      ? Math.ceil(totalModal / labaBersihPerUnit)
+      : Number.POSITIVE_INFINITY;
 
-  // ⏳ Estimasi waktu balik modal
+  // ⏳ Estimasi bulan balik modal
   const balikModalBulan =
     labaBersihBulanan > 0
-      ? safe(Number((totalModal / labaBersihBulanan).toFixed(1)))
-      : Infinity;
+      ? Number((totalModal / labaBersihBulanan).toFixed(1))
+      : Number.POSITIVE_INFINITY;
 
   return {
     totalModal,

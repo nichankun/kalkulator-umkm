@@ -9,10 +9,11 @@ import { Field as FieldWrapper, FieldError } from "@/components/ui/field";
 import type { FormLike, FieldApiLike, FieldArrayApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
 
+const nf = new Intl.NumberFormat("id-ID");
 const formatID = (n?: number | string) => {
   if (n === undefined || n === null || n === "") return "";
   const num = typeof n === "string" ? Number(n) : n;
-  return Number.isFinite(num) ? new Intl.NumberFormat("id-ID").format(num) : "";
+  return Number.isFinite(num) ? nf.format(num) : "";
 };
 
 const parseNumeric = (s: string) => {
@@ -24,16 +25,14 @@ const parseNumeric = (s: string) => {
 type ArrayName = {
   [K in keyof NilaiFormulir]: NilaiFormulir[K] extends unknown[] ? K : never;
 }[keyof NilaiFormulir];
-
-// Ambil tipe item dalam array
 type ItemOf<K extends ArrayName> = NilaiFormulir[K] extends (infer U)[]
   ? U
   : never;
-
-// Kolom angka yang didukung
 type NumberKey = "price" | "cost";
 
-export function EditorArray<K extends ArrayName>({
+export const EditorArray = React.memo(function EditorArray<
+  K extends ArrayName
+>({
   form,
   name,
   headers,
@@ -50,7 +49,6 @@ export function EditorArray<K extends ArrayName>({
 }) {
   return (
     <section className="min-w-0 space-y-6">
-      {/* Header */}
       <header className="space-y-1">
         <h3 className="text-xl font-semibold text-pretty">{title}</h3>
         {subtitle && (
@@ -60,16 +58,13 @@ export function EditorArray<K extends ArrayName>({
         )}
       </header>
 
-      {/* Table wrapper */}
       <div className="min-w-0 rounded-xl border bg-muted/10 p-4 shadow-sm overflow-hidden">
-        {/* Header row (❗ sembunyikan di mobile) */}
         <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px] items-center gap-3 pb-2 border-b text-xs sm:text-sm text-muted-foreground font-medium">
           <div className="truncate">{headers[0]}</div>
           <div className="text-right truncate">{headers[1]}</div>
           <div aria-hidden />
         </div>
 
-        {/* Rows */}
         <form.Field name={name} mode="array">
           {(fa: FieldArrayApiLike<ItemOf<K>>) => (
             <div className="min-w-0 space-y-4">
@@ -82,14 +77,8 @@ export function EditorArray<K extends ArrayName>({
               {fa.state.value.map((_, idx) => (
                 <div
                   key={idx}
-                  className="
-                    grid gap-3 py-3 border-b last:border-none rounded-lg
-                    sm:grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px]
-                    grid-cols-1
-                    hover:bg-muted/20 transition
-                  "
+                  className="grid gap-3 py-3 border-b last:border-none rounded-lg sm:grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px] grid-cols-1 hover:bg-muted/20 transition"
                 >
-                  {/* Nama */}
                   <form.Field name={`${name}.${idx}.name` as const}>
                     {(f: FieldApiLike<string>) => (
                       <FieldWrapper className="min-w-0">
@@ -109,7 +98,6 @@ export function EditorArray<K extends ArrayName>({
                     )}
                   </form.Field>
 
-                  {/* Angka */}
                   <form.Field name={`${name}.${idx}.${numberKey}` as const}>
                     {(f: FieldApiLike<number | undefined>) => (
                       <FieldWrapper className="min-w-0">
@@ -133,7 +121,6 @@ export function EditorArray<K extends ArrayName>({
                     )}
                   </form.Field>
 
-                  {/* Tombol hapus */}
                   <div className="flex items-center justify-end">
                     <button
                       type="button"
@@ -151,7 +138,6 @@ export function EditorArray<K extends ArrayName>({
         </form.Field>
       </div>
 
-      {/* Tombol tambah baris */}
       <form.Field name={name} mode="array">
         {(fa: FieldArrayApiLike<ItemOf<K>>) => (
           <Button
@@ -173,4 +159,4 @@ export function EditorArray<K extends ArrayName>({
       </form.Field>
     </section>
   );
-}
+});

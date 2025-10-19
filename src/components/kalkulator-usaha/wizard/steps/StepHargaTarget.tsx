@@ -25,11 +25,11 @@ import {
 import type { FormLike, FieldApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
 
-/* 🔢 Format angka umum */
+const nfID2 = new Intl.NumberFormat("id-ID");
 const formatNumber = (val: string | number | undefined) => {
   if (val === undefined || val === null || val === "") return "";
   const raw = String(val).replace(/\./g, "").replace(/[^\d]/g, "");
-  return raw ? new Intl.NumberFormat("id-ID").format(Number(raw)) : "";
+  return raw ? nfID2.format(Number(raw)) : "";
 };
 
 export function StepHargaTarget({ form }: { form: FormLike }) {
@@ -37,36 +37,40 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
     Record<string, string>
   >({});
 
-  const fields: {
-    name: Extract<
-      keyof Pick<NilaiFormulir, "price" | "targetPerDay" | "daysPerMonth">,
-      string
-    >;
-    label: string;
-    tip: string;
-    placeholder: string;
-    isMoney?: boolean;
-  }[] = [
-    {
-      name: "price",
-      label: "Harga jual per unit (Rp)",
-      tip: "Isi harga jual untuk satu produk.",
-      placeholder: "Contoh: 15.000",
-      isMoney: true, // 💰 tetap diformat sebagai rupiah
-    },
-    {
-      name: "targetPerDay",
-      label: "Target jual per hari (unit)",
-      tip: "Perkiraan jumlah produk terjual per hari.",
-      placeholder: "Contoh: 20",
-    },
-    {
-      name: "daysPerMonth",
-      label: "Hari jual per bulan",
-      tip: "Berapa hari aktif jualan tiap bulan.",
-      placeholder: "Contoh: 26",
-    },
-  ];
+  const fields = React.useMemo(
+    () =>
+      [
+        {
+          name: "price" as const,
+          label: "Harga jual per unit (Rp)",
+          tip: "Isi harga jual untuk satu produk.",
+          placeholder: "Contoh: 15.000",
+          isMoney: true,
+        },
+        {
+          name: "targetPerDay" as const,
+          label: "Target jual per hari (unit)",
+          tip: "Perkiraan jumlah produk terjual per hari.",
+          placeholder: "Contoh: 20",
+        },
+        {
+          name: "daysPerMonth" as const,
+          label: "Hari jual per bulan",
+          tip: "Berapa hari aktif jualan tiap bulan.",
+          placeholder: "Contoh: 26",
+        },
+      ] satisfies Array<{
+        name: Extract<
+          keyof Pick<NilaiFormulir, "price" | "targetPerDay" | "daysPerMonth">,
+          string
+        >;
+        label: string;
+        tip: string;
+        placeholder: string;
+        isMoney?: boolean;
+      }>,
+    []
+  );
 
   return (
     <Card className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl rounded-2xl p-4 sm:p-6 shadow-sm">
@@ -83,7 +87,7 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
       <CardContent className="min-w-0 overflow-hidden">
         <TooltipProvider delayDuration={150}>
           <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {fields.map(({ name, label, tip, placeholder, isMoney }) => (
+            {fields.map(({ name, label, tip, placeholder }) => (
               <FieldGroup key={name}>
                 <form.Field name={name}>
                   {(field: FieldApiLike<number | undefined>) => {
@@ -105,7 +109,6 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
                           >
                             {label}
                           </FieldLabel>
-
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <button
@@ -181,9 +184,8 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
 
           <div className="mt-6 sm:col-span-3">
             <div className="rounded-xl border bg-muted/30 p-4 text-sm sm:text-base text-primary leading-relaxed font-medium">
-              <span className="font-semibold">Tips:</span> Coba ubah harga atau
-              target jual <strong>lebih tinggi</strong> untuk melihat dampaknya
-              ke perkiraan pendapatan.
+              <span className="font-semibold">Tips:</span> Coba naikkan harga
+              atau target jual untuk melihat dampaknya ke omzet.
             </div>
           </div>
         </TooltipProvider>
