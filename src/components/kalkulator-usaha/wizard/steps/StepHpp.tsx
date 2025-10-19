@@ -48,33 +48,28 @@ export function StepHpp({
   const [displayValue, setDisplayValue] = React.useState<string>("");
 
   return (
-    <Card className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl rounded-2xl p-4 sm:p-6 shadow-sm">
-      <CardHeader className="pb-2 sm:pb-4">
-        <CardTitle className="text-lg sm:text-2xl font-semibold text-pretty">
-          Hitung Biaya Produksi (HPP)
+    <Card className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl rounded-2xl p-5 md:p-6 shadow-sm">
+      <CardHeader className="pb-3 md:pb-4">
+        <CardTitle className="text-xl md:text-2xl font-semibold tracking-tight">
+          Biaya Produksi (HPP)
         </CardTitle>
-        <CardDescription className="text-sm sm:text-base text-foreground/80 leading-relaxed text-balance">
-          Masukkan seluruh biaya bahan baku, kemasan, dan jumlah hasil per{" "}
-          <span className="text-primary font-semibold">batch</span> untuk
-          menghitung{" "}
-          <span className="text-primary font-bold">HPP per unit</span>.
+        <CardDescription className="text-sm md:text-base text-muted-foreground">
+          Masukkan biaya per batch dan jumlah produk per batch.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="min-w-0 overflow-hidden space-y-8">
-        {/* 🧪 Input komponen biaya produksi */}
+      <CardContent className="space-y-6 md:space-y-8">
         <EditorArray
           form={form}
-          title="Biaya Produksi per Batch"
-          subtitle="Masukkan komponen biaya seperti bahan baku & kemasan."
+          title="Biaya per Batch"
+          subtitle="Bahan baku, kemasan, dll."
           headers={["Komponen", "Biaya (Rp)"]}
           name="hppItems"
           numberKey="cost"
         />
 
-        {/* 📦 Jumlah produk dari 1 batch (wajib) */}
-        <div className="rounded-2xl border bg-muted/20 p-4 sm:p-6">
-          <TooltipProvider delayDuration={150}>
+        <div className="rounded-xl border bg-muted/20 p-4 md:p-5">
+          <TooltipProvider delayDuration={120}>
             <FieldGroup>
               <form.Field name="outputPerBatch">
                 {(field: FieldApiLike<number | undefined>) => {
@@ -83,18 +78,17 @@ export function StepHpp({
                   const currentDisplayValue =
                     displayValue || formatAngka(rawValue);
                   const hintId = "outputPerBatch-hint";
-
                   return (
                     <Field
                       data-invalid={isInvalid}
-                      className="flex flex-col gap-2 min-w-0"
+                      className="flex flex-col gap-2"
                     >
                       <div className="flex items-center justify-between">
                         <FieldLabel
                           htmlFor="outputPerBatch"
-                          className="text-sm sm:text-base font-medium flex items-center gap-1"
+                          className="font-medium"
                         >
-                          📦 Jumlah Produk per Batch{" "}
+                          Jumlah produk per batch{" "}
                           <span className="text-destructive">*</span>
                         </FieldLabel>
                         <Tooltip>
@@ -102,22 +96,18 @@ export function StepHpp({
                             <button
                               type="button"
                               aria-describedby={hintId}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                               <Info className="h-4 w-4 text-muted-foreground" />
-                              <span className="sr-only">
-                                Bantuan jumlah produk
-                              </span>
+                              <span className="sr-only">Bantuan</span>
                             </button>
                           </TooltipTrigger>
                           <TooltipContent
                             side="top"
-                            className="max-w-[240px] text-xs sm:text-sm leading-relaxed"
+                            className="max-w-[260px] text-sm"
                           >
                             <p id={hintId}>
-                              Masukkan jumlah unit yang dihasilkan dari satu
-                              kali proses produksi (<strong>1 batch</strong>).
-                              Nilai ini penting untuk menghitung HPP per unit.
+                              Berapa unit jadi dari 1 proses produksi (1 batch).
                             </p>
                           </TooltipContent>
                         </Tooltip>
@@ -129,9 +119,9 @@ export function StepHpp({
                         inputMode="numeric"
                         placeholder="Contoh: 100"
                         className={cn(
-                          "h-10 sm:h-11 text-right text-base sm:text-lg rounded-lg transition-all",
+                          "h-11 text-right text-base rounded-lg",
                           (!rawValue || rawValue < 1) &&
-                            "border-amber-500 ring-amber-500/30 animate-pulse"
+                            "border-amber-500 ring-amber-500/30"
                         )}
                         value={currentDisplayValue}
                         aria-invalid={isInvalid || undefined}
@@ -155,10 +145,8 @@ export function StepHpp({
                         }}
                       />
 
-                      <FieldDescription className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                        Contoh: jika satu <strong>batch</strong> menghasilkan{" "}
-                        <strong>100 unit</strong>, tulis <strong>100</strong> di
-                        sini.
+                      <FieldDescription className="text-sm text-muted-foreground">
+                        Contoh: 1 batch menghasilkan 100 unit → isi 100.
                       </FieldDescription>
 
                       {isInvalid && (
@@ -178,14 +166,13 @@ export function StepHpp({
           </TooltipProvider>
         </div>
 
-        {/* 📊 Ringkasan hasil perhitungan */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           <BarisRingkasan
-            label="Total Biaya Produksi per Batch"
+            label="Total Biaya per Batch"
             value={formatRupiah(totalHppPerBatch)}
           />
           <BarisRingkasan
-            label="Biaya Produksi per Unit"
+            label="HPP per Unit"
             value={formatRupiah(hppPerUnit)}
           />
         </div>

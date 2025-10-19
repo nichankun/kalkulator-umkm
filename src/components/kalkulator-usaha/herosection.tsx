@@ -1,58 +1,41 @@
 "use client";
 
 import * as React from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 
 export function HeroSection() {
   const scrollToCalculator = () => {
     const target = document.getElementById("wizard");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    if (target) target.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section className="min-w-0 text-center px-4 py-12 sm:py-20 min-h-[70vh] flex flex-col items-center justify-center relative">
-      <Badge
-        variant="secondary"
-        className="mb-6 inline-block bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400 text-white shadow-sm px-4 py-1 text-xs sm:text-sm tracking-wide rounded-full"
-      >
-        Beta Publik — 100% Gratis
-      </Badge>
-
-      <h1 className="font-extrabold tracking-tight leading-tight max-w-4xl mx-auto bg-clip-text text-transparent bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400 text-3xl sm:text-5xl md:text-6xl">
-        Punya Ide Usaha?{" "}
-        <span className="underline decoration-dashed decoration-blue-400 underline-offset-4">
-          Wujudkan Sekarang
-        </span>
-      </h1>
-
-      <p className="mt-5 mx-auto leading-relaxed text-foreground text-sm sm:text-lg max-w-[42rem] text-balance">
-        Dalam waktu kurang dari{" "}
-        <strong className="text-primary">5 menit</strong>, kamu bisa tahu berapa{" "}
-        <strong className="text-primary">modal awal</strong>,{" "}
-        <strong className="text-primary">biaya produksi</strong>, dan{" "}
-        <strong className="text-primary">potensi keuntungan</strong> dari
-        usahamu — bahkan sebelum keluar uang sepeser pun.
-      </p>
-
-      <p className="mt-6 mx-auto leading-relaxed text-foreground/80 text-xs sm:text-sm max-w-md">
-        Semua perhitungan dilakukan langsung di perangkatmu — tidak ada data
-        yang dikirim ke server.
-      </p>
-
-      {/* 🔽 Tombol scroll ke bawah */}
-      <Button
-        onClick={scrollToCalculator}
-        variant="ghost"
-        size="lg"
-        className="mt-10 flex flex-col items-center text-primary hover:text-primary/80 transition-all animate-bounce"
-      >
-        <ChevronDown className="w-7 h-7 mb-1" />
-        <span className="text-sm font-medium">Mulai Hitung Sekarang</span>
-      </Button>
+    <section className="w-full min-h-[85vh] flex flex-col items-center justify-center text-center bg-gradient-to-b from-background to-muted/20 px-4 py-20 relative">
+      <div className="max-w-3xl mx-auto space-y-6">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground">
+          Hitung Modal & Laba Usaha Kamu
+        </h1>
+        <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+          Dapatkan estimasi <strong>modal awal</strong>,{" "}
+          <strong>biaya produksi</strong>, dan <strong>keuntungan</strong>{" "}
+          sebelum kamu memulai usaha — semua dihitung langsung di perangkatmu.
+        </p>
+        <p className="text-sm sm:text-base text-muted-foreground/80 max-w-xl mx-auto">
+          💡 Tidak ada data yang dikirim ke server. Semua perhitungan berjalan
+          lokal dan aman.
+        </p>
+        <div className="pt-8">
+          <Button
+            onClick={scrollToCalculator}
+            size="lg"
+            className="px-6 py-3 rounded-full font-medium text-base shadow-sm bg-primary text-primary-foreground hover:bg-primary/90 transition"
+          >
+            <ChevronDown className="mr-2 h-5 w-5" />
+            Mulai Hitung Sekarang
+          </Button>
+        </div>
+      </div>
     </section>
   );
 }

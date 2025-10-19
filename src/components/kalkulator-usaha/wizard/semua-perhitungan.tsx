@@ -39,24 +39,22 @@ import { cn } from "@/lib/utils";
 
 const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const;
 const STEP_LABELS: Record<StepKey, string> = {
-  step1: "Identitas Usaha",
+  step1: "Identitas",
   step2: "Modal Awal",
-  step3: "Biaya Operasional",
-  step4: "Biaya Produksi (HPP)",
+  step3: "Biaya Bulanan",
+  step4: "HPP",
   step5: "Harga & Target",
 };
 
 export function WizardPerhitungan() {
   const [showDialog, setShowDialog] = React.useState(false);
 
-  // 🧠 Persist data ke localStorage
   const {
     data: persistedData,
     setData: saveData,
     resetData,
   } = usePersistedForm(nilaiAwal);
 
-  // 📝 Inisialisasi form
   const form = useForm({
     defaultValues: persistedData,
     validators: {
@@ -73,7 +71,6 @@ export function WizardPerhitungan() {
     },
   });
 
-  // 💾 Auto-save setiap kali store berubah
   React.useEffect(() => {
     const unsubscribe = form.store.subscribe(() => {
       const currentValues = form.state.values;
@@ -82,25 +79,21 @@ export function WizardPerhitungan() {
     return unsubscribe;
   }, [form.store, saveData]);
 
-  // 🔄 Sync state dan hitung hasil
   const nilai = React.useSyncExternalStore(
     form.store.subscribe,
     () => form.state.values,
     () => persistedData
   );
-
   const nilaiDeferred = useDeferredValue(nilai);
   const hasil = useMemo(() => hitungUsaha(nilaiDeferred), [nilaiDeferred]);
   const [tab, setTab] = React.useState<StepKey>("step1");
 
-  // 🔁 Reset form + hapus localStorage
   const resetForm = () => {
     form.reset(nilaiAwal);
     resetData();
     setTab("step1");
   };
 
-  // Adapter agar setiap step tetap type-safe
   const formAdapter: FormLike = React.useMemo(
     () => ({ Field: form.Field as FormLike["Field"] }),
     [form.Field]
@@ -109,14 +102,14 @@ export function WizardPerhitungan() {
   return (
     <section id="wizard" className="min-w-0 w-full scroll-mt-20">
       <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-stretch">
-        {/* 🧮 Form Wizard */}
-        <Card className="min-w-0 flex flex-col h-full rounded-2xl shadow-sm p-4 sm:p-6">
+        {/* Form */}
+        <Card className="min-w-0 flex flex-col h-full rounded-2xl shadow-sm p-5 md:p-6">
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg sm:text-2xl font-bold">
-              Simulasi Perhitungan Usaha
+            <CardTitle className="text-xl md:text-2xl font-bold tracking-tight">
+              Simulasi Usaha
             </CardTitle>
-            <CardDescription className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Isi data usaha kamu, hasilnya dihitung otomatis dan realtime.
+            <CardDescription className="text-sm md:text-base text-muted-foreground">
+              Isi data. Hasil dihitung otomatis.
             </CardDescription>
             <div className="mt-4">
               <ProgressStepper step={tab} setStep={setTab} />
@@ -135,22 +128,20 @@ export function WizardPerhitungan() {
                 onValueChange={(v) => setTab(v as StepKey)}
                 className="w-full flex-1 flex flex-col"
               >
-                <div className="-mx-2 px-2 mb-4 sm:mb-6 overflow-x-auto scrollbar-hide">
-                  <TabsList className="flex min-w-max w-full space-x-2 rounded-lg bg-muted/40 p-1 text-xs sm:text-sm">
+                <div className="-mx-2 px-2 mb-4 md:mb-6 overflow-x-auto scrollbar-hide">
+                  <TabsList className="flex min-w-max w-full gap-1 rounded-lg bg-muted/40 p-1 text-xs md:text-sm">
                     {STEP_KEYS.map((key) => {
-                      // 🚫 Step Harga dikunci jika outputPerBatch belum diisi
                       const disabled =
                         key === "step5" &&
                         (!nilai.outputPerBatch ||
                           Number(nilai.outputPerBatch) < 1);
-
                       return (
                         <TabsTrigger
                           key={key}
                           value={key}
                           disabled={disabled}
                           className={cn(
-                            "flex-1 whitespace-nowrap rounded-md transition-all py-1.5 sm:py-2 px-2 sm:px-3 data-[state=open]:bg-background data-[state=open]:shadow-sm",
+                            "flex-1 whitespace-nowrap rounded-md py-1.5 md:py-2 px-2 md:px-3 data-[state=open]:bg-background data-[state=open]:shadow-sm",
                             disabled && "opacity-50 cursor-not-allowed"
                           )}
                         >
@@ -159,12 +150,10 @@ export function WizardPerhitungan() {
                       );
                     })}
                   </TabsList>
-
-                  {/* ⚠️ Peringatan jika belum isi jumlah per batch */}
                   {!nilai.outputPerBatch && (
-                    <p className="text-xs text-amber-600 mt-2 px-2 animate-pulse">
-                      ⚠️ Isi jumlah produk per batch terlebih dahulu untuk
-                      melanjutkan ke langkah Harga & Target.
+                    <p className="text-xs text-amber-600 mt-2 px-2">
+                      Isi jumlah produk per batch untuk lanjut ke Harga &
+                      Target.
                     </p>
                   )}
                 </div>
@@ -199,9 +188,8 @@ export function WizardPerhitungan() {
               </Tabs>
 
               <CardFooter className="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
-                  📍 Semua data diproses lokal di perangkatmu — tidak ada yang
-                  dikirim ke server.
+                <p className="text-xs md:text-sm text-muted-foreground">
+                  Data disimpan lokal di perangkatmu.
                 </p>
                 <div className="flex gap-2 w-full md:w-auto md:justify-end">
                   <Button
@@ -210,16 +198,16 @@ export function WizardPerhitungan() {
                     onClick={() => setShowDialog(true)}
                   >
                     <RotateCcw className="mr-2 h-4 w-4" />
-                    Ulangi dari Awal
+                    Reset
                   </Button>
 
                   <Dialog open={showDialog} onOpenChange={setShowDialog}>
                     <DialogContent className="max-w-sm">
                       <DialogHeader>
-                        <DialogTitle>Reset Semua Data?</DialogTitle>
+                        <DialogTitle>Reset semua data?</DialogTitle>
                         <DialogDescription>
                           Ini akan menghapus semua isian dan mengembalikan
-                          formulir ke kondisi awal.
+                          formulir ke awal.
                         </DialogDescription>
                       </DialogHeader>
 
@@ -240,7 +228,7 @@ export function WizardPerhitungan() {
                             setShowDialog(false);
                           }}
                         >
-                          Ya, Reset Sekarang
+                          Ya, reset sekarang
                         </Button>
                       </DialogFooter>
                     </DialogContent>
@@ -251,7 +239,7 @@ export function WizardPerhitungan() {
           </CardContent>
         </Card>
 
-        {/* 📊 Ringkasan */}
+        {/* Ringkasan */}
         <div className="min-w-0 order-2 md:order-none flex flex-col h-full min-h-[700px]">
           <HasilPerhitungan
             bizName={nilai.bizName}

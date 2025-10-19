@@ -21,33 +21,33 @@ export function StepModalAwal({
   totalModal: number;
 }) {
   return (
-    <Card className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl rounded-2xl p-4 sm:p-6 shadow-sm">
-      <CardHeader className="pb-2 sm:pb-4">
-        <CardTitle className="text-lg sm:text-2xl font-semibold text-pretty">
-          Modal Awal Usaha
+    <Card className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl rounded-2xl p-5 md:p-6 shadow-sm">
+      <CardHeader className="pb-3 md:pb-4">
+        <CardTitle className="text-xl md:text-2xl font-semibold tracking-tight">
+          Modal Awal
         </CardTitle>
-        <CardDescription className="text-sm sm:text-base text-foreground/80 leading-relaxed text-balance">
-          Masukkan alat & perlengkapan yang dibeli sebelum mulai.
+        <CardDescription className="text-sm md:text-base text-muted-foreground">
+          Catat alat/perlengkapan yang dibeli sebelum mulai.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="min-w-0 overflow-hidden space-y-8">
+      <CardContent className="space-y-6 md:space-y-8">
         <EditorArray
           form={form}
-          title="Daftar Modal Awal"
-          subtitle="Tambahkan semua peralatan/perlengkapan penting."
+          title="Daftar Modal"
+          subtitle="Contoh: mesin, etalase, timbangan, peralatan."
           headers={["Nama Barang", "Harga (Rp)"]}
           name="capitalItems"
           numberKey="price"
         />
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           <BarisRingkasan
-            label="Total Modal Awal yang Dibutuhkan"
+            label="Total Modal"
             value={formatRupiah(totalModal)}
           />
-          <p className="text-xs sm:text-sm text-primary leading-relaxed font-semibold">
-            💡 Sertakan mesin, peralatan produksi, etalase, dll. agar akurat.
+          <p className="text-sm text-muted-foreground">
+            Pastikan semua kebutuhan utama sudah masuk.
           </p>
         </div>
       </CardContent>
