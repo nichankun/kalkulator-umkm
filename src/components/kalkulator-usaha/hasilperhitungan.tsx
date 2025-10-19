@@ -21,6 +21,7 @@ interface HasilPerhitunganProps {
   netProfitMonthly: number;
   breakevenUnits: number;
   paybackMonths: number;
+  monthlyUnits: number;
 }
 
 const fmtID = (n: number) => new Intl.NumberFormat("id-ID").format(n);
@@ -33,21 +34,38 @@ export function HasilPerhitungan({
   netProfitMonthly,
   breakevenUnits,
   paybackMonths,
+  monthlyUnits,
 }: HasilPerhitunganProps) {
+  // 🎯 Titik impas (unit)
   const safeBreakeven = Number.isFinite(breakevenUnits)
     ? `${fmtID(Math.max(0, Math.round(breakevenUnits)))} unit`
     : "—";
 
-  const safePayback = Number.isFinite(paybackMonths)
-    ? `${fmtID(Math.max(0, Math.ceil(paybackMonths)))} bulan`
-    : "—";
+  // 📦 Penjualan per bulan
+  const safeMonthlyUnits =
+    monthlyUnits > 0 ? `${fmtID(monthlyUnits)} unit` : "—";
 
+  // ⏳ Waktu balik modal → ditampilkan lebih manusiawi
+  const safePayback = (() => {
+    if (!Number.isFinite(paybackMonths)) return "—";
+    if (paybackMonths > 1200) return "Lebih dari 100 tahun 😬";
+    if (paybackMonths > 60)
+      return `${fmtID(Math.ceil(paybackMonths))} bulan (~${(
+        paybackMonths / 12
+      ).toFixed(1)} tahun)`;
+    return `${fmtID(Math.ceil(paybackMonths))} bulan`;
+  })();
+
+  // 🧠 Kesimpulan dinamis
   const conclusion = React.useMemo(() => {
     if (!Number.isFinite(netProfitMonthly) || netProfitMonthly <= 0) {
       return "⚠️ Usaha ini belum menghasilkan laba. Pertimbangkan menaikkan harga atau memangkas biaya produksi/operasional.";
     }
     if (Number.isFinite(paybackMonths) && paybackMonths < 12) {
       return "💸 Usaha menguntungkan dan berpotensi balik modal dalam waktu relatif cepat.";
+    }
+    if (paybackMonths > 1200) {
+      return "🪫 Usaha tetap untung, tapi waktu balik modalnya sangat lama. Pertimbangkan menaikkan margin keuntungan.";
     }
     return "📈 Usaha sudah untung, namun membutuhkan waktu lebih lama untuk balik modal.";
   }, [netProfitMonthly, paybackMonths]);
@@ -90,7 +108,8 @@ export function HasilPerhitungan({
           <KPIItem label="Omzet" value={formatRupiah(revenueMonthly)} />
           <KPIItem label="HPP / Bulan" value={formatRupiah(cogsMonthly)} />
           <KPIItem label="Opex / Bulan" value={formatRupiah(opexMonthly)} />
-          <KPIItem label="Target Penjualan" value={safeBreakeven} />
+          <KPIItem label="Penjualan / Bulan" value={safeMonthlyUnits} />
+          <KPIItem label="Titik Impas" value={safeBreakeven} />
         </div>
 
         <div className="mt-2 w-full">
@@ -104,8 +123,12 @@ export function HasilPerhitungan({
 
       <CardFooter className="mt-auto border-t bg-muted/20 flex flex-col gap-1 leading-relaxed rounded-b-lg text-muted-foreground px-3 sm:px-4 py-3 text-[11px] sm:text-xs">
         <div>
-          🎯 <strong>Target Penjualan</strong> adalah jumlah minimal produk yang
-          perlu dijual untuk kembali modal.
+          📦 <strong>Penjualan / Bulan</strong> adalah jumlah unit yang
+          diproduksi dan dijual tiap bulan berdasarkan target kamu.
+        </div>
+        <div>
+          🎯 <strong>Titik Impas</strong> menunjukkan jumlah unit minimal yang
+          perlu dijual agar balik modal.
         </div>
         <div>
           ⏳ <strong>Waktu Balik Modal</strong> adalah estimasi berapa lama

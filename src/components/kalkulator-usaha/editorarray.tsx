@@ -12,8 +12,7 @@ import type { NilaiFormulir } from "@/lib/formschema";
 const formatID = (n?: number | string) => {
   if (n === undefined || n === null || n === "") return "";
   const num = typeof n === "string" ? Number(n) : n;
-  if (!Number.isFinite(num)) return "";
-  return new Intl.NumberFormat("id-ID").format(num as number);
+  return Number.isFinite(num) ? new Intl.NumberFormat("id-ID").format(num) : "";
 };
 
 const parseNumeric = (s: string) => {
@@ -21,13 +20,17 @@ const parseNumeric = (s: string) => {
   return raw ? Number(raw) : undefined;
 };
 
+// Ambil key array dari skema
 type ArrayName = {
   [K in keyof NilaiFormulir]: NilaiFormulir[K] extends unknown[] ? K : never;
 }[keyof NilaiFormulir];
 
+// Ambil tipe item dalam array
 type ItemOf<K extends ArrayName> = NilaiFormulir[K] extends (infer U)[]
   ? U
   : never;
+
+// Kolom angka yang didukung
 type NumberKey = "price" | "cost";
 
 export function EditorArray<K extends ArrayName>({
@@ -57,9 +60,9 @@ export function EditorArray<K extends ArrayName>({
         )}
       </header>
 
-      {/* Table */}
+      {/* Table wrapper */}
       <div className="min-w-0 rounded-xl border bg-muted/10 p-4 shadow-sm overflow-hidden">
-        {/* Header row - disembunyikan di mobile */}
+        {/* Header row (❗ sembunyikan di mobile) */}
         <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px] items-center gap-3 pb-2 border-b text-xs sm:text-sm text-muted-foreground font-medium">
           <div className="truncate">{headers[0]}</div>
           <div className="text-right truncate">{headers[1]}</div>
@@ -82,7 +85,8 @@ export function EditorArray<K extends ArrayName>({
                   className="
                     grid gap-3 py-3 border-b last:border-none rounded-lg
                     sm:grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px]
-                    hover:bg-muted/20
+                    grid-cols-1
+                    hover:bg-muted/20 transition
                   "
                 >
                   {/* Nama */}
@@ -92,7 +96,7 @@ export function EditorArray<K extends ArrayName>({
                         <Input
                           value={f.state.value ?? ""}
                           onChange={(e) => f.handleChange(e.target.value)}
-                          placeholder="Contoh nama barang"
+                          placeholder="Contoh: Mesin press"
                           autoComplete="off"
                           className="h-10 w-full"
                         />
@@ -135,7 +139,7 @@ export function EditorArray<K extends ArrayName>({
                       type="button"
                       onClick={() => fa.removeValue(idx)}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-md text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label={`Hapus baris ${idx + 1}`}
+                      aria-label={`Hapus baris ke-${idx + 1}`}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -147,7 +151,7 @@ export function EditorArray<K extends ArrayName>({
         </form.Field>
       </div>
 
-      {/* Tambah baris */}
+      {/* Tombol tambah baris */}
       <form.Field name={name} mode="array">
         {(fa: FieldArrayApiLike<ItemOf<K>>) => (
           <Button

@@ -27,21 +27,23 @@ export function StepOpex({
           Biaya Operasional Bulanan
         </CardTitle>
         <CardDescription className="text-sm sm:text-base text-foreground/80 leading-relaxed text-balance">
-          Masukkan semua pengeluaran rutin bulanan yang dibutuhkan agar
-          operasional usahamu tetap berjalan lancar dan stabil.
+          Masukkan semua pengeluaran rutin bulanan agar operasional usaha tetap
+          berjalan lancar dan stabil.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="min-w-0 overflow-hidden space-y-8">
+        {/* 🧾 Input Biaya Operasional */}
         <EditorArray
           form={form}
           title="Daftar Biaya Operasional"
-          subtitle="Contoh: gas, listrik, transportasi, sewa tempat, gaji karyawan, kuota internet, dan lainnya."
+          subtitle="Contoh: listrik, transportasi, sewa tempat, gaji karyawan, internet, dll."
           headers={["Jenis Biaya", "Biaya (Rp) / Bulan"]}
           name="opexItems"
           numberKey="price"
         />
 
+        {/* 📊 Ringkasan Biaya */}
         <div className="space-y-3">
           <BarisRingkasan
             label="Total Biaya Operasional per Bulan"

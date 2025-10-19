@@ -10,95 +10,130 @@ export interface HasilPerhitunganData {
   labaBersihBulanan: number;
   titikBalik: number;
   balikModalBulan: number;
+  monthlyUnits: number;
 }
 
-/**
- * 🧠 Fungsi utama untuk menghitung kelayakan usaha berdasarkan input pengguna.
- * Semua hasil dikembalikan dalam bentuk angka bersih, aman digunakan di UI.
- */
+// 🧪 Helper: parse angka jujur
+const toNumber = (val: unknown): number | undefined => {
+  if (val === null || val === undefined) return undefined;
+  if (typeof val === "string") {
+    const cleaned = val.replace(/[^\d.-]/g, "");
+    return cleaned === "" ? undefined : Number(cleaned);
+  }
+  return typeof val === "number" && Number.isFinite(val) ? val : undefined;
+};
+
+// 🛡️ Helper: jaga hasil tetap finite
+const safe = (n: number): number =>
+  Number.isFinite(n) && !Number.isNaN(n) ? n : 0;
+
 export function hitungUsaha(nilai: NilaiFormulir): HasilPerhitunganData {
-  const safeNumber = (v: number): number => (Number.isFinite(v) ? v : 0);
-
-  // 💼 Total modal awal (capital items)
-  const totalModal = (nilai.capitalItems ?? []).reduce(
-    (acc, item) => acc + (Number(item.price) || 0),
-    0
+  // 💼 Total modal awal
+  const totalModal = safe(
+    (nilai.capitalItems ?? []).reduce(
+      (acc, item) => acc + safe(toNumber(item.price) ?? 0),
+      0
+    )
   );
 
-  // 🧪 Total biaya produksi per batch (HPP)
-  const totalHppPerBatch = (nilai.hppItems ?? []).reduce(
-    (acc, item) => acc + (Number(item.cost) || 0),
-    0
+  // ⚙️ Biaya operasional bulanan → SELALU dihitung real-time
+  const biayaOpexBulanan = safe(
+    (nilai.opexItems ?? []).reduce(
+      (acc, item) => acc + safe(toNumber(item.price) ?? 0),
+      0
+    )
   );
 
-  const outputPerBatch = Number(nilai.outputPerBatch) || 0;
+  // 🏭 Total biaya produksi per batch
+  const totalHppPerBatch = safe(
+    (nilai.hppItems ?? []).reduce(
+      (acc, item) => acc + safe(toNumber(item.cost) ?? 0),
+      0
+    )
+  );
 
-  // 🛑 Jika output per batch tidak valid → hentikan perhitungan
-  if (outputPerBatch <= 0) {
+  const outputPerBatch = safe(toNumber(nilai.outputPerBatch) ?? 0);
+  const hppPerUnit =
+    outputPerBatch > 0 ? safe(totalHppPerBatch / outputPerBatch) : 0;
+
+  // ✅ Ambil semua variabel utama
+  const price = toNumber(nilai.price);
+  const targetPerDay = toNumber(nilai.targetPerDay);
+  const daysPerMonth = toNumber(nilai.daysPerMonth);
+
+  // 📊 Kalau harga atau target belum diisi → tetap tampilkan Opex
+  if (
+    price === undefined ||
+    targetPerDay === undefined ||
+    daysPerMonth === undefined
+  ) {
     return {
-      totalModal: safeNumber(totalModal),
-      totalHppPerBatch: safeNumber(totalHppPerBatch),
-      hppPerUnit: 0,
+      totalModal,
+      totalHppPerBatch,
+      hppPerUnit,
       omzetBulanan: 0,
-      biayaOpexBulanan: 0,
+      biayaOpexBulanan,
       biayaProduksiBulanan: 0,
       labaBersihBulanan: 0,
-      titikBalik: Number.POSITIVE_INFINITY,
-      balikModalBulan: Number.POSITIVE_INFINITY,
+      titikBalik: Infinity,
+      balikModalBulan: Infinity,
+      monthlyUnits: 0,
     };
   }
 
-  // 🧮 Hitung biaya produksi per unit
-  const hppPerUnit = totalHppPerBatch / outputPerBatch;
+  // 📊 Kalau output belum valid → tetap tampilkan Opex juga
+  if (outputPerBatch <= 0) {
+    return {
+      totalModal,
+      totalHppPerBatch,
+      hppPerUnit: 0,
+      omzetBulanan: 0,
+      biayaOpexBulanan,
+      biayaProduksiBulanan: 0,
+      labaBersihBulanan: 0,
+      titikBalik: Infinity,
+      balikModalBulan: Infinity,
+      monthlyUnits: 0,
+    };
+  }
 
-  // 📈 Variabel utama dari form
-  const price = Number(nilai.price) || 0;
-  const targetPerDay = Number(nilai.targetPerDay) || 0;
-  const daysPerMonth = Number(nilai.daysPerMonth) || 0;
+  // 📦 Produksi bulanan & omzet
+  const monthlyUnits = safe(targetPerDay * daysPerMonth);
+  const omzetBulanan = safe(monthlyUnits * price);
 
-  // 📊 Produksi & pendapatan bulanan
-  const unitPerBulan = targetPerDay * daysPerMonth;
-  const omzetBulanan = unitPerBulan * price;
+  // 🏭 Biaya produksi bulanan
+  const biayaProduksiBulanan = safe(hppPerUnit * monthlyUnits);
 
-  // ⚙️ Biaya operasional bulanan
-  const biayaOpexBulanan = (nilai.opexItems ?? []).reduce(
-    (acc, item) => acc + (Number(item.price) || 0),
-    0
+  // 💰 Laba bersih per bulan
+  const labaBersihBulanan = safe(
+    Math.max(0, omzetBulanan - biayaProduksiBulanan - biayaOpexBulanan)
   );
 
-  // 🏭 Total biaya produksi bulanan
-  const biayaProduksiBulanan = hppPerUnit * unitPerBulan;
-
-  // 📊 Laba bersih per bulan
-  const labaBersihBulanan = Math.max(
-    0,
-    omzetBulanan - biayaProduksiBulanan - biayaOpexBulanan
-  );
-
-  // 🎯 Perhitungan titik balik (break-even point)
-  const opexPerUnit = unitPerBulan > 0 ? biayaOpexBulanan / unitPerBulan : 0;
+  // 🎯 Titik impas
+  const opexPerUnit = monthlyUnits > 0 ? biayaOpexBulanan / monthlyUnits : 0;
   const labaBersihPerUnit = price - hppPerUnit - opexPerUnit;
 
   const titikBalik =
-    labaBersihPerUnit <= 0
-      ? Number.POSITIVE_INFINITY
-      : Math.ceil(totalModal / labaBersihPerUnit);
+    labaBersihPerUnit > 0
+      ? safe(Math.ceil(totalModal / labaBersihPerUnit))
+      : Infinity;
 
-  // ⏳ Estimasi waktu balik modal (bulan)
+  // ⏳ Estimasi waktu balik modal
   const balikModalBulan =
-    labaBersihBulanan <= 0
-      ? Number.POSITIVE_INFINITY
-      : Number((totalModal / labaBersihBulanan).toFixed(1));
+    labaBersihBulanan > 0
+      ? safe(Number((totalModal / labaBersihBulanan).toFixed(1)))
+      : Infinity;
 
   return {
-    totalModal: safeNumber(totalModal),
-    totalHppPerBatch: safeNumber(totalHppPerBatch),
-    hppPerUnit: safeNumber(hppPerUnit),
-    omzetBulanan: safeNumber(omzetBulanan),
-    biayaOpexBulanan: safeNumber(biayaOpexBulanan),
-    biayaProduksiBulanan: safeNumber(biayaProduksiBulanan),
-    labaBersihBulanan: safeNumber(labaBersihBulanan),
-    titikBalik: safeNumber(titikBalik),
-    balikModalBulan: safeNumber(balikModalBulan),
+    totalModal,
+    totalHppPerBatch,
+    hppPerUnit,
+    omzetBulanan,
+    biayaOpexBulanan,
+    biayaProduksiBulanan,
+    labaBersihBulanan,
+    titikBalik,
+    balikModalBulan,
+    monthlyUnits,
   };
 }

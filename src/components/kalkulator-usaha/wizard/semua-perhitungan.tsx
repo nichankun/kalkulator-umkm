@@ -74,8 +74,8 @@ export function WizardPerhitungan() {
 
   return (
     <section id="wizard" className="min-w-0 w-full">
-      <div className="grid gap-6 md:gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)] lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)] items-stretch">
-        {/* Simulasi Perhitungan Usaha */}
+      <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-stretch">
+        {/* 📊 Simulasi Perhitungan Usaha */}
         <Card className="min-w-0 flex flex-col h-full rounded-2xl shadow-sm p-4 sm:p-6">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg sm:text-2xl font-bold">
@@ -165,7 +165,7 @@ export function WizardPerhitungan() {
           </CardContent>
         </Card>
 
-        {/* Ringkasan Hasil Perhitungan */}
+        {/* 📈 Ringkasan Hasil Perhitungan */}
         <div className="min-w-0 order-2 md:order-none flex flex-col h-full min-h-[700px]">
           <HasilPerhitungan
             bizName={nilai.bizName}
@@ -175,6 +175,7 @@ export function WizardPerhitungan() {
             netProfitMonthly={hasil.labaBersihBulanan}
             breakevenUnits={hasil.titikBalik}
             paybackMonths={hasil.balikModalBulan}
+            monthlyUnits={hasil.monthlyUnits} // ✅ tambahan penting agar penjualan tidak 0
           />
         </div>
       </div>

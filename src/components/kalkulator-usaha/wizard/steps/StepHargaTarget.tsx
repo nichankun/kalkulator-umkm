@@ -25,11 +25,11 @@ import {
 import type { FormLike, FieldApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
 
-const formatID2 = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
-const toDisplay2 = (val: string | number | undefined) => {
+/* 🔢 Format angka umum */
+const formatNumber = (val: string | number | undefined) => {
   if (val === undefined || val === null || val === "") return "";
   const raw = String(val).replace(/\./g, "").replace(/[^\d]/g, "");
-  return raw ? formatID2.format(Number(raw)) : "";
+  return raw ? new Intl.NumberFormat("id-ID").format(Number(raw)) : "";
 };
 
 export function StepHargaTarget({ form }: { form: FormLike }) {
@@ -45,16 +45,18 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
     label: string;
     tip: string;
     placeholder: string;
+    isMoney?: boolean;
   }[] = [
     {
       name: "price",
       label: "Harga jual per unit (Rp)",
       tip: "Isi harga jual untuk satu produk.",
       placeholder: "Contoh: 15.000",
+      isMoney: true, // 💰 tetap diformat sebagai rupiah
     },
     {
       name: "targetPerDay",
-      label: "Target jual per hari",
+      label: "Target jual per hari (unit)",
       tip: "Perkiraan jumlah produk terjual per hari.",
       placeholder: "Contoh: 20",
     },
@@ -80,15 +82,15 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
 
       <CardContent className="min-w-0 overflow-hidden">
         <TooltipProvider delayDuration={150}>
-          <div className="grid gap-4 sm:gap-6 sm:grid-cols-3">
-            {fields.map(({ name, label, tip, placeholder }) => (
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {fields.map(({ name, label, tip, placeholder, isMoney }) => (
               <FieldGroup key={name}>
                 <form.Field name={name}>
                   {(field: FieldApiLike<number | undefined>) => {
                     const isInvalid = Boolean(field.state.meta?.errors?.length);
                     const rawValue = field.state.value;
                     const displayValue =
-                      displayValues[name] ?? toDisplay2(rawValue);
+                      displayValues[name] ?? formatNumber(rawValue);
                     const hintId = `${name}-hint`;
 
                     return (
@@ -143,7 +145,7 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
                             field.handleChange(num);
                             setDisplayValues((prev) => ({
                               ...prev,
-                              [name]: toDisplay2(display),
+                              [name]: formatNumber(display),
                             }));
                           }}
                           onBlur={() => {
@@ -154,7 +156,7 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
                             field.handleChange(num);
                             setDisplayValues((prev) => ({
                               ...prev,
-                              [name]: toDisplay2(raw),
+                              [name]: formatNumber(raw),
                             }));
                             field.handleBlur?.();
                           }}

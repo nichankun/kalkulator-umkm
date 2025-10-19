@@ -12,6 +12,12 @@ const Rupiah = z.coerce
   .min(0, "Tidak boleh bernilai negatif.")
   .max(500_000_000, "Terlalu besar. Coba cek kembali nilainya.");
 
+const Unit = z.coerce
+  .number()
+  .refine(Number.isFinite, "Harus berupa angka yang valid.")
+  .min(0, "Tidak boleh negatif.")
+  .max(1_000_000, "Jumlah terlalu besar.");
+
 /* 🧱 Skema Utama Formulir */
 export const skemaFormulir = z
   .object({
@@ -48,11 +54,11 @@ export const skemaFormulir = z
       .refine(Number.isFinite, "Harus berupa angka yang valid.")
       .min(1, "Minimal 1 unit per batch.")
       .max(1_000_000, "Nilainya terlalu besar. Periksa kembali.")
-      .default(100),
+      .default(1),
 
     /* 📈 Harga & Target Penjualan */
     price: Rupiah.default(0).describe("Harga jual per unit (Rp)"),
-    targetPerDay: Rupiah.default(0).describe("Target unit terjual per hari"),
+    targetPerDay: Unit.default(0).describe("Target unit terjual per hari"),
 
     daysPerMonth: z.coerce
       .number()
@@ -82,7 +88,7 @@ export const nilaiAwal: NilaiFormulir = {
   bizName: "",
   capitalItems: [],
   hppItems: [],
-  outputPerBatch: 0, // default realistis agar simulasi langsung berjalan
+  outputPerBatch: 1, // ✅ sinkron dengan schema
   price: 0,
   targetPerDay: 0,
   daysPerMonth: 30,

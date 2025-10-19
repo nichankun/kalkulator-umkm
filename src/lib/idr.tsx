@@ -1,34 +1,63 @@
-// 📁 lib/idr.ts
 /**
  * 💰 Format angka ke mata uang Rupiah.
- * @param n - Angka yang akan diformat.
- * @param opts.withSymbol - Tambahkan simbol "Rp" (default: true).
- * @returns String dalam format mata uang Indonesia.
  */
 export function formatRupiah(
-  n: number,
-  opts: { withSymbol?: boolean } = { withSymbol: true }
+  n: number | string,
+  opts: { withSymbol?: boolean; compact?: boolean } = { withSymbol: true }
 ): string {
-  if (!Number.isFinite(n)) return "-";
+  const num = typeof n === "string" ? Number(n.replace(/[^\d.-]/g, "")) : n;
 
+  if (!Number.isFinite(num)) return "-";
+
+  // ✨ Mode ringkas
+  if (opts.compact) {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0,
+      notation: "compact",
+      compactDisplay: "short",
+    }).format(num);
+  }
+
+  // 🪄 Format normal
   const formatted = new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
     maximumFractionDigits: 0,
-  }).format(n);
+  }).format(num);
 
   return opts.withSymbol ? formatted : formatted.replace("Rp", "").trim();
 }
 
 /**
- * 🔢 Format angka biasa dengan pemisah ribuan (tanpa simbol mata uang).
- * @param n - Angka yang akan diformat.
- * @returns String angka terformat, atau "-" jika tidak valid.
+ * 🧠 Format rupiah otomatis — pakai format ringkas jika jumlah besar (> 1 juta),
+ * dan pakai format penuh jika kecil.
  */
-export function formatAngka(n: number): string {
-  if (!Number.isFinite(n)) return "-";
+export function formatRupiahSmart(
+  n: number | string,
+  opts: { withSymbol?: boolean } = { withSymbol: true }
+): string {
+  const num = typeof n === "string" ? Number(n.replace(/[^\d.-]/g, "")) : n;
+  if (!Number.isFinite(num)) return "-";
+
+  // 💡 Kalau di atas 1 juta → pakai compact
+  if (Math.abs(num) >= 1_000_000) {
+    return formatRupiah(num, { ...opts, compact: true });
+  }
+
+  // 🪙 Kalau kecil → pakai format biasa
+  return formatRupiah(num, opts);
+}
+
+/**
+ * 🔢 Format angka biasa (tanpa simbol mata uang).
+ */
+export function formatAngka(n: number | string): string {
+  const num = typeof n === "string" ? Number(n.replace(/[^\d.-]/g, "")) : n;
+  if (!Number.isFinite(num)) return "-";
 
   return new Intl.NumberFormat("id-ID", {
     maximumFractionDigits: 0,
-  }).format(n);
+  }).format(num);
 }

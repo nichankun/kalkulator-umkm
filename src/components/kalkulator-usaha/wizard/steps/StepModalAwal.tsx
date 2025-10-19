@@ -28,12 +28,13 @@ export function StepModalAwal({
         </CardTitle>
         <CardDescription className="text-sm sm:text-base text-foreground/80 leading-relaxed text-balance">
           Masukkan seluruh alat dan perlengkapan yang perlu dibeli sebelum usaha
-          dimulai. Data ini akan membantu menghitung total kebutuhan modal awal
-          secara akurat.
+          dimulai. Ini membantu menghitung total kebutuhan modal awal secara
+          akurat.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="min-w-0 overflow-hidden space-y-8">
+        {/* 🛠️ Input daftar modal */}
         <EditorArray
           form={form}
           title="Daftar Modal Awal"
@@ -43,6 +44,7 @@ export function StepModalAwal({
           numberKey="price"
         />
 
+        {/* 📊 Ringkasan modal */}
         <div className="space-y-3">
           <BarisRingkasan
             label="Total Modal Awal yang Dibutuhkan"

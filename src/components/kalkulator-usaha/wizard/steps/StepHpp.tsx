@@ -28,11 +28,10 @@ import { BarisRingkasan } from "@/components/kalkulator-usaha/barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 import type { FormLike, FieldApiLike } from "@/types/form";
 
-const formatID = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
-const toDisplay = (val: string | number | undefined) => {
+const formatAngka = (val: string | number | undefined) => {
   if (val === undefined || val === null || val === "") return "";
   const raw = String(val).replace(/\./g, "").replace(/[^\d]/g, "");
-  return raw ? formatID.format(Number(raw)) : "";
+  return raw ? new Intl.NumberFormat("id-ID").format(Number(raw)) : "";
 };
 
 export function StepHpp({
@@ -68,6 +67,7 @@ export function StepHpp({
       </CardHeader>
 
       <CardContent className="min-w-0 overflow-hidden space-y-8">
+        {/* 🧪 Input Biaya Per Batch */}
         <EditorArray
           form={form}
           title="Biaya Produksi per Batch"
@@ -77,15 +77,16 @@ export function StepHpp({
           numberKey="cost"
         />
 
+        {/* 📦 Jumlah Produk */}
         <div className="rounded-2xl border bg-muted/20 p-4 sm:p-6">
           <TooltipProvider delayDuration={150}>
             <FieldGroup>
               <form.Field name="outputPerBatch">
-                {(field: FieldApiLike<number>) => {
+                {(field: FieldApiLike<number | undefined>) => {
                   const isInvalid = Boolean(field.state.meta?.errors?.length);
                   const rawValue = field.state.value;
                   const currentDisplayValue =
-                    displayValue || toDisplay(rawValue);
+                    displayValue || formatAngka(rawValue);
                   const hintId = "outputPerBatch-hint";
 
                   return (
@@ -140,24 +141,23 @@ export function StepHpp({
                             .replace(/\./g, "")
                             .replace(/[^\d]/g, "");
                           const num = raw ? Number(raw) : undefined;
-                          field.handleChange(num as number);
-                          setDisplayValue(toDisplay(display));
+                          field.handleChange(num);
+                          setDisplayValue(formatAngka(display));
                         }}
                         onBlur={() => {
                           const raw = currentDisplayValue
                             .replace(/\./g, "")
                             .replace(/[^\d]/g, "");
                           const num = raw ? Number(raw) : undefined;
-                          field.handleChange(num as number);
-                          setDisplayValue(toDisplay(raw));
+                          field.handleChange(num);
+                          setDisplayValue(formatAngka(raw));
                           field.handleBlur?.();
                         }}
                       />
 
                       <FieldDescription className="text-xs sm:text-sm text-primary font-semibold leading-relaxed">
-                        Contoh: jika bahan yang kamu beli dalam satu{" "}
-                        <strong>batch</strong> menghasilkan{" "}
-                        <strong>100 unit (produk)</strong>, tuliskan{" "}
+                        Contoh: jika bahan dalam satu <strong>batch</strong>{" "}
+                        menghasilkan <strong>100 unit produk</strong>, tuliskan{" "}
                         <strong>100</strong> di sini.
                       </FieldDescription>
 
@@ -178,6 +178,7 @@ export function StepHpp({
           </TooltipProvider>
         </div>
 
+        {/* 📊 Ringkasan HPP */}
         <div className="space-y-3">
           <BarisRingkasan
             label="Total Biaya Produksi per Batch"
