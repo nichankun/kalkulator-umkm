@@ -19,18 +19,10 @@ import {
 import type { FormLike, FieldApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
 
-/**
- * UI remake: tanpa <Card>.
- * Struktur: <section> + header + body.
- * Logic & form hooks tetap.
- */
 export function StepIdentitas({ form }: { form: FormLike }) {
   return (
     <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
       <header className="space-y-1 mb-4">
-        <h2 className="text-xl md:text-2xl font-semibold tracking-tight">
-          Data Usaha
-        </h2>
         <p className="text-sm md:text-base text-muted-foreground">
           Tulis nama usaha/produk. Dipakai di ringkasan.
         </p>

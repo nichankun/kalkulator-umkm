@@ -62,6 +62,23 @@ export function HasilPerhitungan({
     return "Sudah untung, perlu waktu lebih lama untuk balik modal.";
   }, [netProfitMonthly, paybackMonths]);
 
+  // 🧠 Tentukan warna card berdasarkan isi conclusion
+  const conclusionColor = React.useMemo(() => {
+    if (conclusion.toLowerCase().includes("belum untung")) {
+      return "bg-destructive/15 border-destructive text-red-600"; // 🔴 Merah
+    }
+    if (conclusion.toLowerCase().includes("menguntungkan")) {
+      return "bg-blue-500/15 border-blue-500 text-blue-700"; // 🔵 Biru
+    }
+    if (
+      conclusion.toLowerCase().includes("perlu waktu") ||
+      conclusion.toLowerCase().includes("sangat lama")
+    ) {
+      return "bg-amber-400/15 border-amber-400 text-amber-700"; // 🟡 Kuning
+    }
+    return "bg-muted/30 border text-muted-foreground"; // fallback
+  }, [conclusion]);
+
   return (
     <Card className="w-full h-full min-w-0 flex flex-col rounded-2xl p-5 md:p-6 shadow-sm">
       <CardHeader className="text-center space-y-1 pb-4">
@@ -115,7 +132,13 @@ export function HasilPerhitungan({
           <KPIItem label="Waktu balik modal" value={safePayback} highlight />
         </div>
 
-        <div className="mt-2 rounded-lg bg-muted/30 p-3 border text-muted-foreground text-sm md:text-base">
+        {/* 💡 Bagian conclusion sekarang fleksibel warnanya */}
+        <div
+          className={cn(
+            "mt-2 rounded-lg p-3 border text-sm md:text-base transition-colors duration-300",
+            conclusionColor
+          )}
+        >
           {conclusion}
         </div>
       </CardContent>

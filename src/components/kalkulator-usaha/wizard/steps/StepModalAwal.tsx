@@ -18,15 +18,6 @@ export function StepModalAwal({
 }) {
   return (
     <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
-      <header className="space-y-1 mb-4">
-        <h2 className="text-xl md:text-2xl font-semibold tracking-tight">
-          Modal Awal
-        </h2>
-        <p className="text-sm md:text-base text-muted-foreground">
-          Catat alat/perlengkapan yang dibeli sebelum mulai.
-        </p>
-      </header>
-
       <div className="space-y-6 md:space-y-8">
         <EditorArray
           form={form}
@@ -35,6 +26,7 @@ export function StepModalAwal({
           headers={["Nama Barang", "Harga (Rp)"]}
           name="capitalItems"
           numberKey="price"
+          placeholderName="Contoh: Mesin press, etalase, timbangan"
         />
 
         <div className="space-y-2">

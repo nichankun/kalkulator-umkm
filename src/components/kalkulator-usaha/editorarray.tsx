@@ -4,7 +4,11 @@ import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field as FieldWrapper, FieldError } from "@/components/ui/field";
+import {
+  Field as FieldWrapper,
+  FieldLabel,
+  FieldError,
+} from "@/components/ui/field";
 
 import type { FormLike, FieldApiLike, FieldArrayApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
@@ -38,6 +42,7 @@ export const EditorArray = React.memo(function EditorArray<
   numberKey,
   title,
   subtitle,
+  placeholderName,
 }: {
   form: FormLike;
   name: K;
@@ -45,11 +50,14 @@ export const EditorArray = React.memo(function EditorArray<
   numberKey: NumberKey;
   title: string;
   subtitle?: string;
+  placeholderName?: string;
 }) {
   return (
     <section className="min-w-0 space-y-6">
       <header className="space-y-1">
-        <h3 className="text-lg font-semibold">{title}</h3>
+        <FieldLabel htmlFor="bizName" className="font-medium">
+          {title}
+        </FieldLabel>
         {subtitle && (
           <p className="text-sm text-muted-foreground leading-relaxed">
             {subtitle}
@@ -84,9 +92,9 @@ export const EditorArray = React.memo(function EditorArray<
                         <Input
                           value={f.state.value ?? ""}
                           onChange={(e) => f.handleChange(e.target.value)}
-                          placeholder="Contoh: Mesin press"
                           autoComplete="off"
                           className="h-10"
+                          placeholder={placeholderName}
                         />
                         <FieldError
                           errors={f.state.meta?.errors?.map((m) => ({
@@ -104,12 +112,12 @@ export const EditorArray = React.memo(function EditorArray<
                           type="text"
                           inputMode="numeric"
                           className="h-10 text-right"
-                          value={formatID(f.state.value)}
+                          value={
+                            f.state.value === 0 ? "" : formatID(f.state.value)
+                          }
                           onChange={(e) =>
                             f.handleChange(parseNumeric(e.currentTarget.value))
                           }
-                          placeholder="0"
-                          autoComplete="off"
                         />
                         <FieldError
                           errors={f.state.meta?.errors?.map((m) => ({
@@ -141,8 +149,6 @@ export const EditorArray = React.memo(function EditorArray<
         {(fa: FieldArrayApiLike<ItemOf<K>>) => (
           <Button
             type="button"
-            variant="secondary"
-            size="lg"
             onClick={() => {
               const newItem =
                 numberKey === "price"
@@ -150,9 +156,8 @@ export const EditorArray = React.memo(function EditorArray<
                   : ({ name: "", cost: 0 } as ItemOf<K>);
               fa.pushValue(newItem);
             }}
-            className="w-full sm:w-auto font-medium"
           >
-            <Plus className="mr-2 h-4 w-4" /> Tambah Item
+            <Plus /> Tambah Item
           </Button>
         )}
       </form.Field>

@@ -70,15 +70,6 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
 
   return (
     <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
-      <header className="space-y-1 mb-4">
-        <h2 className="text-xl md:text-2xl font-semibold tracking-tight">
-          Harga & Target
-        </h2>
-        <p className="text-sm md:text-base text-muted-foreground">
-          Isi harga jual dan target penjualan.
-        </p>
-      </header>
-
       <div className="min-w-0">
         <TooltipProvider delayDuration={120}>
           <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -127,7 +118,7 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
                           inputMode="numeric"
                           placeholder={placeholder}
                           className="h-11 text-right text-base rounded-lg"
-                          value={displayValue}
+                          value={field.state.value === 0 ? "" : displayValue}
                           aria-invalid={isInvalid || undefined}
                           onChange={(e) => {
                             const display = e.currentTarget.value;

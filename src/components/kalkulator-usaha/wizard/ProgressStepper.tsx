@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Progress } from "@/components/ui/progress";
+import { toast } from "sonner";
 
 export type StepKey = "step1" | "step2" | "step3" | "step4" | "step5";
 
@@ -17,17 +18,19 @@ const STEP_LABELS: Record<StepKey, string> = {
 export function ProgressStepper({
   step,
   setStep,
+  disabledSteps = [],
 }: {
   step: StepKey;
   setStep: React.Dispatch<React.SetStateAction<StepKey>>;
+  disabledSteps?: StepKey[];
 }) {
   const stepIndex = React.useMemo(() => STEPS.indexOf(step), [step]);
   const progressVal = ((stepIndex + 1) / STEPS.length) * 100;
 
   return (
-    <div className="w-full mt-6">
+    <div className="w-full mt-6 space-y-4">
       {/* Info langkah */}
-      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between text-muted-foreground">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-muted-foreground">
         <span className="text-[11px] sm:text-sm">
           Langkah <strong>{stepIndex + 1}</strong> dari{" "}
           <strong>{STEPS.length}</strong>
@@ -48,38 +51,41 @@ export function ProgressStepper({
       />
 
       {/* Step indicator */}
-      <nav
-        className="mt-4 grid grid-flow-col auto-cols-fr gap-1 text-[10px] sm:text-xs text-muted-foreground font-medium"
-        aria-label="Langkah wizard"
-      >
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px] sm:text-xs font-medium">
         {STEPS.map((key, idx) => {
-          const isCurrent = idx === stepIndex;
-          const isPast = idx < stepIndex;
+          const isCurrent = key === step;
+          const disabled = disabledSteps.includes(key);
+
           return (
             <button
               key={key}
               type="button"
               onClick={() => {
-                if (!isPast && !isCurrent) return;
+                if (disabled && key === "step5") {
+                  toast.warning(
+                    "📦 Isi jumlah produk per batch di langkah HPP sebelum lanjut ke Harga & Target."
+                  );
+                  return;
+                }
                 setStep(key);
               }}
               aria-current={isCurrent ? "step" : undefined}
               aria-label={`Langkah ${idx + 1}: ${STEP_LABELS[key]}`}
+              disabled={disabled && key !== "step5"}
               className={[
-                "truncate rounded-md px-2 py-1 transition text-center",
+                "truncate rounded-md px-2 py-1.5 transition-all duration-200 text-center border",
                 isCurrent
-                  ? "bg-primary/10 text-primary font-semibold"
-                  : isPast
-                  ? "hover:text-primary cursor-pointer"
-                  : "opacity-50 cursor-not-allowed",
+                  ? "bg-primary text-primary-foreground border-primary shadow-sm font-semibold"
+                  : "border-muted-foreground/30 text-foreground hover:bg-primary/5",
+                disabled && key === "step5" && "cursor-pointer opacity-80",
+                disabled && key !== "step5" && "opacity-40 cursor-not-allowed",
               ].join(" ")}
-              disabled={!isPast && !isCurrent}
             >
               {idx + 1}. {STEP_LABELS[key]}
             </button>
           );
         })}
-      </nav>
+      </div>
     </div>
   );
 }

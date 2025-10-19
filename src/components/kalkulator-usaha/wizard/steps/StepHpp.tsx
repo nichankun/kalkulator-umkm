@@ -45,15 +45,6 @@ export function StepHpp({
 
   return (
     <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
-      <header className="space-y-1 mb-4">
-        <h2 className="text-xl md:text-2xl font-semibold tracking-tight">
-          Biaya Produksi (HPP)
-        </h2>
-        <p className="text-sm md:text-base text-muted-foreground">
-          Masukkan biaya per batch dan jumlah produk per batch.
-        </p>
-      </header>
-
       <div className="space-y-6 md:space-y-8">
         <EditorArray
           form={form}
@@ -62,6 +53,7 @@ export function StepHpp({
           headers={["Komponen", "Biaya (Rp)"]}
           name="hppItems"
           numberKey="cost"
+          placeholderName="Contoh: ayam, bawang, garam"
         />
 
         <div className="rounded-xl border bg-muted/20 p-4 md:p-5">

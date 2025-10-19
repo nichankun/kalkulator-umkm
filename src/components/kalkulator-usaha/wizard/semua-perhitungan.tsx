@@ -13,7 +13,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { ProgressStepper, type StepKey } from "./ProgressStepper";
 
 import { nilaiAwal, skemaFormulir } from "@/lib/formschema";
@@ -27,20 +27,9 @@ import { StepHpp } from "./steps/StepHpp";
 import { StepHargaTarget } from "./steps/StepHargaTarget";
 import { Button } from "@/components/ui/button";
 import type { FormLike } from "@/types/form";
-import { cn } from "@/lib/utils";
-
-const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const;
-const STEP_LABELS: Record<StepKey, string> = {
-  step1: "Identitas",
-  step2: "Modal Awal",
-  step3: "Biaya Bulanan",
-  step4: "HPP",
-  step5: "Harga & Target",
-};
 
 export function WizardPerhitungan() {
   const [showDialog, setShowDialog] = React.useState(false);
-
   const {
     data: persistedData,
     setData: saveData,
@@ -64,10 +53,7 @@ export function WizardPerhitungan() {
   });
 
   React.useEffect(() => {
-    const unsubscribe = form.store.subscribe(() => {
-      const currentValues = form.state.values;
-      saveData(currentValues);
-    });
+    const unsubscribe = form.store.subscribe(() => saveData(form.state.values));
     return unsubscribe;
   }, [form.store, saveData]);
 
@@ -76,6 +62,7 @@ export function WizardPerhitungan() {
     () => form.state.values,
     () => persistedData
   );
+
   const nilaiDeferred = useDeferredValue(nilai);
   const hasil = useMemo(() => hitungUsaha(nilaiDeferred), [nilaiDeferred]);
   const [tab, setTab] = React.useState<StepKey>("step1");
@@ -91,10 +78,13 @@ export function WizardPerhitungan() {
     [form.Field]
   );
 
+  const disabledSteps: StepKey[] =
+    !nilai.outputPerBatch || Number(nilai.outputPerBatch) < 1 ? ["step5"] : [];
+
   return (
     <section id="wizard" className="min-w-0 w-full scroll-mt-20">
       <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-stretch">
-        {/* Form (tanpa Card) */}
+        {/* 🧠 Form utama */}
         <div className="min-w-0 flex flex-col h-full p-4 md:p-6 bg-transparent">
           <div className="pb-4">
             <h1 className="text-xl md:text-2xl font-bold tracking-tight">
@@ -104,7 +94,11 @@ export function WizardPerhitungan() {
               Isi data. Hasil dihitung otomatis.
             </p>
             <div className="mt-4">
-              <ProgressStepper step={tab} setStep={setTab} />
+              <ProgressStepper
+                step={tab}
+                setStep={setTab}
+                disabledSteps={disabledSteps}
+              />
             </div>
           </div>
 
@@ -120,37 +114,8 @@ export function WizardPerhitungan() {
                 onValueChange={(v) => setTab(v as StepKey)}
                 className="w-full flex-1 flex flex-col"
               >
-                <div className="-mx-2 px-2 mb-4 md:mb-6 overflow-x-auto scrollbar-hide">
-                  <TabsList className="flex min-w-max w-full gap-1 rounded-lg bg-muted/40 p-1 text-xs md:text-sm">
-                    {STEP_KEYS.map((key) => {
-                      const disabled =
-                        key === "step5" &&
-                        (!nilai.outputPerBatch ||
-                          Number(nilai.outputPerBatch) < 1);
-                      return (
-                        <TabsTrigger
-                          key={key}
-                          value={key}
-                          disabled={disabled}
-                          className={cn(
-                            "flex-1 whitespace-nowrap rounded-md py-1.5 md:py-2 px-2 md:px-3 data-[state=open]:bg-background data-[state=open]:shadow-sm",
-                            disabled && "opacity-50 cursor-not-allowed"
-                          )}
-                        >
-                          {STEP_LABELS[key]}
-                        </TabsTrigger>
-                      );
-                    })}
-                  </TabsList>
-                  {!nilai.outputPerBatch && (
-                    <p className="text-xs text-amber-600 mt-2 px-2">
-                      Isi jumlah produk per batch untuk lanjut ke Harga &amp;
-                      Target.
-                    </p>
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1">
+                {/* Langsung isi konten tiap step tanpa TabsList */}
+                <div className="min-w-0 flex-1 mt-6">
                   <TabsContent value="step1">
                     <StepIdentitas form={formAdapter} />
                   </TabsContent>
@@ -231,7 +196,7 @@ export function WizardPerhitungan() {
           </div>
         </div>
 
-        {/* Ringkasan (tetap pakai Card sesuai permintaan) */}
+        {/* 📊 Ringkasan hasil */}
         <div className="min-w-0 order-2 md:order-none flex flex-col h-full min-h-[700px]">
           <HasilPerhitungan
             bizName={nilai.bizName}
