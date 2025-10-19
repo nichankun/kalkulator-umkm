@@ -62,7 +62,7 @@ export const skemaFormulir = z
       .refine(Number.isFinite, "Harus berupa angka yang valid.")
       .min(1, "Minimal 1 unit per batch.")
       .max(1_000_000, "Nilainya terlalu besar. Periksa kembali.")
-      .default(1),
+      .default(0),
 
     /* 📈 Harga & Target Penjualan */
     price: Rupiah.default(0).describe("Harga jual per unit (Rp)"),
@@ -88,7 +88,7 @@ export const nilaiAwal: NilaiFormulir = {
   bizName: "",
   capitalItems: [],
   hppItems: [],
-  outputPerBatch: 1,
+  outputPerBatch: 0,
   price: 0,
   targetPerDay: 0,
   daysPerMonth: 30,

@@ -61,9 +61,6 @@ export function ProgressStepper({
               onClick={() => {
                 if (!isPast && !isCurrent) return; // prevent future steps
                 setStep(key);
-                try {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                } catch {}
               }}
               aria-current={isCurrent ? "step" : undefined}
               aria-label={`Langkah ${idx + 1}: ${STEP_LABELS[key]}`}

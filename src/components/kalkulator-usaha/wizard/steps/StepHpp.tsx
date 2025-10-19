@@ -27,6 +27,7 @@ import { EditorArray } from "../../editorarray";
 import { BarisRingkasan } from "../../barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 import type { FormLike, FieldApiLike } from "@/types/form";
+import { cn } from "@/lib/utils";
 
 const nfID = new Intl.NumberFormat("id-ID");
 const formatAngka = (val: string | number | undefined) => {
@@ -61,6 +62,7 @@ export function StepHpp({
       </CardHeader>
 
       <CardContent className="min-w-0 overflow-hidden space-y-8">
+        {/* 🧪 Input komponen biaya produksi */}
         <EditorArray
           form={form}
           title="Biaya Produksi per Batch"
@@ -70,6 +72,7 @@ export function StepHpp({
           numberKey="cost"
         />
 
+        {/* 📦 Jumlah produk dari 1 batch (wajib) */}
         <div className="rounded-2xl border bg-muted/20 p-4 sm:p-6">
           <TooltipProvider delayDuration={150}>
             <FieldGroup>
@@ -89,9 +92,10 @@ export function StepHpp({
                       <div className="flex items-center justify-between">
                         <FieldLabel
                           htmlFor="outputPerBatch"
-                          className="text-sm sm:text-base font-medium"
+                          className="text-sm sm:text-base font-medium flex items-center gap-1"
                         >
-                          Jumlah produk dari 1 batch
+                          📦 Jumlah Produk per Batch{" "}
+                          <span className="text-destructive">*</span>
                         </FieldLabel>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -111,8 +115,9 @@ export function StepHpp({
                             className="max-w-[240px] text-xs sm:text-sm leading-relaxed"
                           >
                             <p id={hintId}>
-                              Berapa unit dihasilkan dari satu proses produksi
-                              (1 batch).
+                              Masukkan jumlah unit yang dihasilkan dari satu
+                              kali proses produksi (<strong>1 batch</strong>).
+                              Nilai ini penting untuk menghitung HPP per unit.
                             </p>
                           </TooltipContent>
                         </Tooltip>
@@ -123,7 +128,11 @@ export function StepHpp({
                         type="text"
                         inputMode="numeric"
                         placeholder="Contoh: 100"
-                        className="h-10 sm:h-11 text-right text-base sm:text-lg rounded-lg"
+                        className={cn(
+                          "h-10 sm:h-11 text-right text-base sm:text-lg rounded-lg transition-all",
+                          (!rawValue || rawValue < 1) &&
+                            "border-amber-500 ring-amber-500/30 animate-pulse"
+                        )}
                         value={currentDisplayValue}
                         aria-invalid={isInvalid || undefined}
                         onChange={(e) => {
@@ -146,9 +155,10 @@ export function StepHpp({
                         }}
                       />
 
-                      <FieldDescription className="text-xs sm:text-sm text-primary font-semibold leading-relaxed">
-                        Contoh: jika 1 <strong>batch</strong> menghasilkan{" "}
-                        <strong>100 unit</strong>, tulis <strong>100</strong>.
+                      <FieldDescription className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                        Contoh: jika satu <strong>batch</strong> menghasilkan{" "}
+                        <strong>100 unit</strong>, tulis <strong>100</strong> di
+                        sini.
                       </FieldDescription>
 
                       {isInvalid && (
@@ -168,6 +178,7 @@ export function StepHpp({
           </TooltipProvider>
         </div>
 
+        {/* 📊 Ringkasan hasil perhitungan */}
         <div className="space-y-3">
           <BarisRingkasan
             label="Total Biaya Produksi per Batch"
