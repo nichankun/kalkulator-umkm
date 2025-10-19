@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useIsMobile } from "@/hooks/use-mobile"; // ✅ pastikan path hook benar
 
 interface BarisRingkasanProps {
   label: string;
@@ -9,37 +8,25 @@ interface BarisRingkasanProps {
 }
 
 export function BarisRingkasan({ label, value }: BarisRingkasanProps) {
-  const isMobile = useIsMobile();
-
   return (
     <dl
-      className={`flex items-center justify-between rounded-lg border bg-muted/20 shadow-sm hover:bg-muted/30 transition-colors duration-200 ${
-        isMobile ? "px-3 py-2 text-sm" : "px-4 py-3 text-base"
-      }`}
+      className="min-w-0 w-full grid grid-cols-[1fr_auto] items-center gap-3 rounded-xl border bg-muted/20 px-4 py-3 shadow-sm hover:bg-muted/30 transition-colors"
       aria-label={`Ringkasan ${label}`}
     >
-      {/* 📊 Label */}
-      <dt
-        className={`text-muted-foreground font-medium leading-snug truncate ${
-          isMobile ? "text-xs max-w-[55%]" : "text-sm max-w-[60%]"
-        }`}
-      >
+      {/* Label */}
+      <dt className="min-w-0 text-muted-foreground text-sm sm:text-base font-medium leading-snug truncate text-balance">
         {label}
       </dt>
 
-      {/* 📈 Nilai (auto resize + tetap di dalam card) */}
+      {/* Nilai */}
       <dd
-        className={`font-semibold text-foreground text-right tracking-tight tabular-nums ${
-          isMobile ? "text-sm" : "text-base"
-        } transition-[font-size] duration-300`}
+        className="max-w-full font-semibold text-right tracking-tight tabular-nums leading-tight break-words"
         style={{
-          fontSize: isMobile
-            ? "clamp(0.9rem, 3.5vw, 1rem)" // mobile: 14.4px - 16px
-            : "clamp(1rem, 1.5vw, 1.25rem)", // desktop: 16px - 20px
-          maxWidth: isMobile ? "45%" : "40%",
+          fontSize: "clamp(0.95rem, 1.2vw + 0.5rem, 1.25rem)",
           wordBreak: "break-word",
-          overflowWrap: "break-word",
+          overflowWrap: "anywhere",
         }}
+        title={value}
       >
         {value}
       </dd>

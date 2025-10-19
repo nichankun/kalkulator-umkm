@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import { Progress } from "@/components/ui/progress";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 export type StepKey = "step1" | "step2" | "step3" | "step4" | "step5";
 
-const stepLabels: Record<StepKey, string> = {
+const STEPS: StepKey[] = ["step1", "step2", "step3", "step4", "step5"];
+const STEP_LABELS: Record<StepKey, string> = {
   step1: "Identitas Usaha",
   step2: "Modal Awal",
   step3: "Biaya Operasional",
@@ -21,75 +21,70 @@ export function ProgressStepper({
   step: StepKey;
   setStep: React.Dispatch<React.SetStateAction<StepKey>>;
 }) {
-  const isMobile = useIsMobile();
-  const steps: StepKey[] = ["step1", "step2", "step3", "step4", "step5"];
-  const stepIndex = steps.indexOf(step);
-  const progressVal = ((stepIndex + 1) / steps.length) * 100;
+  const stepIndex = React.useMemo(() => STEPS.indexOf(step), [step]);
+  const progressVal = ((stepIndex + 1) / STEPS.length) * 100;
 
   return (
-    <div className={`mt-6 w-full ${isMobile ? "px-2" : ""}`}>
-      {/* 📊 Info langkah */}
-      <div
-        className={`mb-3 flex flex-col ${
-          isMobile
-            ? "items-start gap-1 text-[11px]"
-            : "sm:flex-row sm:items-center justify-between text-sm"
-        } text-muted-foreground`}
-      >
-        <span className="font-medium">
-          Langkah {stepIndex + 1} dari {steps.length}
+    <div className="mt-6 w-full">
+      {/* Info langkah */}
+      <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between text-muted-foreground">
+        <span className="text-[11px] sm:text-sm font-medium">
+          Langkah {stepIndex + 1} dari {STEPS.length}
         </span>
-        <span
-          className={`text-primary font-semibold tracking-tight ${
-            isMobile ? "text-sm mt-1" : "text-base"
-          }`}
-        >
-          {stepLabels[step] || ""}
+        <span className="mt-1 sm:mt-0 text-sm sm:text-base text-primary font-semibold tracking-tight">
+          {STEP_LABELS[step]}
         </span>
       </div>
 
-      {/* 📈 Progress bar */}
+      {/* Progress bar */}
       <Progress
         value={progressVal}
-        className={`transition-all duration-300 ${
-          isMobile ? "h-2 rounded-full" : "h-3 rounded-full"
-        } bg-muted`}
+        className="h-2 sm:h-3 rounded-full bg-muted transition-all duration-300"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progressVal}
-        aria-label={`Progres langkah ${stepIndex + 1} dari ${steps.length}`}
+        aria-label={`Progres langkah ${stepIndex + 1} dari ${STEPS.length}`}
       />
 
-      {/* 🔢 Step indicator bawah */}
-      <div
-        className={`mt-4 flex justify-between ${
-          isMobile ? "text-[10px]" : "text-[11px] sm:text-xs"
-        } text-muted-foreground font-medium`}
+      {/* Step indicator bawah */}
+      <nav
+        className="mt-4 grid grid-flow-col auto-cols-fr gap-1 text-[10px] sm:text-xs text-muted-foreground font-medium"
+        aria-label="Langkah wizard"
       >
-        {steps.map((key, idx) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => {
-              if (idx <= stepIndex) {
+        {STEPS.map((key, idx) => {
+          const isCurrent = idx === stepIndex;
+          const isPast = idx < stepIndex;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                if (!isPast && !isCurrent) return; // prevent future steps
                 setStep(key);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }
-            }}
-            aria-current={idx === stepIndex ? "step" : undefined}
-            className={`transition ${
-              idx === stepIndex
-                ? "text-primary font-semibold"
-                : idx < stepIndex
-                ? "hover:text-primary cursor-pointer"
-                : "opacity-50 cursor-not-allowed"
-            } ${isMobile ? "px-1" : "px-2"}`}
-            disabled={idx > stepIndex}
-          >
-            {idx + 1}. {stepLabels[key].split(" ")[0]}
-          </button>
-        ))}
-      </div>
+                try {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                } catch {}
+              }}
+              aria-current={isCurrent ? "step" : undefined}
+              aria-label={`Langkah ${idx + 1}: ${STEP_LABELS[key]}`}
+              className={[
+                "min-w-0 truncate rounded-md px-1.5 sm:px-2 py-1 transition",
+                isCurrent
+                  ? "text-primary font-semibold bg-background shadow-sm"
+                  : isPast
+                  ? "hover:text-primary cursor-pointer"
+                  : "opacity-50 cursor-not-allowed",
+              ].join(" ")}
+              disabled={!isPast && !isCurrent}
+              title={STEP_LABELS[key]}
+            >
+              <span className="truncate">
+                {idx + 1}. {STEP_LABELS[key].split(" ")[0]}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

@@ -14,7 +14,6 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-// 🧠 Metadata global (auto-digunakan semua halaman)
 export const metadata: Metadata = {
   title: "Kalkulator Usaha UMKM – Hitung Modal & Laba Instan",
   description:
@@ -72,10 +71,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
       >
-        {/* 📦 Konten halaman */}
-        <div className="flex-1">{children}</div>
+        <div className="flex-1 min-w-0">{children}</div>
 
-        {/* 📎 Footer Global */}
+        {/* 🌏 Footer */}
         <footer className="mt-20 border-t border-muted/30 bg-gradient-to-b from-muted/10 to-background py-10 text-center text-xs sm:text-sm text-muted-foreground print:hidden">
           <div className="max-w-4xl mx-auto px-4 space-y-3">
             <p className="font-medium text-foreground text-sm sm:text-base">
@@ -83,7 +81,7 @@ export default function RootLayout({
               <span className="font-semibold">UMKM Indonesia</span>
             </p>
 
-            <p className="leading-relaxed text-foreground/90 max-w-2xl mx-auto">
+            <p className="leading-relaxed text-foreground/90 max-w-2xl mx-auto text-pretty">
               💼 <strong>Kalkulator Usaha</strong> – Hitung{" "}
               <span className="font-medium">modal awal</span>,{" "}
               <span className="font-medium">biaya produksi</span>, dan{" "}

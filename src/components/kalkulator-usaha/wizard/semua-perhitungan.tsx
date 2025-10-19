@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useForm } from "@tanstack/react-form";
 import { RotateCcw } from "lucide-react";
-import { motion } from "framer-motion";
 
 import {
   Card,
@@ -14,7 +13,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ProgressStepper } from "./ProgressStepper";
+import { ProgressStepper, type StepKey } from "./ProgressStepper";
 
 import { nilaiAwal, skemaFormulir } from "@/lib/formschema";
 import { hitungUsaha } from "@/lib/hitungusaha";
@@ -27,13 +26,9 @@ import { StepHpp } from "./steps/StepHpp";
 import { StepHargaTarget } from "./steps/StepHargaTarget";
 
 import type { FormLike } from "@/types/form";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
 
 const STEP_KEYS = ["step1", "step2", "step3", "step4", "step5"] as const;
-type StepKey = (typeof STEP_KEYS)[number];
-
-const stepLabels: Record<StepKey, string> = {
+const STEP_LABELS: Record<StepKey, string> = {
   step1: "Identitas Usaha",
   step2: "Modal Awal",
   step3: "Biaya Operasional",
@@ -42,8 +37,6 @@ const stepLabels: Record<StepKey, string> = {
 };
 
 export function WizardPerhitungan() {
-  const isMobile = useIsMobile();
-
   const form = useForm({
     defaultValues: nilaiAwal,
     validators: {
@@ -51,10 +44,10 @@ export function WizardPerhitungan() {
         const parsed = skemaFormulir.safeParse(values);
         if (parsed.success) return;
         const errors: Record<string, string[]> = {};
-        parsed.error.issues.forEach((issue) => {
+        for (const issue of parsed.error.issues) {
           const key = issue.path.join(".");
           (errors[key] ||= []).push(issue.message);
-        });
+        }
         return errors;
       },
     },
@@ -72,174 +65,108 @@ export function WizardPerhitungan() {
   const resetForm = () => {
     form.reset(nilaiAwal);
     setTab("step1");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    try {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {}
   };
 
-  const formAdapter: FormLike = {
-    Field: form.Field as FormLike["Field"],
-  };
+  const formAdapter: FormLike = { Field: form.Field as FormLike["Field"] };
 
   return (
-    <section
-      id="wizard"
-      className={cn(
-        "flex w-full mx-auto gap-8 items-stretch",
-        isMobile ? "flex-col" : "md:flex-row"
-      )}
-    >
-      {/* 🧠 Form Wizard */}
-      <Card
-        className={cn(
-          "flex-1 h-full flex flex-col shadow-sm transition-all",
-          isMobile ? "rounded-xl p-3" : "rounded-2xl p-6"
-        )}
-      >
-        <CardHeader className={cn(isMobile ? "pb-3" : "pb-4")}>
-          <CardTitle
-            className={cn(isMobile ? "text-lg" : "text-2xl", "font-bold")}
-          >
-            Simulasi Perhitungan Usaha
-          </CardTitle>
-          <CardDescription
-            className={cn(
-              isMobile ? "text-sm" : "text-base",
-              "text-muted-foreground leading-relaxed"
-            )}
-          >
-            Ikuti langkah-langkah di bawah ini untuk menghitung kebutuhan modal,
-            biaya produksi, dan estimasi keuntungan secara otomatis.
-          </CardDescription>
+    <section id="wizard" className="min-w-0 w-full">
+      <div className="grid gap-6 md:gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)] lg:grid-cols-[minmax(0,1.6fr)_minmax(0,0.9fr)] items-stretch">
+        {/* Simulasi Perhitungan Usaha */}
+        <Card className="min-w-0 flex flex-col h-full rounded-2xl shadow-sm p-4 sm:p-6">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg sm:text-2xl font-bold">
+              Simulasi Perhitungan Usaha
+            </CardTitle>
+            <CardDescription className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              Ikuti langkah-langkah di bawah ini untuk menghitung kebutuhan
+              modal, biaya produksi, dan estimasi keuntungan secara otomatis.
+            </CardDescription>
+            <div className="mt-4">
+              <ProgressStepper step={tab} setStep={setTab} />
+            </div>
+          </CardHeader>
 
-          <div className="mt-4">
-            <ProgressStepper step={tab} setStep={setTab} />
-          </div>
-        </CardHeader>
-
-        <CardContent className="p-0 flex-1 flex flex-col">
-          <form
-            id="wizard-form"
-            autoComplete="off"
-            noValidate
-            className="h-full flex flex-col"
-          >
-            <Tabs
-              value={tab}
-              onValueChange={(v) => setTab(v as StepKey)}
-              className="w-full flex-1 flex flex-col"
+          <CardContent className="min-w-0 p-0 flex-1 flex flex-col">
+            <form
+              id="wizard-form"
+              autoComplete="off"
+              noValidate
+              className="h-full flex flex-col"
             >
-              {/* 🔁 Tabs navigasi */}
-              <div
-                className={cn(
-                  "overflow-x-auto scrollbar-hide -mx-2 px-2",
-                  isMobile ? "mb-4" : "mb-6"
-                )}
+              <Tabs
+                value={tab}
+                onValueChange={(v) => setTab(v as StepKey)}
+                className="w-full flex-1 flex flex-col"
               >
-                <TabsList
-                  className={cn(
-                    "flex min-w-max w-full space-x-2 rounded-lg bg-muted/40 p-1",
-                    isMobile ? "text-xs" : "text-sm"
-                  )}
-                >
-                  {STEP_KEYS.map((key) => (
-                    <TabsTrigger
-                      key={key}
-                      value={key}
-                      className={cn(
-                        "flex-1 whitespace-nowrap rounded-md transition-all",
-                        isMobile
-                          ? "py-1 px-2 text-xs"
-                          : "py-2 px-3 data-[state=open]:bg-background data-[state=open]:shadow-sm"
-                      )}
-                    >
-                      {stepLabels[key]}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </div>
+                <div className="-mx-2 px-2 mb-4 sm:mb-6 overflow-x-auto scrollbar-hide">
+                  <TabsList className="flex min-w-max w-full space-x-2 rounded-lg bg-muted/40 p-1 text-xs sm:text-sm">
+                    {STEP_KEYS.map((key) => (
+                      <TabsTrigger
+                        key={key}
+                        value={key}
+                        className="flex-1 whitespace-nowrap rounded-md transition-all py-1.5 sm:py-2 px-2 sm:px-3 data-[state=open]:bg-background data-[state=open]:shadow-sm"
+                      >
+                        {STEP_LABELS[key]}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </div>
 
-              {/* 📑 Isi tiap langkah */}
-              <div className="flex-1">
-                <TabsContent value="step1">
-                  <StepIdentitas form={formAdapter} />
-                </TabsContent>
-                <TabsContent value="step2">
-                  <StepModalAwal
-                    form={formAdapter}
-                    totalModal={hasil.totalModal}
-                  />
-                </TabsContent>
-                <TabsContent value="step3">
-                  <StepOpex
-                    form={formAdapter}
-                    biayaOpexBulanan={hasil.biayaOpexBulanan}
-                  />
-                </TabsContent>
-                <TabsContent value="step4">
-                  <StepHpp
-                    form={formAdapter}
-                    totalHppPerBatch={hasil.totalHppPerBatch}
-                    hppPerUnit={hasil.hppPerUnit}
-                  />
-                </TabsContent>
-                <TabsContent value="step5">
-                  <StepHargaTarget form={formAdapter} />
-                </TabsContent>
-              </div>
-            </Tabs>
+                <div className="min-w-0 flex-1">
+                  <TabsContent value="step1">
+                    <StepIdentitas form={formAdapter} />
+                  </TabsContent>
+                  <TabsContent value="step2">
+                    <StepModalAwal
+                      form={formAdapter}
+                      totalModal={hasil.totalModal}
+                    />
+                  </TabsContent>
+                  <TabsContent value="step3">
+                    <StepOpex
+                      form={formAdapter}
+                      biayaOpexBulanan={hasil.biayaOpexBulanan}
+                    />
+                  </TabsContent>
+                  <TabsContent value="step4">
+                    <StepHpp
+                      form={formAdapter}
+                      totalHppPerBatch={hasil.totalHppPerBatch}
+                      hppPerUnit={hasil.hppPerUnit}
+                    />
+                  </TabsContent>
+                  <TabsContent value="step5">
+                    <StepHargaTarget form={formAdapter} />
+                  </TabsContent>
+                </div>
+              </Tabs>
 
-            {/* 📌 Footer */}
-            <CardFooter
-              className={cn(
-                "mt-8 flex flex-col gap-4",
-                isMobile
-                  ? "items-center text-center"
-                  : "md:flex-row md:items-center md:justify-between"
-              )}
-            >
-              <p
-                className={cn(
-                  "text-foreground leading-relaxed",
-                  isMobile ? "text-xs" : "text-sm"
-                )}
-              >
-                Semua perhitungan dilakukan langsung di perangkatmu — tidak ada
-                data yang disimpan atau dikirim ke server.
-              </p>
+              <CardFooter className="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
+                  Semua perhitungan dilakukan langsung di perangkatmu — tidak
+                  ada data yang disimpan atau dikirim ke server.
+                </p>
+                <div className="flex gap-2 w-full md:w-auto md:justify-end">
+                  <button
+                    type="button"
+                    onClick={resetForm}
+                    className="inline-flex items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted transition"
+                  >
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    Ulangi dari Awal
+                  </button>
+                </div>
+              </CardFooter>
+            </form>
+          </CardContent>
+        </Card>
 
-              <div
-                className={cn(
-                  "flex gap-2",
-                  isMobile ? "w-full justify-center" : "w-auto justify-end"
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  className={cn(
-                    "inline-flex items-center justify-center rounded-lg border px-4 py-2 font-medium text-muted-foreground hover:bg-muted transition",
-                    isMobile ? "text-sm w-full" : "text-sm"
-                  )}
-                >
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  Ulangi dari Awal
-                </button>
-              </div>
-            </CardFooter>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* 📊 Ringkasan Hasil */}
-      <motion.aside
-        className={cn(
-          "order-2 w-full flex flex-col h-full",
-          isMobile ? "mt-4" : "mt-0 md:w-[50%] lg:w-[55%] xl:w-[60%]"
-        )}
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
-      >
-        <div className="flex-1 h-full flex">
+        {/* Ringkasan Hasil Perhitungan */}
+        <div className="min-w-0 order-2 md:order-none flex flex-col h-full min-h-[700px]">
           <HasilPerhitungan
             bizName={nilai.bizName}
             revenueMonthly={hasil.omzetBulanan}
@@ -250,7 +177,7 @@ export function WizardPerhitungan() {
             paybackMonths={hasil.balikModalBulan}
           />
         </div>
-      </motion.aside>
+      </div>
     </section>
   );
 }

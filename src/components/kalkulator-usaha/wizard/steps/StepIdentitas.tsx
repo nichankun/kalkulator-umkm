@@ -23,39 +23,24 @@ import {
   TooltipTrigger,
   TooltipProvider,
 } from "@/components/ui/tooltip";
-
-// ✅ pakai tipe global & schema
 import type { FormLike, FieldApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 export function StepIdentitas({ form }: { form: FormLike }) {
-  const isMobile = useIsMobile();
-
   return (
-    <Card
-      className={`mt-4 shadow-sm transition-all ${
-        isMobile ? "mx-2 rounded-xl p-4" : "mx-auto max-w-4xl rounded-2xl p-6"
-      }`}
-    >
-      <CardHeader className={`${isMobile ? "pb-2" : "pb-4"}`}>
-        <CardTitle
-          className={`${isMobile ? "text-lg" : "text-2xl"} font-semibold`}
-        >
+    <Card className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl rounded-2xl p-4 sm:p-6 shadow-sm">
+      <CardHeader className="pb-2 sm:pb-4">
+        <CardTitle className="text-lg sm:text-2xl font-semibold text-pretty">
           Identitas Usaha Kamu
         </CardTitle>
-        <CardDescription
-          className={`${
-            isMobile ? "text-sm" : "text-base"
-          } text-foreground/80 leading-relaxed`}
-        >
+        <CardDescription className="text-sm sm:text-base text-foreground/80 leading-relaxed text-balance">
           Masukkan nama usaha atau produk kamu. Informasi ini akan muncul di
           hasil simulasi dan laporan agar hasilnya lebih{" "}
           <strong>personal dan relevan</strong>.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className={`${isMobile ? "space-y-4" : "space-y-6"}`}>
+      <CardContent className="min-w-0 overflow-hidden space-y-4 sm:space-y-6">
         <TooltipProvider delayDuration={150}>
           <FieldGroup>
             <form.Field name={"bizName" satisfies keyof NilaiFormulir}>
@@ -66,14 +51,12 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                 return (
                   <Field
                     data-invalid={isInvalid}
-                    className="flex flex-col gap-2"
+                    className="flex flex-col gap-2 min-w-0"
                   >
                     <div className="flex items-center justify-between">
                       <FieldLabel
                         htmlFor="bizName"
-                        className={`${
-                          isMobile ? "text-sm" : "text-base"
-                        } font-medium`}
+                        className="text-sm sm:text-base font-medium"
                       >
                         Nama Usaha atau Produk
                       </FieldLabel>
@@ -83,7 +66,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                           <button
                             type="button"
                             aria-describedby={hintId}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <Info className="h-4 w-4 text-muted-foreground" />
                             <span className="sr-only">Bantuan: Nama usaha</span>
@@ -107,9 +90,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       placeholder="Contoh: Es Kopi Awan Cerah"
-                      className={`rounded-lg ${
-                        isMobile ? "h-10 text-base" : "h-11 text-lg"
-                      }`}
+                      className="h-10 sm:h-11 text-base sm:text-lg rounded-lg"
                       aria-invalid={isInvalid || undefined}
                       aria-describedby={hintId}
                       autoComplete="off"
@@ -126,11 +107,7 @@ export function StepIdentitas({ form }: { form: FormLike }) {
                       />
                     )}
 
-                    <FieldDescription
-                      className={`${
-                        isMobile ? "text-xs" : "text-sm"
-                      } text-primary font-semibold leading-relaxed`}
-                    >
+                    <FieldDescription className="text-xs sm:text-sm text-primary font-semibold leading-relaxed">
                       Tips: Gunakan nama yang <strong>jelas</strong> dan{" "}
                       <strong>mudah diingat</strong> agar simulasi terasa lebih
                       profesional.

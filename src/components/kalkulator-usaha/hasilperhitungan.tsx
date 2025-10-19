@@ -12,7 +12,6 @@ import {
 import { formatRupiah } from "@/lib/idr";
 import { KPIItem } from "@/components/kalkulator-usaha/kpiitem";
 import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 interface HasilPerhitunganProps {
   bizName: string;
@@ -24,8 +23,7 @@ interface HasilPerhitunganProps {
   paybackMonths: number;
 }
 
-const formatNumber = (val: number) =>
-  new Intl.NumberFormat("id-ID").format(val);
+const fmtID = (n: number) => new Intl.NumberFormat("id-ID").format(n);
 
 export function HasilPerhitungan({
   bizName,
@@ -36,66 +34,39 @@ export function HasilPerhitungan({
   breakevenUnits,
   paybackMonths,
 }: HasilPerhitunganProps) {
-  const isMobile = useIsMobile();
-
   const safeBreakeven = Number.isFinite(breakevenUnits)
-    ? `${formatNumber(breakevenUnits)} unit`
+    ? `${fmtID(Math.max(0, Math.round(breakevenUnits)))} unit`
     : "—";
 
   const safePayback = Number.isFinite(paybackMonths)
-    ? `${formatNumber(Math.ceil(paybackMonths))} bulan`
+    ? `${fmtID(Math.max(0, Math.ceil(paybackMonths)))} bulan`
     : "—";
 
   const conclusion = React.useMemo(() => {
-    if (netProfitMonthly <= 0) {
-      return "⚠️ Usaha ini belum menghasilkan laba. Pertimbangkan untuk menaikkan harga jual atau mengurangi biaya produksi.";
+    if (!Number.isFinite(netProfitMonthly) || netProfitMonthly <= 0) {
+      return "⚠️ Usaha ini belum menghasilkan laba. Pertimbangkan menaikkan harga atau memangkas biaya produksi/operasional.";
     }
-    if (paybackMonths !== Number.POSITIVE_INFINITY && paybackMonths < 12) {
-      return "💸 Usaha ini menguntungkan dan bisa balik modal dalam waktu relatif cepat.";
+    if (Number.isFinite(paybackMonths) && paybackMonths < 12) {
+      return "💸 Usaha menguntungkan dan berpotensi balik modal dalam waktu relatif cepat.";
     }
-    return "📈 Usaha ini sudah untung, namun butuh waktu lebih lama untuk mencapai balik modal.";
+    return "📈 Usaha sudah untung, namun membutuhkan waktu lebih lama untuk balik modal.";
   }, [netProfitMonthly, paybackMonths]);
 
   return (
-    <Card
-      className={cn(
-        "w-full h-full flex flex-col flex-1 shadow-sm transition-all duration-300",
-        isMobile ? "rounded-xl p-4 mt-4" : "rounded-2xl p-6 mt-6"
-      )}
-    >
-      <CardHeader
-        className={cn("text-center space-y-1", isMobile ? "pb-2" : "pb-4")}
-      >
-        <CardTitle
-          className={cn(isMobile ? "text-lg" : "text-2xl", "font-semibold")}
-        >
+    <Card className="w-full h-full min-w-0 flex flex-col rounded-2xl p-6 shadow-sm">
+      <CardHeader className="text-center space-y-1 pb-4">
+        <CardTitle className="text-2xl font-semibold text-pretty">
           Ringkasan Perhitungan
         </CardTitle>
-        <div
-          className={cn(
-            isMobile ? "text-base" : "text-lg",
-            "text-primary font-bold truncate"
-          )}
-        >
+        <div className="text-lg text-primary font-bold truncate">
           {bizName || "Nama usaha belum diisi"}
         </div>
-        <CardDescription
-          className={cn(
-            isMobile ? "text-[11px]" : "text-xs",
-            "text-muted-foreground"
-          )}
-        >
+        <CardDescription className="text-xs text-muted-foreground">
           Hasil diperbarui otomatis saat kamu mengisi simulasi.
         </CardDescription>
       </CardHeader>
 
-      <CardContent
-        className={cn(
-          "space-y-6 pt-1 flex-1 flex flex-col",
-          isMobile ? "px-1" : "px-4"
-        )}
-      >
-        {/* 💰 Laba utama */}
+      <CardContent className="min-w-0 flex-1 flex flex-col gap-6 pt-1 px-1 sm:px-4">
         <div
           className={cn(
             "rounded-lg py-4 px-3 text-center border shadow-sm transition-colors",
@@ -104,69 +75,37 @@ export function HasilPerhitungan({
               : "bg-destructive/10 border-destructive/30 text-destructive"
           )}
         >
-          <div
-            className={cn(
-              isMobile ? "text-[10px]" : "text-[11px] sm:text-xs",
-              "text-foreground/80 mb-1 uppercase tracking-wide"
-            )}
-          >
+          <div className="text-[11px] text-foreground/80 mb-1 uppercase tracking-wide">
             Laba Bersih / Bulan
           </div>
-
           <div
-            className="font-extrabold tracking-tight tabular-nums break-words w-full mx-auto transition-[font-size] duration-300 leading-tight"
-            style={{
-              fontSize: isMobile
-                ? "clamp(1.25rem, 5vw, 1.75rem)"
-                : "clamp(1.75rem, 2.5vw, 2.5rem)",
-              wordBreak: "break-word",
-              overflowWrap: "break-word",
-            }}
+            className="font-extrabold tracking-tight tabular-nums break-words w-full mx-auto leading-tight"
+            style={{ fontSize: "clamp(1.25rem, 1.2vw + 1rem, 2.5rem)" }}
           >
             {formatRupiah(netProfitMonthly)}
           </div>
         </div>
 
-        {/* 📊 Statistik utama */}
-        <div
-          className={cn(
-            "grid w-full",
-            isMobile ? "grid-cols-1 gap-3" : "grid-cols-2 gap-4"
-          )}
-        >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
           <KPIItem label="Omzet" value={formatRupiah(revenueMonthly)} />
           <KPIItem label="HPP / Bulan" value={formatRupiah(cogsMonthly)} />
           <KPIItem label="Opex / Bulan" value={formatRupiah(opexMonthly)} />
           <KPIItem label="Target Penjualan" value={safeBreakeven} />
         </div>
 
-        {/* ⏱️ Estimasi waktu balik modal */}
         <div className="mt-2 w-full">
           <KPIItem label="Waktu Balik Modal" value={safePayback} highlight />
         </div>
 
-        {/* 📈 Kesimpulan */}
-        <div
-          className={cn(
-            "mt-4 rounded-lg bg-muted/30 p-3 border shadow-sm leading-relaxed text-muted-foreground",
-            isMobile ? "text-xs" : "text-sm sm:text-base"
-          )}
-        >
+        <div className="mt-2 rounded-lg bg-muted/30 p-3 border shadow-sm leading-relaxed text-muted-foreground text-sm sm:text-base">
           {conclusion}
         </div>
       </CardContent>
 
-      <CardFooter
-        className={cn(
-          "mt-auto border-t bg-muted/20 flex flex-col gap-1 leading-relaxed rounded-b-lg text-muted-foreground",
-          isMobile
-            ? "px-2 py-3 text-[10px]"
-            : "px-4 py-3 text-[11px] sm:text-xs"
-        )}
-      >
+      <CardFooter className="mt-auto border-t bg-muted/20 flex flex-col gap-1 leading-relaxed rounded-b-lg text-muted-foreground px-3 sm:px-4 py-3 text-[11px] sm:text-xs">
         <div>
           🎯 <strong>Target Penjualan</strong> adalah jumlah minimal produk yang
-          perlu dijual untuk mengembalikan modal awal.
+          perlu dijual untuk kembali modal.
         </div>
         <div>
           ⏳ <strong>Waktu Balik Modal</strong> adalah estimasi berapa lama
