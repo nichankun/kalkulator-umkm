@@ -54,6 +54,7 @@ export function StepHpp({
           name="hppItems"
           numberKey="cost"
           placeholderName="Contoh: ayam, bawang, garam"
+          placeholderValue="Contoh: 65.000"
         />
 
         <div className="rounded-xl border bg-muted/20 p-4 md:p-5">

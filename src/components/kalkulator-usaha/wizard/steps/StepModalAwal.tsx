@@ -27,6 +27,7 @@ export function StepModalAwal({
           name="capitalItems"
           numberKey="price"
           placeholderName="Contoh: Mesin press, etalase, timbangan"
+          placeholderValue="Contoh: 10.000.000"
         />
 
         <div className="space-y-2">

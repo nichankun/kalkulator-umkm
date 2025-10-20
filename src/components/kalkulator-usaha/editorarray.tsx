@@ -43,6 +43,7 @@ export const EditorArray = React.memo(function EditorArray<
   title,
   subtitle,
   placeholderName,
+  placeholderValue,
 }: {
   form: FormLike;
   name: K;
@@ -51,6 +52,7 @@ export const EditorArray = React.memo(function EditorArray<
   title: string;
   subtitle?: string;
   placeholderName?: string;
+  placeholderValue?: string;
 }) {
   return (
     <section className="min-w-0 space-y-6">
@@ -112,6 +114,7 @@ export const EditorArray = React.memo(function EditorArray<
                           type="text"
                           inputMode="numeric"
                           className="h-10 text-right"
+                          placeholder={placeholderValue}
                           value={
                             f.state.value === 0 ? "" : formatID(f.state.value)
                           }

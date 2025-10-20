@@ -27,6 +27,7 @@ export function StepOpex({
           name="opexItems"
           numberKey="price"
           placeholderName="Contoh: biaya listrik, air"
+          placeholderValue="Contoh 100.000"
         />
 
         <div className="space-y-2">

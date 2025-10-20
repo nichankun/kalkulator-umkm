@@ -119,10 +119,7 @@ export function HasilPerhitungan({
             label="Produksi (HPP) / bulan"
             value={formatRupiah(cogsMonthly)}
           />
-          <KPIItem
-            label="Operasional / bulan"
-            value={formatRupiah(opexMonthly)}
-          />
+          <KPIItem label="Biaya / bulan" value={formatRupiah(opexMonthly)} />
           <KPIItem label="Penjualan / bulan" value={safeMonthlyUnits} />
         </div>
         <div className="mt-2 w-full">
