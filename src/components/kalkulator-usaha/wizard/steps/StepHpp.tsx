@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   Field,
@@ -10,17 +9,10 @@ import {
   FieldError,
   FieldDescription,
 } from "@/components/ui/field";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  TooltipProvider,
-} from "@/components/ui/tooltip";
+import type { FormLike, FieldApiLike } from "@/types/form";
 import { EditorArray } from "../../editorarray";
 import { BarisRingkasan } from "../../barisringkasan";
 import { formatRupiah } from "@/lib/idr";
-import type { FormLike, FieldApiLike } from "@/types/form";
-import { cn } from "@/lib/utils";
 
 const nfID = new Intl.NumberFormat("id-ID");
 const formatAngka = (val: string | number | undefined) => {
@@ -29,9 +21,6 @@ const formatAngka = (val: string | number | undefined) => {
   return raw ? nfID.format(Number(raw)) : "";
 };
 
-/**
- * UI remake: tanpa <Card>.
- */
 export function StepHpp({
   form,
   totalHppPerBatch,
@@ -57,103 +46,72 @@ export function StepHpp({
           placeholderValue="Contoh: 65.000"
         />
 
-        <div className="rounded-xl border bg-muted/20 p-4 md:p-5">
-          <TooltipProvider delayDuration={120}>
-            <FieldGroup>
-              <form.Field name="outputPerBatch">
-                {(field: FieldApiLike<number | undefined>) => {
-                  const isInvalid = Boolean(field.state.meta?.errors?.length);
-                  const rawValue = field.state.value;
-                  const currentDisplayValue =
-                    displayValue || formatAngka(rawValue);
-                  const hintId = "outputPerBatch-hint";
-                  return (
-                    <Field
-                      data-invalid={isInvalid}
-                      className="flex flex-col gap-2"
-                    >
-                      <div className="flex items-center justify-between">
-                        <FieldLabel
-                          htmlFor="outputPerBatch"
-                          className="font-medium"
-                        >
-                          Jumlah produk per batch{" "}
-                          <span className="text-destructive">*</span>
-                        </FieldLabel>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              type="button"
-                              aria-describedby={hintId}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                              <Info className="h-4 w-4 text-muted-foreground" />
-                              <span className="sr-only">Bantuan</span>
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            side="top"
-                            className="max-w-[260px] text-sm"
-                          >
-                            <p id={hintId}>
-                              Berapa unit jadi dari 1 proses produksi (1 batch).
-                            </p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </div>
+        {/* Tanpa card/border: bidang input simpel */}
+        <FieldGroup>
+          <form.Field name="outputPerBatch">
+            {(field: FieldApiLike<number | undefined>) => {
+              const isInvalid = Boolean(field.state.meta?.errors?.length);
+              const rawValue = field.state.value;
+              const currentDisplayValue = displayValue || formatAngka(rawValue);
+              const hintId = "outputPerBatch-hint";
 
-                      <Input
-                        id="outputPerBatch"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="Contoh: 100"
-                        className={cn(
-                          "h-11 text-right text-base rounded-lg",
-                          (!rawValue || rawValue < 1) &&
-                            "border-amber-500 ring-amber-500/30"
-                        )}
-                        value={currentDisplayValue}
-                        aria-invalid={isInvalid || undefined}
-                        onChange={(e) => {
-                          const display = e.currentTarget.value;
-                          const raw = display
-                            .replace(/\./g, "")
-                            .replace(/[^\d]/g, "");
-                          const num = raw ? Number(raw) : undefined;
-                          field.handleChange(num);
-                          setDisplayValue(formatAngka(display));
-                        }}
-                        onBlur={() => {
-                          const raw = currentDisplayValue
-                            .replace(/\./g, "")
-                            .replace(/[^\d]/g, "");
-                          const num = raw ? Number(raw) : undefined;
-                          field.handleChange(num);
-                          setDisplayValue(formatAngka(raw));
-                          field.handleBlur?.();
-                        }}
-                      />
+              return (
+                <Field data-invalid={isInvalid} className="flex flex-col gap-2">
+                  <FieldLabel htmlFor="outputPerBatch" className="font-medium">
+                    Jumlah produk per batch{" "}
+                    <span className="text-destructive">*</span>
+                  </FieldLabel>
 
-                      <FieldDescription className="text-sm text-muted-foreground">
-                        Contoh: 1 batch menghasilkan 100 unit → isi 100.
-                      </FieldDescription>
+                  <Input
+                    id="outputPerBatch"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Contoh: 100"
+                    className="h-11 text-right text-base rounded-lg"
+                    value={currentDisplayValue}
+                    aria-invalid={isInvalid || undefined}
+                    aria-describedby={hintId}
+                    onChange={(e) => {
+                      const display = e.currentTarget.value;
+                      const raw = display
+                        .replace(/\./g, "")
+                        .replace(/[^\d]/g, "");
+                      const num = raw ? Number(raw) : undefined;
+                      field.handleChange(num);
+                      setDisplayValue(formatAngka(display));
+                    }}
+                    onBlur={() => {
+                      const raw = currentDisplayValue
+                        .replace(/\./g, "")
+                        .replace(/[^\d]/g, "");
+                      const num = raw ? Number(raw) : undefined;
+                      field.handleChange(num);
+                      setDisplayValue(formatAngka(raw));
+                      field.handleBlur?.();
+                    }}
+                  />
 
-                      {isInvalid && (
-                        <FieldError
-                          errors={
-                            field.state.meta?.errors?.map((m) => ({
-                              message: m,
-                            })) ?? []
-                          }
-                        />
-                      )}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-            </FieldGroup>
-          </TooltipProvider>
-        </div>
+                  <FieldDescription
+                    id={hintId}
+                    className="text-sm text-muted-foreground"
+                  >
+                    Contoh: 1 batch menghasilkan 100 unit → isi 100.
+                  </FieldDescription>
+
+                  {isInvalid && (
+                    <FieldError
+                      errors={
+                        field.state.meta?.errors?.map((m) => ({
+                          message: m,
+                        })) ?? []
+                      }
+                    />
+                  )}
+                </Field>
+              );
+            }}
+          </form.Field>
+        </FieldGroup>
 
         <div className="space-y-2">
           <BarisRingkasan

@@ -39,6 +39,7 @@ export function HasilPerhitungan({
   const safeBreakeven = Number.isFinite(breakevenUnits)
     ? `${fmtID(Math.max(0, Math.round(breakevenUnits)))} unit`
     : "—";
+
   const safeMonthlyUnits =
     monthlyUnits > 0 ? `${fmtID(monthlyUnits)} unit` : "—";
 
@@ -62,57 +63,58 @@ export function HasilPerhitungan({
     return "Sudah untung, perlu waktu lebih lama untuk balik modal.";
   }, [netProfitMonthly, paybackMonths]);
 
-  // 🧠 Tentukan warna card berdasarkan isi conclusion
   const conclusionColor = React.useMemo(() => {
     if (conclusion.toLowerCase().includes("belum untung")) {
-      return "bg-destructive/15 border-destructive text-red-600"; // 🔴 Merah
+      return "bg-destructive/10 border-destructive/30 text-destructive";
     }
     if (conclusion.toLowerCase().includes("menguntungkan")) {
-      return "bg-blue-500/15 border-blue-500 text-blue-700"; // 🔵 Biru
+      return "bg-primary/10 border-primary/30 text-primary";
     }
     if (
       conclusion.toLowerCase().includes("perlu waktu") ||
       conclusion.toLowerCase().includes("sangat lama")
     ) {
-      return "bg-amber-400/15 border-amber-400 text-amber-700"; // 🟡 Kuning
+      return "bg-amber-100 border-amber-300 text-amber-800";
     }
-    return "bg-muted/30 border text-muted-foreground"; // fallback
+    return "bg-muted/30 border text-muted-foreground";
   }, [conclusion]);
 
   return (
-    <Card className="w-full h-full min-w-0 flex flex-col rounded-2xl p-5 md:p-6 shadow-sm">
+    <Card className="w-full h-full min-w-0 flex flex-col rounded-2xl shadow-md border border-border/50 backdrop-blur-sm">
       <CardHeader className="text-center space-y-1 pb-4">
-        <CardTitle className="text-2xl font-semibold tracking-tight">
-          Ringkasan
+        <CardTitle className="text-2xl font-bold tracking-tight">
+          📊 Ringkasan Usaha
         </CardTitle>
         <div className="text-lg text-primary font-semibold truncate">
           {bizName || "Nama usaha belum diisi"}
         </div>
         <CardDescription className="text-xs text-muted-foreground">
-          Hasil diperbarui otomatis saat kamu mengisi.
+          Hasil diperbarui otomatis saat kamu mengisi data.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="min-w-0 flex-1 flex flex-col gap-6 pt-1 px-1 sm:px-4">
+      <CardContent className="min-w-0 flex-1 flex flex-col gap-6 px-4 pb-6">
+        {/* Laba bersih */}
         <div
           className={cn(
-            "rounded-lg py-4 px-3 text-center border shadow-sm",
+            "rounded-xl py-5 px-4 text-center border transition-colors duration-300",
             netProfitMonthly > 0
               ? "bg-primary/10 border-primary/30 text-primary"
               : "bg-destructive/10 border-destructive/30 text-destructive"
           )}
         >
-          <div className="text-[11px] text-foreground/80 mb-1 uppercase tracking-wide">
-            Laba bersih / bulan
+          <div className="text-[11px] text-foreground/70 mb-1 uppercase tracking-wide">
+            Laba Bersih / Bulan
           </div>
           <div
             className="font-extrabold tracking-tight tabular-nums leading-tight"
-            style={{ fontSize: "clamp(1.25rem, 1.2vw + 1rem, 2.5rem)" }}
+            style={{ fontSize: "clamp(1.5rem, 1.2vw + 1.2rem, 2.5rem)" }}
           >
             {formatRupiah(netProfitMonthly)}
           </div>
         </div>
 
+        {/* KPI grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <KPIItem label="Omzet / bulan" value={formatRupiah(revenueMonthly)} />
           <KPIItem
@@ -122,17 +124,16 @@ export function HasilPerhitungan({
           <KPIItem label="Biaya / bulan" value={formatRupiah(opexMonthly)} />
           <KPIItem label="Penjualan / bulan" value={safeMonthlyUnits} />
         </div>
-        <div className="mt-2 w-full">
+
+        <div className="space-y-2 mt-2">
           <KPIItem label="Minimal untuk balik modal" value={safeBreakeven} />
-        </div>
-        <div className="mt-2 w-full">
           <KPIItem label="Waktu balik modal" value={safePayback} highlight />
         </div>
 
-        {/* 💡 Bagian conclusion sekarang fleksibel warnanya */}
+        {/* Kesimpulan */}
         <div
           className={cn(
-            "mt-2 rounded-lg p-3 border text-sm md:text-base transition-colors duration-300",
+            "mt-4 rounded-xl p-4 border text-sm md:text-base font-medium text-center leading-relaxed transition-colors duration-300",
             conclusionColor
           )}
         >
@@ -140,9 +141,9 @@ export function HasilPerhitungan({
         </div>
       </CardContent>
 
-      <CardFooter className="mt-auto border-t bg-muted/20 flex flex-col gap-1 rounded-b-lg text-muted-foreground px-3 sm:px-4 py-3 text-[11px] sm:text-xs">
-        <div>Penjualan / bulan diambil dari target yang kamu isi.</div>
-        <div>Waktu balik modal adalah estimasi pengembalian modal awal.</div>
+      <CardFooter className="mt-auto border-t bg-muted/20 flex flex-col gap-1 rounded-b-2xl text-muted-foreground px-4 py-3 text-[11px] sm:text-xs">
+        <div>📈 Penjualan per bulan diambil dari target yang kamu isi.</div>
+        <div>💡 Waktu balik modal adalah estimasi pengembalian modal awal.</div>
       </CardFooter>
     </Card>
   );

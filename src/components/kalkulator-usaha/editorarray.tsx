@@ -4,11 +4,7 @@ import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Field as FieldWrapper,
-  FieldLabel,
-  FieldError,
-} from "@/components/ui/field";
+import { Field as FieldWrapper, FieldError } from "@/components/ui/field";
 
 import type { FormLike, FieldApiLike, FieldArrayApiLike } from "@/types/form";
 import type { NilaiFormulir } from "@/lib/formschema";
@@ -28,9 +24,11 @@ const parseNumeric = (s: string) => {
 type ArrayName = {
   [K in keyof NilaiFormulir]: NilaiFormulir[K] extends unknown[] ? K : never;
 }[keyof NilaiFormulir];
+
 type ItemOf<K extends ArrayName> = NilaiFormulir[K] extends (infer U)[]
   ? U
   : never;
+
 type NumberKey = "price" | "cost";
 
 export const EditorArray = React.memo(function EditorArray<
@@ -57,9 +55,7 @@ export const EditorArray = React.memo(function EditorArray<
   return (
     <section className="min-w-0 space-y-6">
       <header className="space-y-1">
-        <FieldLabel htmlFor="bizName" className="font-medium">
-          {title}
-        </FieldLabel>
+        <h2 className="text-base font-semibold leading-tight">{title}</h2>
         {subtitle && (
           <p className="text-sm text-muted-foreground leading-relaxed">
             {subtitle}
@@ -68,6 +64,7 @@ export const EditorArray = React.memo(function EditorArray<
       </header>
 
       <div className="min-w-0 space-y-4">
+        {/* Header kolom (desktop) */}
         <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_minmax(120px,180px)_40px] items-center gap-3 pb-2 text-xs sm:text-sm text-muted-foreground font-medium border-b">
           <div>{headers[0]}</div>
           <div className="text-right">{headers[1]}</div>
@@ -113,7 +110,7 @@ export const EditorArray = React.memo(function EditorArray<
                         <Input
                           type="text"
                           inputMode="numeric"
-                          className="h-10 text-right"
+                          className="h-10 text-right tabular-nums"
                           placeholder={placeholderValue}
                           value={
                             f.state.value === 0 ? "" : formatID(f.state.value)
@@ -132,14 +129,16 @@ export const EditorArray = React.memo(function EditorArray<
                   </form.Field>
 
                   <div className="flex items-center justify-end">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => fa.removeValue(idx)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-md text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={`Hapus baris ke-${idx + 1}`}
+                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     >
                       <Trash2 className="h-4 w-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -159,8 +158,10 @@ export const EditorArray = React.memo(function EditorArray<
                   : ({ name: "", cost: 0 } as ItemOf<K>);
               fa.pushValue(newItem);
             }}
+            className="inline-flex items-center gap-2"
           >
-            <Plus /> Tambah Item
+            <Plus className="h-4 w-4" />
+            Tambah Item
           </Button>
         )}
       </form.Field>

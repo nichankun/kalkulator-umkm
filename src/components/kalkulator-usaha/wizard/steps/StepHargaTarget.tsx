@@ -25,9 +25,6 @@ const formatNumber = (val: string | number | undefined) => {
   return raw ? nfID2.format(Number(raw)) : "";
 };
 
-/**
- * UI remake: tanpa <Card>.
- */
 export function StepHargaTarget({ form }: { form: FormLike }) {
   const [displayValues, setDisplayValues] = React.useState<
     Record<string, string>
@@ -41,7 +38,6 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
           label: "Harga jual (Rp)",
           tip: "Harga per unit.",
           placeholder: "Contoh: 15.000",
-          isMoney: true,
         },
         {
           name: "targetPerDay" as const,
@@ -63,113 +59,108 @@ export function StepHargaTarget({ form }: { form: FormLike }) {
         label: string;
         tip: string;
         placeholder: string;
-        isMoney?: boolean;
       }>,
     []
   );
 
   return (
     <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
-      <div className="min-w-0">
-        <TooltipProvider delayDuration={120}>
-          <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {fields.map(({ name, label, tip, placeholder }) => (
-              <FieldGroup key={name}>
-                <form.Field name={name}>
-                  {(field: FieldApiLike<number | undefined>) => {
-                    const isInvalid = Boolean(field.state.meta?.errors?.length);
-                    const rawValue = field.state.value;
-                    const displayValue =
-                      displayValues[name] ?? formatNumber(rawValue);
-                    const hintId = `${name}-hint`;
+      <TooltipProvider delayDuration={120}>
+        <div className="grid gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          {fields.map(({ name, label, tip, placeholder }) => (
+            <FieldGroup key={name}>
+              <form.Field name={name}>
+                {(field: FieldApiLike<number | undefined>) => {
+                  const isInvalid = Boolean(field.state.meta?.errors?.length);
+                  const rawValue = field.state.value;
+                  const displayValue =
+                    displayValues[name] ?? formatNumber(rawValue);
+                  const hintId = `${name}-hint`;
 
-                    return (
-                      <Field
-                        data-invalid={isInvalid}
-                        className="flex flex-col gap-2"
-                      >
-                        <div className="flex items-center justify-between">
-                          <FieldLabel htmlFor={name} className="font-medium">
-                            {label}
-                          </FieldLabel>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                type="button"
-                                aria-describedby={hintId}
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                              >
-                                <Info className="h-4 w-4 text-muted-foreground" />
-                                <span className="sr-only">Bantuan</span>
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent
-                              side="top"
-                              className="max-w-[260px] text-sm"
+                  return (
+                    <Field
+                      data-invalid={isInvalid}
+                      className="flex flex-col gap-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <FieldLabel htmlFor={name} className="font-medium">
+                          {label}
+                        </FieldLabel>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              aria-describedby={hintId}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                              <p id={hintId}>{tip}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </div>
+                              <Info className="h-4 w-4 text-muted-foreground" />
+                              <span className="sr-only">Bantuan</span>
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            side="top"
+                            className="max-w-[260px] text-sm"
+                          >
+                            <p id={hintId}>{tip}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
 
-                        <Input
-                          id={name}
-                          type="text"
-                          inputMode="numeric"
-                          placeholder={placeholder}
-                          className="h-11 text-right text-base rounded-lg"
-                          value={field.state.value === 0 ? "" : displayValue}
-                          aria-invalid={isInvalid || undefined}
-                          onChange={(e) => {
-                            const display = e.currentTarget.value;
-                            const raw = display
-                              .replace(/\./g, "")
-                              .replace(/[^\d]/g, "");
-                            const num = raw ? Number(raw) : undefined;
-                            field.handleChange(num);
-                            setDisplayValues((prev) => ({
-                              ...prev,
-                              [name]: formatNumber(display),
-                            }));
-                          }}
-                          onBlur={() => {
-                            const raw = displayValue
-                              .replace(/\./g, "")
-                              .replace(/[^\d]/g, "");
-                            const num = raw ? Number(raw) : undefined;
-                            field.handleChange(num);
-                            setDisplayValues((prev) => ({
-                              ...prev,
-                              [name]: formatNumber(raw),
-                            }));
-                            field.handleBlur?.();
-                          }}
+                      <Input
+                        id={name}
+                        type="text"
+                        inputMode="numeric"
+                        placeholder={placeholder}
+                        className="h-11 text-right text-base rounded-lg"
+                        value={displayValue}
+                        aria-invalid={isInvalid || undefined}
+                        onChange={(e) => {
+                          const display = e.currentTarget.value;
+                          const raw = display
+                            .replace(/\./g, "")
+                            .replace(/[^\d]/g, "");
+                          const num = raw ? Number(raw) : undefined;
+                          field.handleChange(num);
+                          setDisplayValues((prev) => ({
+                            ...prev,
+                            [name]: formatNumber(display),
+                          }));
+                        }}
+                        onBlur={() => {
+                          const raw = (displayValues[name] ?? "")
+                            .replace(/\./g, "")
+                            .replace(/[^\d]/g, "");
+                          const num = raw ? Number(raw) : undefined;
+                          field.handleChange(num);
+                          setDisplayValues((prev) => ({
+                            ...prev,
+                            [name]: formatNumber(raw),
+                          }));
+                          field.handleBlur?.();
+                        }}
+                      />
+
+                      {isInvalid && (
+                        <FieldError
+                          errors={
+                            field.state.meta?.errors?.map((m) => ({
+                              message: m,
+                            })) ?? []
+                          }
                         />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+            </FieldGroup>
+          ))}
+        </div>
 
-                        {isInvalid && (
-                          <FieldError
-                            errors={
-                              field.state.meta?.errors?.map((m) => ({
-                                message: m,
-                              })) ?? []
-                            }
-                          />
-                        )}
-                      </Field>
-                    );
-                  }}
-                </form.Field>
-              </FieldGroup>
-            ))}
-          </div>
-
-          <div className="mt-6">
-            <div className="rounded-xl border bg-muted/30 p-4 text-sm text-primary font-medium">
-              Tips: Coba sesuaikan harga/target untuk melihat dampak omzet.
-            </div>
-          </div>
-        </TooltipProvider>
-      </div>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Tips: Atur harga/target → efek omzet langsung terlihat.
+        </p>
+      </TooltipProvider>
     </section>
   );
 }

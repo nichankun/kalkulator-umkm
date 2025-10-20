@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -71,9 +72,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
       >
-        <div className="flex-1 min-w-0">
-          {children} <Toaster richColors position="top-center" />
-        </div>
+        {/* ✅ Konten utama */}
+        <div className="flex-1 min-w-0">{children}</div>
+        <Toaster richColors position="top-center" />
 
         {/* 🌏 Footer */}
         <footer className="mt-20 border-t border-muted/30 bg-gradient-to-b from-muted/10 to-background py-10 text-center text-xs sm:text-sm text-muted-foreground print:hidden">

@@ -10,10 +10,7 @@ export function BarisRingkasan({
   value: string;
 }) {
   return (
-    <dl
-      className="min-w-0 w-full grid grid-cols-[1fr_auto] items-center gap-4 py-3 border-b last:border-none"
-      aria-label={`Ringkasan ${label}`}
-    >
+    <dl className="min-w-0 w-full grid grid-cols-[1fr_auto] items-center gap-4 py-3 border-b last:border-none">
       <dt className="truncate text-sm sm:text-base text-muted-foreground font-medium leading-snug">
         {label}
       </dt>

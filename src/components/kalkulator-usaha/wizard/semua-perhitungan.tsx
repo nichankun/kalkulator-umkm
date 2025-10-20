@@ -52,6 +52,7 @@ export function WizardPerhitungan() {
     },
   });
 
+  // Simpan otomatis saat ada perubahan
   React.useEffect(() => {
     const unsubscribe = form.store.subscribe(() => saveData(form.state.values));
     return unsubscribe;
@@ -83,9 +84,9 @@ export function WizardPerhitungan() {
 
   return (
     <section id="wizard" className="min-w-0 w-full scroll-mt-20">
-      <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-stretch">
-        {/* 🧠 Form utama */}
-        <div className="min-w-0 flex flex-col h-full p-4 md:p-6 bg-transparent">
+      <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-start">
+        {/* 🧮 Form utama */}
+        <div className="min-w-0 flex flex-col h-full p-4 md:p-6">
           <div className="pb-4">
             <h1 className="text-xl md:text-2xl font-bold tracking-tight">
               Simulasi Usaha
@@ -102,98 +103,98 @@ export function WizardPerhitungan() {
             </div>
           </div>
 
-          <div className="min-w-0 p-0 flex-1 flex flex-col">
-            <form
-              id="wizard-form"
-              autoComplete="off"
-              noValidate
-              className="h-full flex flex-col"
+          {/* ✅ form utama */}
+          <form
+            id="wizard-form"
+            autoComplete="off"
+            noValidate
+            className="flex flex-col min-h-0"
+          >
+            <Tabs
+              value={tab}
+              onValueChange={(v) => setTab(v as StepKey)}
+              className="flex-1 flex flex-col"
             >
-              <Tabs
-                value={tab}
-                onValueChange={(v) => setTab(v as StepKey)}
-                className="w-full flex-1 flex flex-col"
-              >
-                {/* Langsung isi konten tiap step tanpa TabsList */}
-                <div className="min-w-0 flex-1 mt-6">
-                  <TabsContent value="step1">
-                    <StepIdentitas form={formAdapter} />
-                  </TabsContent>
-                  <TabsContent value="step2">
-                    <StepModalAwal
-                      form={formAdapter}
-                      totalModal={hasil.totalModal}
-                    />
-                  </TabsContent>
-                  <TabsContent value="step3">
-                    <StepOpex
-                      form={formAdapter}
-                      biayaOpexBulanan={hasil.biayaOpexBulanan}
-                    />
-                  </TabsContent>
-                  <TabsContent value="step4">
-                    <StepHpp
-                      form={formAdapter}
-                      totalHppPerBatch={hasil.totalHppPerBatch}
-                      hppPerUnit={hasil.hppPerUnit}
-                    />
-                  </TabsContent>
-                  <TabsContent value="step5">
-                    <StepHargaTarget form={formAdapter} />
-                  </TabsContent>
-                </div>
-              </Tabs>
-
-              <div className="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <p className="text-xs md:text-sm text-muted-foreground">
-                  Data disimpan lokal di perangkatmu.
-                </p>
-                <div className="flex gap-2 w-full md:w-auto md:justify-end">
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    onClick={() => setShowDialog(true)}
-                  >
-                    <RotateCcw className="mr-2 h-4 w-4" />
-                    Reset
-                  </Button>
-
-                  <Dialog open={showDialog} onOpenChange={setShowDialog}>
-                    <DialogContent className="max-w-sm">
-                      <DialogHeader>
-                        <DialogTitle>Reset semua data?</DialogTitle>
-                        <DialogDescription>
-                          Ini akan menghapus semua isian dan mengembalikan
-                          formulir ke awal.
-                        </DialogDescription>
-                      </DialogHeader>
-
-                      <DialogFooter className="flex gap-2 justify-end">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => setShowDialog(false)}
-                          className="text-muted-foreground"
-                        >
-                          Batal
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          onClick={() => {
-                            resetForm();
-                            setShowDialog(false);
-                          }}
-                        >
-                          Ya, reset sekarang
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
+              <div className="min-w-0 mt-6 space-y-8">
+                <TabsContent value="step1">
+                  <StepIdentitas form={formAdapter} />
+                </TabsContent>
+                <TabsContent value="step2">
+                  <StepModalAwal
+                    form={formAdapter}
+                    totalModal={hasil.totalModal}
+                  />
+                </TabsContent>
+                <TabsContent value="step3">
+                  <StepOpex
+                    form={formAdapter}
+                    biayaOpexBulanan={hasil.biayaOpexBulanan}
+                  />
+                </TabsContent>
+                <TabsContent value="step4">
+                  <StepHpp
+                    form={formAdapter}
+                    totalHppPerBatch={hasil.totalHppPerBatch}
+                    hppPerUnit={hasil.hppPerUnit}
+                  />
+                </TabsContent>
+                <TabsContent value="step5">
+                  <StepHargaTarget form={formAdapter} />
+                </TabsContent>
               </div>
-            </form>
-          </div>
+            </Tabs>
+
+            {/* ✅ Tombol reset fleksibel & sticky */}
+            <div className="sticky bottom-0 bg-background/90 backdrop-blur-sm border-t mt-10 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 z-10">
+              <p className="text-xs md:text-sm text-muted-foreground">
+                Data disimpan lokal di perangkatmu.
+              </p>
+
+              <div className="flex gap-2 justify-end w-full sm:w-auto">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => setShowDialog(true)}
+                  className="self-end sm:self-auto"
+                >
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                  Reset
+                </Button>
+
+                <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                  <DialogContent className="max-w-sm">
+                    <DialogHeader>
+                      <DialogTitle>Reset semua data?</DialogTitle>
+                      <DialogDescription>
+                        Ini akan menghapus semua isian dan mengembalikan
+                        formulir ke awal.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="flex gap-2 justify-end">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => setShowDialog(false)}
+                        className="text-muted-foreground"
+                      >
+                        Batal
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        onClick={() => {
+                          resetForm();
+                          setShowDialog(false);
+                        }}
+                      >
+                        Ya, reset sekarang
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
+          </form>
         </div>
 
         {/* 📊 Ringkasan hasil */}

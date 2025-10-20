@@ -6,9 +6,6 @@ import { BarisRingkasan } from "../../barisringkasan";
 import { formatRupiah } from "@/lib/idr";
 import type { FormLike } from "@/types/form";
 
-/**
- * UI remake: tanpa <Card>.
- */
 export function StepOpex({
   form,
   biayaOpexBulanan,
