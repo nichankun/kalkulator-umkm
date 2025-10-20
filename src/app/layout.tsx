@@ -80,12 +80,12 @@ export default function RootLayout({
         <footer className="mt-20 border-t border-muted/30 bg-gradient-to-b from-muted/10 to-background py-10 text-center text-xs sm:text-sm text-muted-foreground print:hidden">
           <div className="max-w-4xl mx-auto px-4 space-y-3">
             <p className="font-medium text-foreground text-sm sm:text-base">
-              🛠️ Dibuat dengan ❤️ untuk mendukung{" "}
+              Dibuat dengan cinta untuk mendukung{" "}
               <span className="font-semibold">UMKM Indonesia</span>
             </p>
 
             <p className="leading-relaxed text-foreground/90 max-w-2xl mx-auto text-pretty">
-              💼 <strong>Kalkulator Usaha</strong> – Hitung{" "}
+              <strong>Kalkulator Usaha</strong> – Hitung{" "}
               <span className="font-medium">modal awal</span>,{" "}
               <span className="font-medium">biaya produksi</span>, dan{" "}
               <span className="font-medium">keuntungan</span> usahamu secara

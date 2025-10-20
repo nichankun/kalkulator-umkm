@@ -83,7 +83,7 @@ export function HasilPerhitungan({
     <Card className="w-full h-full min-w-0 flex flex-col rounded-2xl shadow-md border border-border/50 backdrop-blur-sm">
       <CardHeader className="text-center space-y-1 pb-4">
         <CardTitle className="text-2xl font-bold tracking-tight">
-          📊 Ringkasan Usaha
+          Ringkasan Usaha
         </CardTitle>
         <div className="text-lg text-primary font-semibold truncate">
           {bizName || "Nama usaha belum diisi"}
@@ -142,8 +142,8 @@ export function HasilPerhitungan({
       </CardContent>
 
       <CardFooter className="mt-auto border-t bg-muted/20 flex flex-col gap-1 rounded-b-2xl text-muted-foreground px-4 py-3 text-[11px] sm:text-xs">
-        <div>📈 Penjualan per bulan diambil dari target yang kamu isi.</div>
-        <div>💡 Waktu balik modal adalah estimasi pengembalian modal awal.</div>
+        <div>Penjualan per bulan diambil dari target yang kamu isi.</div>
+        <div>Waktu balik modal adalah estimasi pengembalian modal awal.</div>
       </CardFooter>
     </Card>
   );

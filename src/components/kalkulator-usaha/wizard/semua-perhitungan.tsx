@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { ProgressStepper, type StepKey } from "./ProgressStepper";
+import { PanduanModal } from "./panduanmodal";
 
 import { nilaiAwal, skemaFormulir } from "@/lib/formschema";
 import { hitungUsaha } from "@/lib/hitungusaha";
@@ -52,7 +53,7 @@ export function WizardPerhitungan() {
     },
   });
 
-  // Simpan otomatis saat ada perubahan
+  // ✅ Simpan otomatis setiap ada perubahan
   React.useEffect(() => {
     const unsubscribe = form.store.subscribe(() => saveData(form.state.values));
     return unsubscribe;
@@ -68,11 +69,11 @@ export function WizardPerhitungan() {
   const hasil = useMemo(() => hitungUsaha(nilaiDeferred), [nilaiDeferred]);
   const [tab, setTab] = React.useState<StepKey>("step1");
 
-  const resetForm = () => {
+  const resetForm = React.useCallback(() => {
     form.reset(nilaiAwal);
     resetData();
     setTab("step1");
-  };
+  }, [form, resetData]);
 
   const formAdapter: FormLike = React.useMemo(
     () => ({ Field: form.Field as FormLike["Field"] }),
@@ -87,23 +88,31 @@ export function WizardPerhitungan() {
       <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-start">
         {/* 🧮 Form utama */}
         <div className="min-w-0 flex flex-col h-full p-4 md:p-6">
-          <div className="pb-4">
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight">
-              Simulasi Usaha
-            </h1>
-            <p className="text-sm md:text-base text-muted-foreground">
-              Isi data. Hasil dihitung otomatis.
-            </p>
-            <div className="mt-4">
-              <ProgressStepper
-                step={tab}
-                setStep={setTab}
-                disabledSteps={disabledSteps}
-              />
+          {/* 🧭 Header + Panduan */}
+          <div className="pb-4 flex flex-col gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h1 className="text-xl md:text-2xl font-bold tracking-tight">
+                  Simulasi Usaha
+                </h1>
+                <p className="text-sm md:text-base text-muted-foreground">
+                  Isi data, hasil dihitung otomatis.
+                </p>
+              </div>
+
+              <div className="flex-shrink-0">
+                <PanduanModal />
+              </div>
             </div>
+
+            <ProgressStepper
+              step={tab}
+              setStep={setTab}
+              disabledSteps={disabledSteps}
+            />
           </div>
 
-          {/* ✅ form utama */}
+          {/* 📄 Form */}
           <form
             id="wizard-form"
             autoComplete="off"
@@ -144,10 +153,10 @@ export function WizardPerhitungan() {
               </div>
             </Tabs>
 
-            {/* ✅ Tombol reset fleksibel & sticky */}
-            <div className="sticky bottom-0 bg-background/90 backdrop-blur-sm border-t mt-10 pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 z-10">
+            {/* 🔄 Tombol reset fleksibel */}
+            <div className="sticky bottom-0 bg-background/90 backdrop-blur-sm border-t mt-10 pt-6 px-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 z-10">
               <p className="text-xs md:text-sm text-muted-foreground">
-                Data disimpan lokal di perangkatmu.
+                💾 Data disimpan lokal di perangkatmu.
               </p>
 
               <div className="flex gap-2 justify-end w-full sm:w-auto">
