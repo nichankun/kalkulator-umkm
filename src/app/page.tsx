@@ -1,3 +1,5 @@
+"use client";
+
 import Script from "next/script";
 import { HeroSection } from "@/components/kalkulator-usaha/herosection";
 import { WizardPerhitungan } from "@/components/kalkulator-usaha/wizard/semua-perhitungan";
@@ -26,8 +28,8 @@ export default function Page() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col bg-background overflow-x-hidden">
-      {/* 🌀 Kelola scroll state (client) */}
+    <main className="min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
+      {/* 🌀 Scroll Manager (client) */}
       <ScrollManager />
 
       {/* 📈 Structured Data untuk SEO */}
@@ -35,13 +37,12 @@ export default function Page() {
         id="jsonld-seo"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        strategy="afterInteractive"
       />
 
       {/* 🧭 Hero Section */}
-      <section className="w-full border-b bg-background">
-        <div className="mx-auto max-w-screen-xl">
-          <HeroSection />
-        </div>
+      <section className="w-full border-b bg-gradient-to-b from-emerald-50 via-background to-muted/30 dark:from-emerald-900/10 dark:via-background dark:to-muted/20 transition-colors">
+        <HeroSection />
       </section>
 
       {/* 📊 Kalkulator Wizard */}

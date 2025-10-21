@@ -11,10 +11,27 @@ export function HeroSection() {
   };
 
   return (
-    <section className="w-full min-h-[85vh] flex flex-col items-center justify-center bg-gradient-to-b from-background to-muted/30 text-center px-4 py-20">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <section
+      className={`
+        relative w-full min-h-[85vh] flex flex-col items-center justify-center text-center px-4 py-20
+        overflow-hidden bg-gradient-to-b from-emerald-50 via-background to-muted/40
+      `}
+    >
+      {/* 🌟 Layer pola halus */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,theme(colors.emerald.300/10)_1px,transparent_0)] [background-size:24px_24px]"
+      />
+
+      {/* ✨ Layer efek cahaya modern */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-40 left-1/2 -translate-x-1/2 w-[120%] h-[120%] bg-gradient-to-b from-emerald-300/20 via-transparent to-transparent blur-3xl"
+      />
+
+      <div className="relative z-10 max-w-2xl mx-auto space-y-6">
         <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-foreground leading-tight">
-          Hitung Modal & Laba Usaha 💼
+          Hitung Modal & Laba Usaha
         </h1>
 
         <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
@@ -24,7 +41,7 @@ export function HeroSection() {
         </p>
 
         <p className="text-sm sm:text-base text-muted-foreground/80">
-          🔒 Perhitungan berjalan lokal. Tidak ada data yang dikirim ke server.
+          Perhitungan berjalan lokal. Tidak ada data yang dikirim ke server.
         </p>
 
         <div className="pt-8">
