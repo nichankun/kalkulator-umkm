@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useDeferredValue, useMemo } from "react";
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
 import { RotateCcw } from "lucide-react";
 import { usePersistedForm } from "@/hooks/usePersistedForm";
 import {
@@ -53,18 +53,15 @@ export function WizardPerhitungan() {
     },
   });
 
-  // ✅ Simpan otomatis setiap ada perubahan
+  // ✅ Ambil state form yang selalu up-to-date (cara resmi TanStack Form)
+  const values = useStore(form.store, (state) => state.values);
+
+  // ✅ Simpan otomatis setiap kali form berubah
   React.useEffect(() => {
-    const unsubscribe = form.store.subscribe(() => {
-      saveData(form.state.values);
-    });
-    return unsubscribe;
-  }, [form.store, saveData]);
-  const nilai = React.useSyncExternalStore(
-    form.store.subscribe,
-    () => form.state.values,
-    () => persistedData
-  );
+    saveData(values);
+  }, [values, saveData]);
+
+  const nilai = values ?? persistedData;
 
   const nilaiDeferred = useDeferredValue(nilai);
   const hasil = useMemo(() => hitungUsaha(nilaiDeferred), [nilaiDeferred]);
@@ -154,7 +151,7 @@ export function WizardPerhitungan() {
               </div>
             </Tabs>
 
-            {/* 🔄 Tombol reset fleksibel */}
+            {/* 🔄 Tombol reset */}
             <div className="sticky bottom-0 bg-background/90 backdrop-blur-sm border-t mt-10 pt-6 px-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 z-10">
               <p className="text-xs md:text-sm text-muted-foreground">
                 💾 Data disimpan lokal di perangkatmu.
@@ -163,7 +160,6 @@ export function WizardPerhitungan() {
               <div className="flex gap-2 justify-end w-full sm:w-auto">
                 <Button
                   type="button"
-                  variant="destructive"
                   onClick={() => setShowDialog(true)}
                   className="self-end sm:self-auto"
                 >

@@ -45,11 +45,7 @@ export function HeroSection() {
         </p>
 
         <div className="pt-8">
-          <Button
-            onClick={scrollToCalculator}
-            size="lg"
-            className="px-8 py-3 rounded-full font-semibold text-base bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-[1.03] active:scale-[0.98]"
-          >
+          <Button onClick={scrollToCalculator} size="lg">
             <ChevronDown className="mr-2 h-5 w-5" />
             Mulai Sekarang
           </Button>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
+import { ThemeProvider } from "@/components/providertema";
+import { ThemeToggle } from "@/components/toggletema";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -68,36 +70,49 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="scroll-smooth">
+    <html lang="id" suppressHydrationWarning className="scroll-smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen flex flex-col relative`}
       >
-        {/* ✅ Konten utama */}
-        <div className="flex-1 min-w-0">{children}</div>
-        <Toaster richColors position="top-center" />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {/* ✅ Konten utama */}
+          <main className="flex-1 min-w-0">{children}</main>
 
-        {/* 🌏 Footer */}
-        <footer className="mt-20 border-t border-muted/30 bg-gradient-to-b from-muted/10 to-background py-10 text-center text-xs sm:text-sm text-muted-foreground print:hidden">
-          <div className="max-w-4xl mx-auto px-4 space-y-3">
-            <p className="font-medium text-foreground text-sm sm:text-base">
-              Dibuat dengan cinta untuk mendukung{" "}
-              <span className="font-semibold">UMKM Indonesia</span>
-            </p>
+          <Toaster richColors position="top-center" />
 
-            <p className="leading-relaxed text-foreground/90 max-w-2xl mx-auto text-pretty">
-              <strong>Kalkulator Usaha</strong> – Hitung{" "}
-              <span className="font-medium">modal awal</span>,{" "}
-              <span className="font-medium">biaya produksi</span>, dan{" "}
-              <span className="font-medium">keuntungan</span> usahamu secara
-              otomatis dan mudah dipahami.
-            </p>
+          {/* 🌏 Footer */}
+          <footer className="mt-20 border-t border-muted/30 bg-gradient-to-b from-muted/10 to-background py-10 text-center text-xs sm:text-sm text-muted-foreground print:hidden">
+            <div className="max-w-4xl mx-auto px-4 space-y-3">
+              <p className="font-medium text-foreground text-sm sm:text-base">
+                Dibuat dengan cinta untuk mendukung{" "}
+                <span className="font-semibold">UMKM Indonesia</span>
+              </p>
 
-            <p className="text-[11px] sm:text-xs text-muted-foreground/80 pt-2">
-              © {new Date().getFullYear()} Kalkulator Usaha UMKM. Semua hak
-              dilindungi.
-            </p>
+              <p className="leading-relaxed text-foreground/90 max-w-2xl mx-auto text-pretty">
+                <strong>Kalkulator Usaha</strong> – Hitung{" "}
+                <span className="font-medium">modal awal</span>,{" "}
+                <span className="font-medium">biaya produksi</span>, dan{" "}
+                <span className="font-medium">keuntungan</span> usahamu secara
+                otomatis dan mudah dipahami.
+              </p>
+
+              <p className="text-[11px] sm:text-xs text-muted-foreground/80 pt-2">
+                © {new Date().getFullYear()} Kalkulator Usaha UMKM. Semua hak
+                dilindungi.
+              </p>
+            </div>
+          </footer>
+
+          {/* 🌓 Toggle di tengah atas layar */}
+          <div className="fixed top-6 right-6 z-50">
+            <ThemeToggle />
           </div>
-        </footer>
+        </ThemeProvider>
       </body>
     </html>
   );
