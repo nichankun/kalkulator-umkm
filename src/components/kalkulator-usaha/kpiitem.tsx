@@ -19,8 +19,7 @@ export function KPIItem({
     <div
       className={cn(
         "min-w-0 flex flex-col justify-center p-3 sm:p-4 rounded-lg border bg-background/50 transition-colors",
-        highlight &&
-          "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-300/50"
+        highlight && "bg-primary/10 border-primary/30"
       )}
       role="group"
       aria-label={`KPI ${label}`}
@@ -29,7 +28,7 @@ export function KPIItem({
       <div
         className={cn(
           "w-full text-xs sm:text-sm font-medium text-muted-foreground leading-tight truncate",
-          highlight && "text-emerald-700 dark:text-emerald-300"
+          highlight && "text-primary"
         )}
         title={label}
       >
@@ -40,7 +39,7 @@ export function KPIItem({
       <div
         className={cn(
           "mt-1 w-full font-semibold tracking-tight text-foreground text-right tabular-nums break-words",
-          highlight && "text-emerald-700 dark:text-emerald-300",
+          highlight && "text-primary",
           isLong && "text-sm sm:text-base"
         )}
         style={{

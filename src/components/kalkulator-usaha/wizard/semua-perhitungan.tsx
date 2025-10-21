@@ -55,10 +55,11 @@ export function WizardPerhitungan() {
 
   // ✅ Simpan otomatis setiap ada perubahan
   React.useEffect(() => {
-    const unsubscribe = form.store.subscribe(() => saveData(form.state.values));
+    const unsubscribe = form.store.subscribe(() => {
+      saveData(form.state.values);
+    });
     return unsubscribe;
   }, [form.store, saveData]);
-
   const nilai = React.useSyncExternalStore(
     form.store.subscribe,
     () => form.state.values,

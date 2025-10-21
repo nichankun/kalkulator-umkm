@@ -19,7 +19,6 @@ export function PanduanModal() {
       {/* 📘 Tombol Panduan */}
       <Button
         type="button"
-        variant="destructive"
         size="sm"
         onClick={() => setOpen(true)}
         aria-label="Buka panduan penggunaan kalkulator usaha"
