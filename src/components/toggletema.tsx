@@ -22,7 +22,7 @@ export function ThemeToggle() {
   const [mounted, setMounted] = React.useState(false);
   const [activeColor, setActiveColor] = React.useState<ThemeKey>("lima");
 
-  const applyTheme = React.useCallback((key: ThemeKey) => {
+  const applyThemeColor = React.useCallback((key: ThemeKey) => {
     const css = THEMES[key];
     let styleTag = document.getElementById(
       "dynamic-theme"
@@ -41,9 +41,14 @@ export function ThemeToggle() {
 
   React.useEffect(() => {
     setMounted(true);
-    const saved = (localStorage.getItem("themeColor") as ThemeKey) || "lima";
-    if (THEMES[saved]) applyTheme(saved);
-  }, [applyTheme]);
+
+    const savedColor =
+      (localStorage.getItem("themeColor") as ThemeKey) || "lima";
+    if (THEMES[savedColor]) applyThemeColor(savedColor);
+
+    // biar gak flicker di SSR
+    document.documentElement.style.transition = "background-color 0.2s ease";
+  }, [applyThemeColor]);
 
   if (!mounted) return null;
 
@@ -66,33 +71,35 @@ export function ThemeToggle() {
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="min-w-[10rem] space-y-1">
+      <DropdownMenuContent align="end" className="min-w-[11rem] space-y-1">
+        {/* 🌗 Ganti tema terang/gelap */}
         <DropdownMenuItem
           onClick={() => setTheme("light")}
           aria-checked={theme === "light"}
           role="menuitemradio"
         >
-          ☀️ Light
+          ☀️ Tema Terang
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => setTheme("dark")}
           aria-checked={theme === "dark"}
           role="menuitemradio"
         >
-          🌙 Dark
+          🌙 Tema Gelap
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => setTheme("system")}
           aria-checked={theme === "system"}
           role="menuitemradio"
         >
-          🖥️ System
+          🖥️ Ikuti Sistem
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
 
+        {/* 🎨 Pilih warna utama */}
         <div className="px-2 py-1 text-xs font-semibold text-muted-foreground">
-          🎨 Pilih Warna
+          🎨 Warna Aksen
         </div>
 
         <div className="grid grid-cols-4 gap-2 px-2 pb-2">
@@ -103,14 +110,14 @@ export function ThemeToggle() {
             return (
               <button
                 key={key}
-                onClick={() => applyTheme(key)}
+                onClick={() => applyThemeColor(key)}
                 className={`w-6 h-6 rounded-full border-2 transition-all ${
                   activeColor === key
                     ? "scale-110 border-ring"
                     : "border-border hover:scale-110"
                 }`}
                 style={{ backgroundColor: bg }}
-                title={`Tema ${key}`}
+                title={`Tema warna ${key}`}
               />
             );
           })}

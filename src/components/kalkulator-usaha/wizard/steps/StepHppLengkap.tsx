@@ -95,109 +95,116 @@ export function StepHppLengkap({
             return (
               <>
                 <div className="min-w-0 space-y-4 transition-all duration-300">
-                  <div className="hidden sm:grid grid-cols-[minmax(140px,1.5fr)_minmax(100px,1fr)_minmax(60px,0.8fr)_minmax(110px,1fr)_minmax(90px,1fr)_minmax(110px,1fr)_auto] items-center gap-3 pb-2 text-xs sm:text-sm text-muted-foreground font-medium border-b">
-                    <div>Nama Bahan</div>
-                    <div>Kategori</div>
-                    <div>Satuan</div>
-                    <div className="text-right">Harga / Satuan (Rp)</div>
-                    <div className="text-right">Jumlah / Produk</div>
-                    <div className="text-right">Total (Rp)</div>
-                    <div aria-hidden />
-                  </div>
-
-                  <div
-                    className={`space-y-4 transition-all duration-300 ${
-                      rows.length > 5
-                        ? "relative max-h-72 overflow-y-auto pr-2 [scrollbar-width:thin] hover:[scrollbar-color:theme(colors.muted.DEFAULT)_transparent]"
-                        : ""
-                    }`}
-                  >
-                    {rows.length === 0 && (
-                      <div className="py-4 text-center text-sm text-muted-foreground italic">
-                        Belum ada data. Tambahkan item di bawah.
+                  {/* ⬇️ Tambahkan scroll horizontal di desktop kecil */}
+                  <div className="w-full overflow-x-auto rounded-md border border-muted/30 bg-background/30 scrollbar-thin scrollbar-thumb-muted/40 scrollbar-track-transparent">
+                    <div className="min-w-max">
+                      {/* Header */}
+                      <div className="hidden sm:grid grid-cols-[minmax(140px,1.5fr)_minmax(100px,1fr)_minmax(60px,0.8fr)_minmax(110px,1fr)_minmax(90px,1fr)_minmax(110px,1fr)_auto] items-center gap-3 pb-2 text-xs sm:text-sm text-muted-foreground font-medium border-b">
+                        <div>Nama Bahan</div>
+                        <div>Kategori</div>
+                        <div>Satuan</div>
+                        <div className="text-right">Harga / Satuan (Rp)</div>
+                        <div className="text-right">Jumlah / Produk</div>
+                        <div className="text-right">Total (Rp)</div>
+                        <div aria-hidden />
                       </div>
-                    )}
 
-                    {rows.map((row, i) => {
-                      const rowTotal = calcRowTotal(row);
-                      return (
-                        <div
-                          key={i}
-                          className="grid gap-3 py-2 border-b last:border-none sm:grid-cols-[minmax(140px,1.5fr)_minmax(100px,1fr)_minmax(60px,0.8fr)_minmax(110px,1fr)_minmax(90px,1fr)_minmax(110px,1fr)_auto] grid-cols-1"
-                        >
-                          <Input
-                            placeholder="Nama Bahan"
-                            value={row.name}
-                            onChange={(e) =>
-                              updateRow(i, "name", e.target.value)
-                            }
-                            className="h-10"
-                          />
-                          <Input
-                            placeholder="Kategori"
-                            value={row.category}
-                            onChange={(e) =>
-                              updateRow(i, "category", e.target.value)
-                            }
-                            className="h-10"
-                          />
-                          <Input
-                            placeholder="(pcs/kg)"
-                            value={row.unit}
-                            onChange={(e) =>
-                              updateRow(i, "unit", e.target.value)
-                            }
-                            className="h-10"
-                          />
-                          <Input
-                            inputMode="numeric"
-                            className="text-right h-10"
-                            placeholder="1.200"
-                            value={formatAngka(row.price)}
-                            onChange={(e) => {
-                              const val = e.currentTarget.value
-                                .replace(/\./g, "")
-                                .replace(/[^\d]/g, "");
-                              updateRow(
-                                i,
-                                "price",
-                                val ? Number(val) : undefined
-                              );
-                            }}
-                          />
-                          <Input
-                            inputMode="decimal"
-                            className="text-right h-10"
-                            placeholder="0.25"
-                            value={row.quantity}
-                            onChange={(e) =>
-                              updateRow(i, "quantity", e.target.value)
-                            }
-                          />
-                          <div className="text-right font-medium self-center">
-                            {formatRupiah(rowTotal)}
+                      {/* Rows */}
+                      <div
+                        className={`space-y-4 transition-all duration-300 ${
+                          rows.length > 5
+                            ? "relative max-h-72 overflow-y-auto pr-2 [scrollbar-width:thin] hover:[scrollbar-color:theme(colors.muted.DEFAULT)_transparent]"
+                            : ""
+                        }`}
+                      >
+                        {rows.length === 0 && (
+                          <div className="py-4 text-center text-sm text-muted-foreground italic">
+                            Belum ada data. Tambahkan item di bawah.
                           </div>
-                          <div className="flex items-center justify-end">
-                            {rows.length > 1 && (
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => removeRow(i)}
-                                aria-label={`Hapus baris ke-${i + 1}`}
-                                className="text-destructive hover:bg-destructive/10"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
+                        )}
 
-                    {rows.length > 5 && (
-                      <div className="pointer-events-none absolute bottom-0 left-0 w-full h-6 bg-gradient-to-t from-background to-transparent" />
-                    )}
+                        {rows.map((row, i) => {
+                          const rowTotal = calcRowTotal(row);
+                          return (
+                            <div
+                              key={i}
+                              className="grid gap-3 py-2 border-b last:border-none sm:grid-cols-[minmax(140px,1.5fr)_minmax(100px,1fr)_minmax(60px,0.8fr)_minmax(110px,1fr)_minmax(90px,1fr)_minmax(110px,1fr)_auto] grid-cols-1"
+                            >
+                              <Input
+                                placeholder="Nama Bahan"
+                                value={row.name}
+                                onChange={(e) =>
+                                  updateRow(i, "name", e.target.value)
+                                }
+                                className="h-10"
+                              />
+                              <Input
+                                placeholder="Kategori"
+                                value={row.category}
+                                onChange={(e) =>
+                                  updateRow(i, "category", e.target.value)
+                                }
+                                className="h-10"
+                              />
+                              <Input
+                                placeholder="(pcs/kg)"
+                                value={row.unit}
+                                onChange={(e) =>
+                                  updateRow(i, "unit", e.target.value)
+                                }
+                                className="h-10"
+                              />
+                              <Input
+                                inputMode="numeric"
+                                className="text-right h-10"
+                                placeholder="1.200"
+                                value={formatAngka(row.price)}
+                                onChange={(e) => {
+                                  const val = e.currentTarget.value
+                                    .replace(/\./g, "")
+                                    .replace(/[^\d]/g, "");
+                                  updateRow(
+                                    i,
+                                    "price",
+                                    val ? Number(val) : undefined
+                                  );
+                                }}
+                              />
+                              <Input
+                                inputMode="decimal"
+                                className="text-right h-10"
+                                placeholder="0.25"
+                                value={row.quantity}
+                                onChange={(e) =>
+                                  updateRow(i, "quantity", e.target.value)
+                                }
+                              />
+                              <div className="text-right font-medium self-center">
+                                {formatRupiah(rowTotal)}
+                              </div>
+                              <div className="flex items-center justify-end">
+                                {rows.length > 1 && (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => removeRow(i)}
+                                    aria-label={`Hapus baris ke-${i + 1}`}
+                                    className="text-destructive hover:bg-destructive/10"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+
+                        {rows.length > 5 && (
+                          <div className="pointer-events-none absolute bottom-0 left-0 w-full h-6 bg-gradient-to-t from-background to-transparent" />
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 

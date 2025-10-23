@@ -1,3 +1,4 @@
+// src/lib/tema.ts
 export const THEMES = {
   satu: `:root {
     --primary: oklch(0.205 0 0);
