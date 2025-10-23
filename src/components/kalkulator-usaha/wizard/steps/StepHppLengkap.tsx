@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Input } from "@/components/ui/input";
+import { Trash2 } from "lucide-react";
 import {
   Field,
   FieldGroup,
@@ -94,7 +95,7 @@ export function StepHppLengkap({
               <>
                 <div className="min-w-0 space-y-4 transition-all duration-300">
                   <div className="hidden sm:grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_80px_130px_100px_130px_40px] items-center gap-3 pb-2 text-xs sm:text-sm text-muted-foreground font-medium border-b">
-                    <div>Nama Komponen</div>
+                    <div>Nama Bahan</div>
                     <div>Kategori</div>
                     <div>Satuan</div>
                     <div className="text-right">Harga / Satuan (Rp)</div>
@@ -125,7 +126,7 @@ export function StepHppLengkap({
                           className="grid gap-3 py-2 border-b last:border-none sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_80px_130px_100px_130px_40px] grid-cols-1"
                         >
                           <Input
-                            placeholder="Nama Komponen"
+                            placeholder="Nama Bahan"
                             value={row.name}
                             onChange={(e) =>
                               updateRow(i, "name", e.target.value)
@@ -141,7 +142,7 @@ export function StepHppLengkap({
                             className="h-10"
                           />
                           <Input
-                            placeholder="Satuan (pcs/kg)"
+                            placeholder="(pcs/kg)"
                             value={row.unit}
                             onChange={(e) =>
                               updateRow(i, "unit", e.target.value)
@@ -186,7 +187,7 @@ export function StepHppLengkap({
                                 aria-label={`Hapus baris ke-${i + 1}`}
                                 className="text-destructive hover:bg-destructive/10"
                               >
-                                ✕
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             )}
                           </div>
