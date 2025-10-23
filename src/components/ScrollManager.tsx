@@ -5,23 +5,30 @@ import { usePathname } from "next/navigation";
 
 export function ScrollManager() {
   const pathname = usePathname();
+  const prevPathRef = React.useRef("");
 
   React.useEffect(() => {
-    // 🔧 Pastikan scrollRestoration tidak override scroll kita
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
 
-    // 🧠 Scroll ke atas saat route berubah
-    const timeout = window.setTimeout(() => {
-      // pakai smooth di client modern, fallback ke instant
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 50);
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
 
-    return () => {
-      clearTimeout(timeout);
-    };
-  }, [pathname]); // 🪄 setiap kali path berubah, scroll ke atas
+      const timeout = window.setTimeout(() => {
+        const scrollContainers =
+          document.querySelectorAll("[data-scroll-lock]");
+        if (
+          scrollContainers.length === 0 &&
+          document.body.scrollHeight > window.innerHeight * 1.5
+        ) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }, 120);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [pathname]);
 
   return null;
 }

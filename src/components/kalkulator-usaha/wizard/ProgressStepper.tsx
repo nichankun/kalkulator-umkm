@@ -29,7 +29,6 @@ export function ProgressStepper({
 
   return (
     <div className="w-full mt-6 space-y-4">
-      {/* Info langkah */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-muted-foreground">
         <span className="text-[11px] sm:text-sm">
           Langkah <strong>{stepIndex + 1}</strong> dari{" "}
@@ -40,7 +39,6 @@ export function ProgressStepper({
         </span>
       </div>
 
-      {/* Progress bar */}
       <Progress
         value={progressVal}
         className="h-2 sm:h-2.5 rounded-full bg-muted transition-all duration-300"
@@ -50,7 +48,6 @@ export function ProgressStepper({
         aria-label={`Progres langkah ${stepIndex + 1} dari ${STEPS.length}`}
       />
 
-      {/* Step indicator */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px] sm:text-xs font-medium">
         {STEPS.map((key, idx) => {
           const isCurrent = key === step;

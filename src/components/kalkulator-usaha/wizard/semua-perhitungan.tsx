@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useDeferredValue, useMemo } from "react";
+import { useMemo } from "react";
+import { useDeepCompareMemo } from "use-deep-compare";
 import { useForm, useStore } from "@tanstack/react-form";
 import { RotateCcw } from "lucide-react";
+import { motion } from "framer-motion";
+
 import { usePersistedForm } from "@/hooks/usePersistedForm";
 import {
   Dialog,
@@ -16,17 +19,18 @@ import {
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { ProgressStepper, type StepKey } from "./ProgressStepper";
 import { PanduanModal } from "./panduanmodal";
-
 import { nilaiAwal, skemaFormulir } from "@/lib/formschema";
 import { hitungUsaha } from "@/lib/hitungusaha";
 import { HasilPerhitungan } from "../hasilperhitungan";
-
 import { StepIdentitas } from "./steps/StepIdentitas";
 import { StepModalAwal } from "./steps/StepModalAwal";
 import { StepOpex } from "./steps/StepOpex";
 import { StepHpp } from "./steps/StepHpp";
+import { StepHppLengkap } from "./steps/StepHppLengkap";
 import { StepHargaTarget } from "./steps/StepHargaTarget";
 import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import type { FormLike } from "@/types/form";
 
 export function WizardPerhitungan() {
@@ -35,8 +39,10 @@ export function WizardPerhitungan() {
     data: persistedData,
     setData: saveData,
     resetData,
-  } = usePersistedForm(nilaiAwal);
+    isReady,
+  } = usePersistedForm(nilaiAwal, "kalkulator-usaha-data", 2);
 
+  /* 🧱 Form setup */
   const form = useForm({
     defaultValues: persistedData,
     validators: {
@@ -53,18 +59,25 @@ export function WizardPerhitungan() {
     },
   });
 
-  // ✅ Ambil state form yang selalu up-to-date (cara resmi TanStack Form)
+  /* 📦 State & Persistence */
   const values = useStore(form.store, (state) => state.values);
+  const deferredValues = React.useDeferredValue(values);
+  const prevValuesRef = React.useRef<string>("");
 
-  // ✅ Simpan otomatis setiap kali form berubah
   React.useEffect(() => {
-    saveData(values);
-  }, [values, saveData]);
+    if (!isReady) return;
+    const stringified = JSON.stringify(deferredValues);
+    if (stringified !== prevValuesRef.current) {
+      prevValuesRef.current = stringified;
+      saveData(deferredValues);
+    }
+  }, [deferredValues, saveData, isReady]);
 
-  const nilai = values ?? persistedData;
+  const nilai = deferredValues ?? persistedData;
 
-  const nilaiDeferred = useDeferredValue(nilai);
-  const hasil = useMemo(() => hitungUsaha(nilaiDeferred), [nilaiDeferred]);
+  /* 🧮 Perhitungan utama */
+  const hasil = useMemo(() => hitungUsaha(nilai), [nilai]);
+
   const [tab, setTab] = React.useState<StepKey>("step1");
 
   const resetForm = React.useCallback(() => {
@@ -81,12 +94,30 @@ export function WizardPerhitungan() {
   const disabledSteps: StepKey[] =
     !nilai.outputPerBatch || Number(nilai.outputPerBatch) < 1 ? ["step5"] : [];
 
+  const [hppMode, setHppMode] = React.useState<"simple" | "pro">("simple");
+
+  /* 💎 Optimized calculation (lint-safe & deep compare) */
+  const hasilAktif = useDeepCompareMemo(() => {
+    const baseNilai = { ...nilai };
+
+    if (hppMode === "simple") {
+      baseNilai.hppLengkap = [];
+    } else {
+      baseNilai.hppItems = [];
+    }
+
+    return hitungUsaha(baseNilai);
+  }, [hppMode, nilai]);
+
+  /* 🎨 Smooth transition for results */
+  const hasilTransition = React.useDeferredValue(hasilAktif);
+
   return (
     <section id="wizard" className="min-w-0 w-full scroll-mt-20">
       <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-start">
-        {/* 🧮 Form utama */}
+        {/* 🧭 Left: Wizard Form */}
         <div className="min-w-0 flex flex-col h-full p-4 md:p-6">
-          {/* 🧭 Header + Panduan */}
+          {/* Header */}
           <div className="pb-4 flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
@@ -97,7 +128,6 @@ export function WizardPerhitungan() {
                   Isi data, hasil dihitung otomatis.
                 </p>
               </div>
-
               <div className="flex-shrink-0">
                 <PanduanModal />
               </div>
@@ -110,7 +140,7 @@ export function WizardPerhitungan() {
             />
           </div>
 
-          {/* 📄 Form */}
+          {/* Form Body */}
           <form
             id="wizard-form"
             autoComplete="off"
@@ -126,35 +156,87 @@ export function WizardPerhitungan() {
                 <TabsContent value="step1">
                   <StepIdentitas form={formAdapter} />
                 </TabsContent>
+
                 <TabsContent value="step2">
                   <StepModalAwal
                     form={formAdapter}
                     totalModal={hasil.totalModal}
                   />
                 </TabsContent>
+
                 <TabsContent value="step3">
                   <StepOpex
                     form={formAdapter}
                     biayaOpexBulanan={hasil.biayaOpexBulanan}
                   />
                 </TabsContent>
+
+                {/* Step 4 - Pilihan HPP */}
                 <TabsContent value="step4">
-                  <StepHpp
-                    form={formAdapter}
-                    totalHppPerBatch={hasil.totalHppPerBatch}
-                    hppPerUnit={hasil.hppPerUnit}
-                  />
+                  <div className="mb-6">
+                    <Label className="font-medium text-sm text-muted-foreground">
+                      Pilih jenis perhitungan HPP
+                    </Label>
+                    <RadioGroup
+                      value={hppMode}
+                      onValueChange={(v) => setHppMode(v as "simple" | "pro")}
+                      className="flex gap-4 mt-2"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem id="simple" value="simple" />
+                        <Label
+                          htmlFor="simple"
+                          className="cursor-pointer text-sm font-medium"
+                        >
+                          Sederhana
+                        </Label>
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem id="pro" value="pro" />
+                        <Label
+                          htmlFor="pro"
+                          className="cursor-pointer text-sm font-medium"
+                        >
+                          Lengkap (Profesional)
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+
+                  {/* Animasi toggle antar mode */}
+                  <motion.div
+                    key={hppMode}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {hppMode === "simple" ? (
+                      <StepHpp
+                        form={formAdapter}
+                        totalHppPerBatch={hasilTransition.totalHppPerBatch}
+                        hppPerUnit={hasilTransition.hppPerUnit}
+                      />
+                    ) : (
+                      <StepHppLengkap
+                        form={formAdapter}
+                        totalHppPerBatch={hasilTransition.totalHppPerBatch}
+                        hppPerUnit={hasilTransition.hppPerUnit}
+                      />
+                    )}
+                  </motion.div>
                 </TabsContent>
+
                 <TabsContent value="step5">
                   <StepHargaTarget form={formAdapter} />
                 </TabsContent>
               </div>
             </Tabs>
 
-            {/* 🔄 Tombol reset */}
+            {/* Footer */}
             <div className="sticky bottom-0 bg-background/90 backdrop-blur-sm border-t mt-10 pt-6 px-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 z-10">
               <p className="text-xs md:text-sm text-muted-foreground">
-                💾 Data disimpan lokal di perangkatmu.
+                💾 Data disimpan otomatis di perangkatmu.
               </p>
 
               <div className="flex gap-2 justify-end w-full sm:w-auto">
@@ -203,17 +285,18 @@ export function WizardPerhitungan() {
           </form>
         </div>
 
-        {/* 📊 Ringkasan hasil */}
+        {/* 📊 Right: Hasil Ringkasan */}
         <div className="min-w-0 order-2 md:order-none flex flex-col h-full min-h-[700px]">
           <HasilPerhitungan
             bizName={nilai.bizName}
-            revenueMonthly={hasil.omzetBulanan}
-            cogsMonthly={hasil.biayaProduksiBulanan}
-            opexMonthly={hasil.biayaOpexBulanan}
-            netProfitMonthly={hasil.labaBersihBulanan}
-            breakevenUnits={hasil.titikBalik}
-            paybackMonths={hasil.balikModalBulan}
-            monthlyUnits={hasil.monthlyUnits}
+            revenueMonthly={hasilTransition.omzetBulanan}
+            cogsMonthly={hasilTransition.biayaProduksiBulanan}
+            opexMonthly={hasilTransition.biayaOpexBulanan}
+            netProfitMonthly={hasilTransition.labaBersihBulanan}
+            breakevenUnits={hasilTransition.titikBalik}
+            paybackMonths={hasilTransition.balikModalBulan}
+            monthlyUnits={hasilTransition.monthlyUnits}
+            hppMode={hppMode}
           />
         </div>
       </div>

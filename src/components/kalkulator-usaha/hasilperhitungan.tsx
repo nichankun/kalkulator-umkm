@@ -22,6 +22,7 @@ interface HasilPerhitunganProps {
   breakevenUnits: number;
   paybackMonths: number;
   monthlyUnits: number;
+  hppMode?: "simple" | "pro"; // 🆕 tambahkan mode aktif
 }
 
 const fmtID = (n: number) => new Intl.NumberFormat("id-ID").format(n);
@@ -35,6 +36,7 @@ export function HasilPerhitungan({
   breakevenUnits,
   paybackMonths,
   monthlyUnits,
+  hppMode = "simple", // default
 }: HasilPerhitunganProps) {
   const safeBreakeven = Number.isFinite(breakevenUnits)
     ? `${fmtID(Math.max(0, Math.round(breakevenUnits)))} unit`
@@ -64,20 +66,18 @@ export function HasilPerhitungan({
   }, [netProfitMonthly, paybackMonths]);
 
   const conclusionColor = React.useMemo(() => {
-    if (conclusion.toLowerCase().includes("belum untung")) {
+    const lc = conclusion.toLowerCase();
+    if (lc.includes("belum untung"))
       return "bg-destructive/10 border-destructive/30 text-destructive";
-    }
-    if (conclusion.toLowerCase().includes("menguntungkan")) {
+    if (lc.includes("menguntungkan"))
       return "bg-primary/10 border-primary/30 text-primary";
-    }
-    if (
-      conclusion.toLowerCase().includes("perlu waktu") ||
-      conclusion.toLowerCase().includes("sangat lama")
-    ) {
+    if (lc.includes("perlu waktu") || lc.includes("sangat lama"))
       return "bg-amber-100 border-amber-300 text-amber-800";
-    }
     return "bg-muted/30 border text-muted-foreground";
   }, [conclusion]);
+
+  const hppLabel =
+    hppMode === "pro" ? "HPP Lengkap (Profesional)" : "HPP Sederhana";
 
   return (
     <Card className="w-full h-full min-w-0 flex flex-col rounded-2xl shadow-md border border-border/50 backdrop-blur-sm">
@@ -85,16 +85,19 @@ export function HasilPerhitungan({
         <CardTitle className="text-2xl font-bold tracking-tight">
           Ringkasan Usaha
         </CardTitle>
+
         <div className="text-lg text-primary font-semibold truncate">
           {bizName || "Nama usaha belum diisi"}
         </div>
+
         <CardDescription className="text-xs text-muted-foreground">
           Hasil diperbarui otomatis saat kamu mengisi data.
+          <br />
+          <span className="italic text-foreground/70">({hppLabel})</span>
         </CardDescription>
       </CardHeader>
 
       <CardContent className="min-w-0 flex-1 flex flex-col gap-6 px-4 pb-6">
-        {/* Laba bersih */}
         <div
           className={cn(
             "rounded-xl py-5 px-4 text-center border transition-colors duration-300",
@@ -114,7 +117,6 @@ export function HasilPerhitungan({
           </div>
         </div>
 
-        {/* KPI grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <KPIItem label="Omzet / bulan" value={formatRupiah(revenueMonthly)} />
           <KPIItem
@@ -130,7 +132,6 @@ export function HasilPerhitungan({
           <KPIItem label="Waktu balik modal" value={safePayback} highlight />
         </div>
 
-        {/* Kesimpulan */}
         <div
           className={cn(
             "mt-4 rounded-xl p-4 border text-sm md:text-base font-medium text-center leading-relaxed transition-colors duration-300",

@@ -35,18 +35,30 @@ export function StepHpp({
   return (
     <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
       <div className="space-y-6 md:space-y-8">
-        <EditorArray
-          form={form}
-          title="Biaya per Batch"
-          subtitle="Bahan baku, kemasan, dll."
-          headers={["Komponen", "Biaya (Rp)"]}
-          name="hppItems"
-          numberKey="cost"
-          placeholderName="Contoh: ayam, bawang, garam"
-          placeholderValue="Contoh: 65.000"
-        />
+        {/* Header */}
+        <header className="space-y-2">
+          <h2 className="text-base font-semibold">HPP Sederhana</h2>
+          <p className="text-sm text-muted-foreground">
+            Masukkan komponen utama biaya produksi secara sederhana. Setiap
+            baris mewakili total biaya bahan baku, kemasan, atau lainnya.
+          </p>
+        </header>
 
-        {/* Tanpa card/border: bidang input simpel */}
+        {/* Editor Array */}
+        <div className="relative border border-border/40 rounded-xl transition-all duration-300">
+          <EditorArray
+            form={form}
+            title="Biaya per Batch"
+            subtitle="Bahan baku, kemasan, dan lainnya"
+            headers={["Komponen", "Biaya (Rp)"]}
+            name="hppItems"
+            numberKey="cost"
+            placeholderName="Contoh: Daging ayam, garam, minyak"
+            placeholderValue="Contoh: 65.000"
+          />
+        </div>
+
+        {/* Output per batch */}
         <FieldGroup>
           <form.Field name="outputPerBatch">
             {(field: FieldApiLike<number | undefined>) => {
@@ -113,6 +125,7 @@ export function StepHpp({
           </form.Field>
         </FieldGroup>
 
+        {/* Ringkasan HPP */}
         <div className="space-y-2">
           <BarisRingkasan
             label="Total Biaya per Batch"

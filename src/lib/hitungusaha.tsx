@@ -13,10 +13,8 @@ export interface HasilPerhitunganData {
   monthlyUnits: number;
 }
 
-/* ── Helpers ───────────────────────────────────────────────────────────── */
-
 const toNumber = (val: unknown): number | undefined => {
-  if (val === null || val === undefined) return undefined;
+  if (val == null) return undefined;
   if (typeof val === "number") return Number.isFinite(val) ? val : undefined;
   if (typeof val === "string") {
     const cleaned = val.replace(/[^\d.-]/g, "");
@@ -31,10 +29,7 @@ const toNumber = (val: unknown): number | undefined => {
 const safe = (n: number): number => (Number.isFinite(n) ? n : 0);
 const sum = (arr: readonly number[]) => arr.reduce((a, b) => a + b, 0);
 
-/* ── Core Calculation ──────────────────────────────────────────────────── */
-
 export function hitungUsaha(nilai: NilaiFormulir): HasilPerhitunganData {
-  // Modal & OPEX bisa dihitung kapan saja
   const totalModal = safe(
     sum((nilai.capitalItems ?? []).map((i) => safe(toNumber(i.price) ?? 0)))
   );
@@ -42,10 +37,24 @@ export function hitungUsaha(nilai: NilaiFormulir): HasilPerhitunganData {
     sum((nilai.opexItems ?? []).map((i) => safe(toNumber(i.price) ?? 0)))
   );
 
-  // HPP per batch & per unit
-  const totalHppPerBatch = safe(
-    sum((nilai.hppItems ?? []).map((i) => safe(toNumber(i.cost) ?? 0)))
-  );
+  let totalHppPerBatch = 0;
+  if (nilai.hppLengkap?.length) {
+    totalHppPerBatch = safe(
+      sum(
+        nilai.hppLengkap.map((i) => {
+          const price = safe(toNumber(i.price) ?? 0);
+          const qty = Number(i.quantity.replace(",", ".")) || 0;
+          const lossFactor = 1 - safe(toNumber(i.loss) ?? 0) / 100;
+          return lossFactor > 0 ? (price * qty) / lossFactor : price * qty;
+        })
+      )
+    );
+  } else {
+    totalHppPerBatch = safe(
+      sum((nilai.hppItems ?? []).map((i) => safe(toNumber(i.cost) ?? 0)))
+    );
+  }
+
   const outputPerBatch = safe(toNumber(nilai.outputPerBatch) ?? 0);
   const hppPerUnit =
     outputPerBatch > 0 ? safe(totalHppPerBatch / outputPerBatch) : 0;
@@ -54,50 +63,43 @@ export function hitungUsaha(nilai: NilaiFormulir): HasilPerhitunganData {
   const targetPerDay = toNumber(nilai.targetPerDay);
   const daysPerMonth = toNumber(nilai.daysPerMonth);
 
-  // Kalau input utama belum lengkap → tampilkan “—” di UI via formatter
   if (
-    price === undefined ||
-    targetPerDay === undefined ||
-    daysPerMonth === undefined ||
+    price == null ||
+    targetPerDay == null ||
+    daysPerMonth == null ||
     outputPerBatch <= 0
   ) {
     return {
       totalModal,
       totalHppPerBatch,
       hppPerUnit,
-      omzetBulanan: Number.NaN,
+      omzetBulanan: NaN,
       biayaOpexBulanan,
-      biayaProduksiBulanan: Number.NaN,
-      labaBersihBulanan: Number.NaN,
-      titikBalik: Number.POSITIVE_INFINITY,
-      balikModalBulan: Number.POSITIVE_INFINITY,
-      monthlyUnits: Number.NaN,
+      biayaProduksiBulanan: NaN,
+      labaBersihBulanan: NaN,
+      titikBalik: Infinity,
+      balikModalBulan: Infinity,
+      monthlyUnits: NaN,
     };
   }
 
-  // Units & omzet
   const monthlyUnits = safe(targetPerDay * daysPerMonth);
   const omzetBulanan = safe(monthlyUnits * price);
-
-  // Biaya produksi & laba
   const biayaProduksiBulanan = safe(hppPerUnit * monthlyUnits);
   const labaBersihBulanan = safe(
     omzetBulanan - biayaProduksiBulanan - biayaOpexBulanan
   );
 
-  // Titik impas (unit)
   const opexPerUnit = monthlyUnits > 0 ? biayaOpexBulanan / monthlyUnits : 0;
   const labaBersihPerUnit = price - hppPerUnit - opexPerUnit;
   const titikBalik =
     labaBersihPerUnit > 0
       ? Math.ceil(totalModal / labaBersihPerUnit)
-      : Number.POSITIVE_INFINITY;
-
-  // Bulan balik modal
+      : Infinity;
   const balikModalBulan =
     labaBersihBulanan > 0
       ? Number((totalModal / labaBersihBulanan).toFixed(1))
-      : Number.POSITIVE_INFINITY;
+      : Infinity;
 
   return {
     totalModal,

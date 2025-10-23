@@ -13,17 +13,15 @@ import {
 import { Sun, Moon, Laptop } from "lucide-react";
 import { THEMES } from "@/lib/tema";
 
-// 🧠 Kunci tema yang valid
 type ThemeKey = keyof typeof THEMES;
 const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
 
 export function ThemeToggle() {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
-  const [activeColor, setActiveColor] = React.useState<ThemeKey>("lima"); // default
+  const [activeColor, setActiveColor] = React.useState<ThemeKey>("lima");
 
-  // 📌 Fungsi ganti warna
-  const applyTheme = (key: ThemeKey) => {
+  const applyTheme = React.useCallback((key: ThemeKey) => {
     const css = THEMES[key];
     let styleTag = document.getElementById(
       "dynamic-theme"
@@ -38,14 +36,13 @@ export function ThemeToggle() {
     styleTag.innerHTML = css;
     setActiveColor(key);
     localStorage.setItem("themeColor", key);
-  };
+  }, []);
 
-  // 📦 Load warna dari localStorage saat pertama kali
   React.useEffect(() => {
     setMounted(true);
     const saved = (localStorage.getItem("themeColor") as ThemeKey) || "lima";
     if (THEMES[saved]) applyTheme(saved);
-  }, []);
+  }, [applyTheme]);
 
   if (!mounted) return null;
 
@@ -58,7 +55,6 @@ export function ThemeToggle() {
           aria-label="Ganti tema"
           className="transition-transform hover:scale-105"
         >
-          <span className="sr-only">Ganti tema</span>
           {resolvedTheme === "dark" ? (
             <Moon className="h-5 w-5 transition-all duration-300" />
           ) : resolvedTheme === "light" ? (
