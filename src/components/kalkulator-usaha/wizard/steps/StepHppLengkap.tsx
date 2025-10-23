@@ -74,7 +74,7 @@ export function StepHppLengkap({
               field.handleChange(updated);
             };
 
-            const addRow = (): void => {
+            const addRow = () => {
               const newRow: HppRow = {
                 name: "",
                 category: "",
@@ -85,142 +85,122 @@ export function StepHppLengkap({
               field.handleChange([...rows, newRow]);
             };
 
-            const removeRow = (i: number): void => {
+            const removeRow = (i: number) => {
               const updated = rows.filter((_, idx) => idx !== i);
               field.handleChange(updated);
             };
 
             return (
               <>
-                <div
-                  className={`relative border border-border/40 rounded-xl transition-all duration-300 ${
-                    rows.length > 5
-                      ? "max-h-72 overflow-y-auto pr-2 [scrollbar-width:thin] hover:[scrollbar-color:theme(colors.muted.DEFAULT)_transparent]"
-                      : ""
-                  }`}
-                >
-                  <table className="w-full text-sm border-collapse">
-                    <thead className="sticky top-0 z-10 bg-background">
-                      <tr className="text-muted-foreground border-b border-border/40 bg-background">
-                        <th className="text-left p-2">Nama Komponen</th>
-                        <th className="text-left p-2">Kategori</th>
-                        <th className="text-left p-2">Satuan</th>
-                        <th className="text-right p-2">Harga / Satuan (Rp)</th>
-                        <th className="text-right p-2">Jumlah / Produk</th>
-                        <th className="text-right p-2">Total (Rp)</th>
-                        <th />
-                      </tr>
-                    </thead>
+                <div className="min-w-0 space-y-4 transition-all duration-300">
+                  <div className="hidden sm:grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_80px_130px_100px_130px_40px] items-center gap-3 pb-2 text-xs sm:text-sm text-muted-foreground font-medium border-b">
+                    <div>Nama Komponen</div>
+                    <div>Kategori</div>
+                    <div>Satuan</div>
+                    <div className="text-right">Harga / Satuan (Rp)</div>
+                    <div className="text-right">Jumlah / Produk</div>
+                    <div className="text-right">Total (Rp)</div>
+                    <div aria-hidden />
+                  </div>
 
-                    <tbody>
-                      {rows.length === 0 && (
-                        <tr>
-                          <td
-                            colSpan={7}
-                            className="text-center text-sm text-muted-foreground italic py-4"
-                          >
-                            Belum ada data. Tambahkan item di bawah.
-                          </td>
-                        </tr>
-                      )}
+                  {/* 🔥 Role Model Scroll Implementation */}
+                  <div
+                    className={`space-y-4 transition-all duration-300 ${
+                      rows.length > 5
+                        ? "relative max-h-72 overflow-y-auto pr-2 [scrollbar-width:thin] hover:[scrollbar-color:theme(colors.muted.DEFAULT)_transparent]"
+                        : ""
+                    }`}
+                  >
+                    {rows.length === 0 && (
+                      <div className="py-4 text-center text-sm text-muted-foreground italic">
+                        Belum ada data. Tambahkan item di bawah.
+                      </div>
+                    )}
 
-                      {rows.map((row, i) => {
-                        const rowTotal = calcRowTotal(row);
-                        return (
-                          <tr
-                            key={i}
-                            className="border-t border-border/20 bg-background"
-                          >
-                            <td className="p-2">
-                              <Input
-                                placeholder="Contoh: Botol plastik"
-                                value={row.name}
-                                onChange={(e) =>
-                                  updateRow(i, "name", e.target.value)
-                                }
-                              />
-                            </td>
+                    {rows.map((row, i) => {
+                      const rowTotal = calcRowTotal(row);
+                      return (
+                        <div
+                          key={i}
+                          className="grid gap-3 py-2 border-b last:border-none sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_80px_130px_100px_130px_40px] grid-cols-1"
+                        >
+                          <Input
+                            placeholder="Nama Komponen"
+                            value={row.name}
+                            onChange={(e) =>
+                              updateRow(i, "name", e.target.value)
+                            }
+                            className="h-10"
+                          />
+                          <Input
+                            placeholder="Kategori"
+                            value={row.category}
+                            onChange={(e) =>
+                              updateRow(i, "category", e.target.value)
+                            }
+                            className="h-10"
+                          />
+                          <Input
+                            placeholder="Satuan (pcs/kg)"
+                            value={row.unit}
+                            onChange={(e) =>
+                              updateRow(i, "unit", e.target.value)
+                            }
+                            className="h-10"
+                          />
+                          <Input
+                            inputMode="numeric"
+                            className="text-right h-10"
+                            placeholder="1.200"
+                            value={formatAngka(row.price)}
+                            onChange={(e) => {
+                              const val = e.currentTarget.value
+                                .replace(/\./g, "")
+                                .replace(/[^\d]/g, "");
+                              updateRow(
+                                i,
+                                "price",
+                                val ? Number(val) : undefined
+                              );
+                            }}
+                          />
+                          <Input
+                            inputMode="decimal"
+                            className="text-right h-10"
+                            placeholder="0.25"
+                            value={row.quantity}
+                            onChange={(e) =>
+                              updateRow(i, "quantity", e.target.value)
+                            }
+                          />
+                          <div className="text-right font-medium self-center">
+                            {formatRupiah(rowTotal)}
+                          </div>
+                          <div className="flex items-center justify-end">
+                            {rows.length > 1 && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => removeRow(i)}
+                                aria-label={`Hapus baris ke-${i + 1}`}
+                                className="text-destructive hover:bg-destructive/10"
+                              >
+                                ✕
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
 
-                            <td className="p-2">
-                              <Input
-                                placeholder="Contoh: Kemasan Primer"
-                                value={row.category}
-                                onChange={(e) =>
-                                  updateRow(i, "category", e.target.value)
-                                }
-                              />
-                            </td>
-
-                            <td className="p-2 w-[90px]">
-                              <Input
-                                placeholder="pcs/kg"
-                                value={row.unit}
-                                onChange={(e) =>
-                                  updateRow(i, "unit", e.target.value)
-                                }
-                              />
-                            </td>
-
-                            <td className="p-2 w-[130px]">
-                              <Input
-                                inputMode="numeric"
-                                className="text-right"
-                                placeholder="1.200"
-                                value={formatAngka(row.price)}
-                                onChange={(e) => {
-                                  const val = e.currentTarget.value
-                                    .replace(/\./g, "")
-                                    .replace(/[^\d]/g, "");
-                                  updateRow(
-                                    i,
-                                    "price",
-                                    val ? Number(val) : undefined
-                                  );
-                                }}
-                              />
-                            </td>
-
-                            <td className="p-2 w-[100px]">
-                              <Input
-                                inputMode="decimal"
-                                className="text-right"
-                                placeholder="0.25"
-                                value={row.quantity}
-                                onChange={(e) =>
-                                  updateRow(i, "quantity", e.target.value)
-                                }
-                              />
-                            </td>
-
-                            <td className="p-2 text-right font-medium">
-                              {formatRupiah(rowTotal)}
-                            </td>
-
-                            <td className="p-2 text-center">
-                              {rows.length > 1 && (
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() => removeRow(i)}
-                                  aria-label={`Hapus baris ke-${i + 1}`}
-                                  className="text-destructive hover:bg-destructive/10"
-                                >
-                                  ✕
-                                </Button>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-
-                  {rows.length > 5 && (
-                    <div className="pointer-events-none absolute bottom-0 left-0 w-full h-6 bg-gradient-to-t from-background to-transparent" />
-                  )}
+                    {rows.length > 5 && (
+                      <div className="pointer-events-none absolute bottom-0 left-0 w-full h-6 bg-gradient-to-t from-background to-transparent" />
+                    )}
+                  </div>
                 </div>
 
+                {/* Add Row Button */}
                 <Button
                   type="button"
                   onClick={addRow}
@@ -308,7 +288,7 @@ export function StepHppLengkap({
                 </FieldGroup>
 
                 {/* Ringkasan */}
-                <div className="space-y-2">
+                <div className="space-y-2 mt-4">
                   <BarisRingkasan
                     label="Total Biaya per Batch"
                     value={formatRupiah(totalHppPerBatch)}

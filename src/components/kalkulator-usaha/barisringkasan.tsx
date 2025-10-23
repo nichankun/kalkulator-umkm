@@ -10,13 +10,29 @@ export function BarisRingkasan({
   value: string;
 }) {
   return (
-    <dl className="w-full grid grid-cols-[1fr_auto] items-center gap-4 py-3 border-b last:border-none">
-      <dt className="truncate text-sm sm:text-base text-muted-foreground font-medium">
+    <dl
+      className={`
+        w-full flex flex-col sm:grid sm:grid-cols-[1fr_auto]
+        sm:items-center gap-1 sm:gap-4 py-3 border-b last:border-none
+        transition-all
+      `}
+    >
+      {/* Label */}
+      <dt className="text-sm sm:text-base text-muted-foreground font-medium">
         {label}
       </dt>
+
+      {/* Value */}
       <dd
-        className="font-semibold text-right tracking-tight tabular-nums break-words text-foreground"
-        style={{ fontSize: "clamp(1rem, 1.2vw + 0.6rem, 1.3rem)" }}
+        className={`
+          font-semibold text-foreground text-lg sm:text-right sm:text-base
+          tracking-tight tabular-nums break-words
+          bg-muted/20 sm:bg-transparent px-3 sm:px-0 py-1.5 sm:py-0 rounded-md sm:rounded-none
+          shadow-[inset_0_1px_0_hsl(var(--border))]
+        `}
+        style={{
+          fontSize: "clamp(1rem, 1vw + 0.7rem, 1.25rem)",
+        }}
         title={value}
       >
         {value}

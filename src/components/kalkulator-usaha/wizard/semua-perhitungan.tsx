@@ -198,7 +198,7 @@ export function WizardPerhitungan() {
                           htmlFor="pro"
                           className="cursor-pointer text-sm font-medium"
                         >
-                          Lengkap (Profesional)
+                          Lengkap
                         </Label>
                       </div>
                     </RadioGroup>
