@@ -1,3 +1,4 @@
+// src/components/kalkulator-usaha/wizard/StepHpp.tsx
 "use client";
 
 import * as React from "react";
@@ -35,7 +36,6 @@ export function StepHpp({
   return (
     <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
       <div className="space-y-6 md:space-y-8">
-        {/* Header */}
         <header className="space-y-2">
           <h2 className="text-base font-semibold">HPP Sederhana</h2>
           <p className="text-sm text-muted-foreground">
@@ -44,7 +44,6 @@ export function StepHpp({
           </p>
         </header>
 
-        {/* Editor Array */}
         <div className="relative border border-border/40 rounded-xl transition-all duration-300">
           <EditorArray
             form={form}
@@ -58,7 +57,6 @@ export function StepHpp({
           />
         </div>
 
-        {/* Output per batch */}
         <FieldGroup>
           <form.Field name="outputPerBatch">
             {(field: FieldApiLike<number | undefined>) => {
@@ -90,7 +88,7 @@ export function StepHpp({
                         .replace(/[^\d]/g, "");
                       const num = raw ? Number(raw) : undefined;
                       field.handleChange(num);
-                      setDisplayValue(formatAngka(display));
+                      setDisplayValue(nfID.format(Number(raw || 0) || 0));
                     }}
                     onBlur={() => {
                       const raw = currentDisplayValue
@@ -98,7 +96,7 @@ export function StepHpp({
                         .replace(/[^\d]/g, "");
                       const num = raw ? Number(raw) : undefined;
                       field.handleChange(num);
-                      setDisplayValue(formatAngka(raw));
+                      setDisplayValue(nfID.format(Number(raw || 0) || 0));
                       field.handleBlur?.();
                     }}
                   />
@@ -125,7 +123,6 @@ export function StepHpp({
           </form.Field>
         </FieldGroup>
 
-        {/* Ringkasan HPP */}
         <div className="space-y-2">
           <BarisRingkasan
             label="Total Biaya per Batch"

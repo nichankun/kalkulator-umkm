@@ -1,3 +1,4 @@
+// src/components/ScrollManager.tsx
 "use client";
 
 import * as React from "react";

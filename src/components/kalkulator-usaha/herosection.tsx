@@ -1,3 +1,4 @@
+// src/components/HeroSection.tsx
 "use client";
 
 import * as React from "react";
@@ -5,18 +6,18 @@ import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 
 export function HeroSection() {
-  const scrollToCalculator = () => {
+  const scrollToCalculator = React.useCallback(() => {
     document.getElementById("wizard")?.scrollIntoView({ behavior: "smooth" });
-  };
+  }, []);
 
   return (
     <section className="relative w-full min-h-[85vh] flex flex-col items-center justify-center text-center px-4 py-20 overflow-hidden bg-gradient-to-b from-emerald-50 via-background to-muted/40">
       <div
-        aria-hidden
+        aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,theme(colors.emerald.300/10)_1px,transparent_0)] [background-size:24px_24px]"
       />
       <div
-        aria-hidden
+        aria-hidden="true"
         className="absolute -top-40 left-1/2 -translate-x-1/2 w-[120%] h-[120%] bg-gradient-to-b from-emerald-300/20 via-transparent to-transparent blur-3xl"
       />
 
@@ -32,12 +33,12 @@ export function HeroSection() {
         </p>
 
         <p className="text-sm sm:text-base text-muted-foreground/80">
-          Semua data hanya tersimpan lokal, tidak dikirim ke server.
+          Semua data hanya tersimpan lokal di browsermu.
         </p>
 
         <div className="pt-8">
-          <Button onClick={scrollToCalculator} size="lg">
-            <ChevronDown className="mr-2 h-5 w-5" />
+          <Button onClick={scrollToCalculator} size="lg" className="gap-2">
+            <ChevronDown className="h-5 w-5" />
             Mulai Sekarang
           </Button>
         </div>

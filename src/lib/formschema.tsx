@@ -1,3 +1,4 @@
+// src/lib/formschema.ts
 import { z } from "zod";
 
 const NonEmptyString = z.string().trim().min(1, "Wajib diisi.");
@@ -34,7 +35,12 @@ const HppLengkapItem = z
     category: z.string().trim().default(""),
     unit: z.string().trim().default(""),
     price: Rupiah,
-    quantity: z.string().trim().default(""),
+    quantity: z.coerce
+      .number()
+      .refine(Number.isFinite, "Jumlah tidak valid.")
+      .min(0, "Jumlah tidak boleh negatif.")
+      .max(10_000_000, "Jumlah terlalu besar.")
+      .default(0),
     loss: z.coerce.number().min(0).max(100).default(0),
   })
   .strict();
@@ -57,7 +63,7 @@ export const skemaFormulir = z
       .refine(Number.isFinite, "Angka tidak valid.")
       .min(1, "Minimal 1 unit per batch.")
       .max(10_000_000, "Nilainya terlalu besar.")
-      .default(0),
+      .default(1),
     price: Rupiah.default(0),
     targetPerDay: Unit.default(0),
     daysPerMonth: z.coerce
@@ -77,7 +83,7 @@ export const nilaiAwal: NilaiFormulir = {
   capitalItems: [],
   hppItems: [],
   hppLengkap: [],
-  outputPerBatch: 0,
+  outputPerBatch: 1,
   price: 0,
   targetPerDay: 0,
   daysPerMonth: 30,

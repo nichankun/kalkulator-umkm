@@ -1,3 +1,4 @@
+// src/lib/idr.ts
 export function formatRupiah(
   n: number | string,
   opts: { withSymbol?: boolean; compact?: boolean } = {}

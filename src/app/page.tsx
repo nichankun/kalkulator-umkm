@@ -1,3 +1,4 @@
+// src/app/page.tsx
 "use client";
 
 import Script from "next/script";
@@ -6,7 +7,6 @@ import { WizardPerhitungan } from "@/components/kalkulator-usaha/wizard/semua-pe
 import { ScrollManager } from "@/components/ScrollManager";
 
 export default function Page() {
-  // 📊 SEO Schema.org JSON-LD
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -29,10 +29,8 @@ export default function Page() {
 
   return (
     <main className="min-h-screen flex flex-col bg-background text-foreground overflow-x-hidden">
-      {/* 🌀 Scroll Manager (client) */}
       <ScrollManager />
 
-      {/* 📈 Structured Data untuk SEO */}
       <Script
         id="jsonld-seo"
         type="application/ld+json"
@@ -48,7 +46,7 @@ export default function Page() {
       {/* 📊 Kalkulator Wizard */}
       <section
         id="calculator"
-        className="w-full mx-auto px-4 md:px-8 py-20 max-w-screen-2xl"
+        className="w-full mx-auto px-4 md:px-8 py-12 md:py-16 max-w-screen-2xl"
       >
         <WizardPerhitungan />
       </section>

@@ -1,3 +1,4 @@
+// src/components/kalkulator-usaha/hasilperhitungan.tsx
 "use client";
 
 import * as React from "react";
@@ -22,7 +23,7 @@ interface HasilPerhitunganProps {
   breakevenUnits: number;
   paybackMonths: number;
   monthlyUnits: number;
-  hppMode?: "simple" | "pro"; // 🆕 tambahkan mode aktif
+  hppMode?: "simple" | "pro";
 }
 
 const fmtID = (n: number) => new Intl.NumberFormat("id-ID").format(n);
@@ -36,12 +37,11 @@ export function HasilPerhitungan({
   breakevenUnits,
   paybackMonths,
   monthlyUnits,
-  hppMode = "simple", // default
+  hppMode = "simple",
 }: HasilPerhitunganProps) {
   const safeBreakeven = Number.isFinite(breakevenUnits)
     ? `${fmtID(Math.max(0, Math.round(breakevenUnits)))} unit`
     : "—";
-
   const safeMonthlyUnits =
     monthlyUnits > 0 ? `${fmtID(monthlyUnits)} unit` : "—";
 

@@ -1,3 +1,4 @@
+// src/components/kalkulator-usaha/wizard/StepHppLengkap.tsx
 "use client";
 
 import * as React from "react";
@@ -22,6 +23,7 @@ interface HppRow {
   unit: string;
   price: number | undefined;
   quantity: string;
+  loss?: number;
 }
 
 const nfID = new Intl.NumberFormat("id-ID");
@@ -51,7 +53,6 @@ export function StepHppLengkap({
   return (
     <section className="mx-auto mt-4 w-full max-w-screen-md lg:max-w-4xl px-4">
       <div className="space-y-6 md:space-y-8">
-        {/* Header */}
         <header className="space-y-2">
           <h2 className="text-base font-semibold">HPP Lengkap (Profesional)</h2>
           <p className="text-sm text-muted-foreground">
@@ -60,7 +61,6 @@ export function StepHppLengkap({
           </p>
         </header>
 
-        {/* Form Field */}
         <form.Field name="hppLengkap">
           {(field: FieldApiLike<HppRow[]>) => {
             const rows = field.state.value ?? [];
@@ -82,6 +82,7 @@ export function StepHppLengkap({
                 unit: "",
                 price: undefined,
                 quantity: "",
+                loss: 0,
               };
               field.handleChange([...rows, newRow]);
             };
@@ -94,7 +95,7 @@ export function StepHppLengkap({
             return (
               <>
                 <div className="min-w-0 space-y-4 transition-all duration-300">
-                  <div className="hidden sm:grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_80px_130px_100px_130px_40px] items-center gap-3 pb-2 text-xs sm:text-sm text-muted-foreground font-medium border-b">
+                  <div className="hidden sm:grid grid-cols-[minmax(140px,1.5fr)_minmax(100px,1fr)_minmax(60px,0.8fr)_minmax(110px,1fr)_minmax(90px,1fr)_minmax(110px,1fr)_auto] items-center gap-3 pb-2 text-xs sm:text-sm text-muted-foreground font-medium border-b">
                     <div>Nama Bahan</div>
                     <div>Kategori</div>
                     <div>Satuan</div>
@@ -104,7 +105,6 @@ export function StepHppLengkap({
                     <div aria-hidden />
                   </div>
 
-                  {/* 🔥 Role Model Scroll Implementation */}
                   <div
                     className={`space-y-4 transition-all duration-300 ${
                       rows.length > 5
@@ -123,7 +123,7 @@ export function StepHppLengkap({
                       return (
                         <div
                           key={i}
-                          className="grid gap-3 py-2 border-b last:border-none sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_80px_130px_100px_130px_40px] grid-cols-1"
+                          className="grid gap-3 py-2 border-b last:border-none sm:grid-cols-[minmax(140px,1.5fr)_minmax(100px,1fr)_minmax(60px,0.8fr)_minmax(110px,1fr)_minmax(90px,1fr)_minmax(110px,1fr)_auto] grid-cols-1"
                         >
                           <Input
                             placeholder="Nama Bahan"
@@ -201,7 +201,6 @@ export function StepHppLengkap({
                   </div>
                 </div>
 
-                {/* Add Row Button */}
                 <Button
                   type="button"
                   onClick={addRow}
@@ -212,7 +211,6 @@ export function StepHppLengkap({
 
                 <Separator className="my-4" />
 
-                {/* Output Per Batch */}
                 <FieldGroup>
                   <form.Field name="outputPerBatch">
                     {(field: FieldApiLike<number | undefined>) => {
@@ -288,7 +286,6 @@ export function StepHppLengkap({
                   </form.Field>
                 </FieldGroup>
 
-                {/* Ringkasan */}
                 <div className="space-y-2 mt-4">
                   <BarisRingkasan
                     label="Total Biaya per Batch"

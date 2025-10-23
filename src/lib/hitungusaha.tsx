@@ -1,3 +1,4 @@
+// src/lib/hitungusaha.ts
 import type { NilaiFormulir } from "./formschema";
 
 export interface HasilPerhitunganData {
@@ -43,8 +44,9 @@ export function hitungUsaha(nilai: NilaiFormulir): HasilPerhitunganData {
       sum(
         nilai.hppLengkap.map((i) => {
           const price = safe(toNumber(i.price) ?? 0);
-          const qty = Number(i.quantity.replace(",", ".")) || 0;
-          const lossFactor = 1 - safe(toNumber(i.loss) ?? 0) / 100;
+          const qty = safe(toNumber(i.quantity) ?? 0);
+          const lossPct = safe(toNumber(i.loss) ?? 0);
+          const lossFactor = 1 - lossPct / 100;
           return lossFactor > 0 ? (price * qty) / lossFactor : price * qty;
         })
       )

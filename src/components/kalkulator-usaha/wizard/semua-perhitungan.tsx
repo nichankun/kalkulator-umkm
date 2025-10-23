@@ -1,3 +1,4 @@
+// src/components/kalkulator-usaha/semua-perhitungan.tsx
 "use client";
 
 import * as React from "react";
@@ -21,7 +22,7 @@ import { ProgressStepper, type StepKey } from "./ProgressStepper";
 import { PanduanModal } from "./panduanmodal";
 import { nilaiAwal, skemaFormulir } from "@/lib/formschema";
 import { hitungUsaha } from "@/lib/hitungusaha";
-import { HasilPerhitungan } from "../hasilperhitungan";
+import { HasilPerhitungan } from "@/components/kalkulator-usaha/hasilperhitungan";
 import { StepIdentitas } from "./steps/StepIdentitas";
 import { StepModalAwal } from "./steps/StepModalAwal";
 import { StepOpex } from "./steps/StepOpex";
@@ -42,7 +43,6 @@ export function WizardPerhitungan() {
     isReady,
   } = usePersistedForm(nilaiAwal, "kalkulator-usaha-data", 2);
 
-  /* 🧱 Form setup */
   const form = useForm({
     defaultValues: persistedData,
     validators: {
@@ -59,7 +59,6 @@ export function WizardPerhitungan() {
     },
   });
 
-  /* 📦 State & Persistence */
   const values = useStore(form.store, (state) => state.values);
   const deferredValues = React.useDeferredValue(values);
   const prevValuesRef = React.useRef<string>("");
@@ -75,7 +74,6 @@ export function WizardPerhitungan() {
 
   const nilai = deferredValues ?? persistedData;
 
-  /* 🧮 Perhitungan utama */
   const hasil = useMemo(() => hitungUsaha(nilai), [nilai]);
 
   const [tab, setTab] = React.useState<StepKey>("step1");
@@ -96,28 +94,22 @@ export function WizardPerhitungan() {
 
   const [hppMode, setHppMode] = React.useState<"simple" | "pro">("simple");
 
-  /* 💎 Optimized calculation (lint-safe & deep compare) */
   const hasilAktif = useDeepCompareMemo(() => {
     const baseNilai = { ...nilai };
-
     if (hppMode === "simple") {
       baseNilai.hppLengkap = [];
     } else {
       baseNilai.hppItems = [];
     }
-
     return hitungUsaha(baseNilai);
   }, [hppMode, nilai]);
 
-  /* 🎨 Smooth transition for results */
   const hasilTransition = React.useDeferredValue(hasilAktif);
 
   return (
     <section id="wizard" className="min-w-0 w-full scroll-mt-20">
       <div className="grid gap-6 md:gap-8 md:grid-cols-[2fr_1fr] items-start">
-        {/* 🧭 Left: Wizard Form */}
         <div className="min-w-0 flex flex-col h-full p-4 md:p-6">
-          {/* Header */}
           <div className="pb-4 flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
@@ -140,7 +132,6 @@ export function WizardPerhitungan() {
             />
           </div>
 
-          {/* Form Body */}
           <form
             id="wizard-form"
             autoComplete="off"
@@ -171,7 +162,6 @@ export function WizardPerhitungan() {
                   />
                 </TabsContent>
 
-                {/* Step 4 - Pilihan HPP */}
                 <TabsContent value="step4">
                   <div className="mb-6">
                     <Label className="font-medium text-sm text-muted-foreground">
@@ -204,7 +194,6 @@ export function WizardPerhitungan() {
                     </RadioGroup>
                   </div>
 
-                  {/* Animasi toggle antar mode */}
                   <motion.div
                     key={hppMode}
                     initial={{ opacity: 0, y: 10 }}
@@ -233,7 +222,6 @@ export function WizardPerhitungan() {
               </div>
             </Tabs>
 
-            {/* Footer */}
             <div className="sticky bottom-0 bg-background/90 backdrop-blur-sm border-t mt-10 pt-6 px-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 z-10">
               <p className="text-xs md:text-sm text-muted-foreground">
                 💾 Data disimpan otomatis di perangkatmu.
@@ -285,7 +273,6 @@ export function WizardPerhitungan() {
           </form>
         </div>
 
-        {/* 📊 Right: Hasil Ringkasan */}
         <div className="min-w-0 order-2 md:order-none flex flex-col h-full min-h-[700px]">
           <HasilPerhitungan
             bizName={nilai.bizName}

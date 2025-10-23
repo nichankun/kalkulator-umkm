@@ -1,3 +1,4 @@
+// src/components/panduanmodal.tsx
 "use client";
 
 import * as React from "react";
@@ -69,7 +70,7 @@ export function PanduanModal() {
             <section>
               <h3 className="font-semibold mb-2">Hindari Kesalahan Ini</h3>
               <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                <li>Lupa biaya kecil seperti kemasan atau ongkir.</li>
+                <li>Lupa biaya kecil seperti kemasan atau okie.</li>
                 <li>Asal isi jumlah produksi per batch.</li>
                 <li>Lupa perhitungkan penyusutan alat.</li>
               </ul>

@@ -1,3 +1,4 @@
+// src/hooks/usePersistedForm.ts
 "use client";
 
 import * as React from "react";
@@ -10,23 +11,21 @@ interface PersistedMeta<T> {
 export function usePersistedForm<T extends object>(
   initial: T,
   storageKey = "kalkulator-usaha-data",
-  version = 1 // ⬅️ Increment kalau struktur berubah
+  version = 1
 ) {
   const [data, setData] = React.useState<T>(initial);
   const [isReady, setIsReady] = React.useState(false);
-  const hasLoadedRef = React.useRef(false);
+  const loadedRef = React.useRef(false);
 
-  // 🧠 Load data dari localStorage (sekali saja)
   React.useEffect(() => {
-    if (hasLoadedRef.current) return;
-    hasLoadedRef.current = true;
+    if (loadedRef.current) return;
+    loadedRef.current = true;
 
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) {
         const parsed = JSON.parse(saved) as PersistedMeta<T> | T;
 
-        // 🔍 Cek apakah data punya versi
         if (
           typeof parsed === "object" &&
           parsed !== null &&
@@ -38,13 +37,12 @@ export function usePersistedForm<T extends object>(
             setData({ ...initial, ...meta.data });
           } else {
             console.warn(
-              `[usePersistedForm] Data version mismatch (found ${meta.version}, expected ${version}). Resetting...`
+              `[usePersistedForm] Versi data berbeda (saat ini ${meta.version}, diharapkan ${version}). Reset...`
             );
             localStorage.removeItem(storageKey);
             setData(initial);
           }
         } else {
-          // 🧩 Old data (tanpa versi)
           setData({ ...initial, ...(parsed as T) });
         }
       } else {
@@ -58,12 +56,12 @@ export function usePersistedForm<T extends object>(
     }
   }, [initial, storageKey, version]);
 
-  // 💾 Simpan ke localStorage (debounced)
-  const firstSaveRef = React.useRef(true);
+  const firstSave = React.useRef(true);
+
   React.useEffect(() => {
     if (!isReady) return;
-    if (firstSaveRef.current) {
-      firstSaveRef.current = false;
+    if (firstSave.current) {
+      firstSave.current = false;
       return;
     }
 
@@ -79,7 +77,6 @@ export function usePersistedForm<T extends object>(
     return () => clearTimeout(timeout);
   }, [data, storageKey, isReady, version]);
 
-  // 🧹 Reset data (hapus dari localStorage)
   const resetData = React.useCallback(() => {
     try {
       localStorage.removeItem(storageKey);
@@ -89,13 +86,10 @@ export function usePersistedForm<T extends object>(
     setData(initial);
   }, [initial, storageKey]);
 
-  // 🧩 Safe setter — cuma update kalau beda
-  const setDataSafe = React.useCallback((updater: T | ((prev: T) => T)) => {
+  const setDataSafe = React.useCallback((update: T | ((prev: T) => T)) => {
     setData((prev) => {
       const next =
-        typeof updater === "function"
-          ? (updater as (p: T) => T)(prev)
-          : updater;
+        typeof update === "function" ? (update as (p: T) => T)(prev) : update;
       try {
         return JSON.stringify(prev) !== JSON.stringify(next) ? next : prev;
       } catch {
