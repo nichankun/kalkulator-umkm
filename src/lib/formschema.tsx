@@ -83,7 +83,7 @@ export const nilaiAwal: NilaiFormulir = {
   capitalItems: [],
   hppItems: [],
   hppLengkap: [],
-  outputPerBatch: 1,
+  outputPerBatch: 0,
   price: 0,
   targetPerDay: 0,
   daysPerMonth: 30,
