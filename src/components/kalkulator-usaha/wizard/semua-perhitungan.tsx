@@ -284,6 +284,7 @@ export function WizardPerhitungan() {
             paybackMonths={hasilTransition.balikModalBulan}
             monthlyUnits={hasilTransition.monthlyUnits}
             hppMode={hppMode}
+            nilai={nilai}
           />
         </div>
       </div>

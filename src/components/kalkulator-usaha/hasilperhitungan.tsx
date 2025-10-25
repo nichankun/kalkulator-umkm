@@ -13,7 +13,8 @@ import {
 import { formatRupiah } from "@/lib/idr";
 import { KPIItem } from "./kpiitem";
 import { cn } from "@/lib/utils";
-
+import { PDFRingkasan } from "@/components/pdf/pdfringkasan";
+import type { NilaiFormulir } from "@/lib/formschema";
 interface HasilPerhitunganProps {
   bizName: string;
   revenueMonthly: number;
@@ -24,6 +25,7 @@ interface HasilPerhitunganProps {
   paybackMonths: number;
   monthlyUnits: number;
   hppMode?: "simple" | "pro";
+  nilai: NilaiFormulir;
 }
 
 const fmtID = (n: number) => new Intl.NumberFormat("id-ID").format(n);
@@ -38,6 +40,7 @@ export function HasilPerhitungan({
   paybackMonths,
   monthlyUnits,
   hppMode = "simple",
+  nilai,
 }: HasilPerhitunganProps) {
   const safeBreakeven = Number.isFinite(breakevenUnits)
     ? `${fmtID(Math.max(0, Math.round(breakevenUnits)))} unit`
@@ -139,6 +142,10 @@ export function HasilPerhitungan({
           )}
         >
           {conclusion}
+        </div>
+        {/* 🧾 Tambahkan PDF di dalam hasil */}
+        <div className="pt-4 mt-2 border-t flex justify-center animate-in fade-in-50 duration-300">
+          <PDFRingkasan nilai={nilai} />
         </div>
       </CardContent>
 
