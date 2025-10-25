@@ -22,23 +22,31 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
     });
 
     // 🎨 Palet warna elegan
-    const text = "#222"; // teks utama
-    const muted = "#555"; // teks label
-    const highlight = "#0057ff"; // nilai elegan biru
+    const text = "#222";
+    const muted = "#555";
+    const highlight = "#0057ff";
     const divider = "#cccccc";
     const sectionBg = "#f8f8f8";
-    const highlightBg = "#eef5ff"; // untuk highlight laba
+    const highlightBg = "#eef5ff";
 
     const startX = 20;
     const endX = 190;
+    const bottomLimit = 270; // batas bawah halaman
     let y = 25;
 
-    // 🧠 Fungsi tanggal
     const now = new Date();
     const formattedDate = now.toLocaleString("id-ID", {
       dateStyle: "long",
       timeStyle: "short",
     });
+
+    // 🧩 Fungsi bantu buat page break otomatis
+    const checkPage = (extraSpace = 12) => {
+      if (y + extraSpace > bottomLimit) {
+        doc.addPage();
+        y = 25;
+      }
+    };
 
     // 🧾 Header
     doc.setFont("helvetica", "bold");
@@ -58,6 +66,7 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
 
     // 🔖 Fungsi bantu
     const sectionTitle = (title: string) => {
+      checkPage(20);
       doc.setFillColor(sectionBg);
       doc.rect(startX - 2, y - 4, 172, 9, "F");
       doc.setFont("helvetica", "bold");
@@ -72,22 +81,19 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
       value: string | number,
       isHighlight = false
     ) => {
-      // Background highlight jika isHighlight true
+      checkPage(10);
       if (isHighlight) {
         doc.setFillColor(highlightBg);
         doc.rect(startX - 2, y - 4, 172, 8, "F");
       }
 
-      // Label
       doc.setFontSize(10);
       doc.setTextColor(muted);
       doc.text(label, startX, y);
 
-      // Garis halus
       doc.setDrawColor("#e0e0e0");
       doc.line(startX, y + 1.5, endX - 15, y + 1.5);
 
-      // Nilai
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
       doc.setTextColor(isHighlight ? "#0040cc" : highlight);
@@ -155,7 +161,6 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
 
     // 📍 Bagian 6 - Ringkasan Usaha
     sectionTitle("6. Ringkasan Usaha");
-
     fieldLine("Omzet / bulan", formatRupiah(hasil.omzetBulanan));
     fieldLine("Produksi / bulan", formatRupiah(hasil.biayaProduksiBulanan));
     fieldLine("Biaya / bulan", formatRupiah(hasil.biayaOpexBulanan));
@@ -171,8 +176,6 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
       "Waktu balik modal",
       hasil.balikModalBulan ? `${hasil.balikModalBulan} bulan` : "—"
     );
-
-    // Highlight baris laba bersih
     fieldLine(
       "Laba Bersih / Bulan",
       formatRupiah(hasil.labaBersihBulanan),
@@ -180,6 +183,7 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
     );
 
     // 📍 Footer
+    checkPage(20);
     y += 10;
     doc.setDrawColor(divider);
     doc.line(startX, y, endX, y);
@@ -193,7 +197,7 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
   };
 
   return (
-    <div className="w-full flex justify-end mt-6">
+    <div className="w-full flex justify-center mt-6">
       <Button onClick={handleDownload} className="rounded-lg px-4 font-medium">
         <Download className="h-4 w-4" /> Download PDF
       </Button>
@@ -201,7 +205,6 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
   );
 }
 
-// 💰 Format angka ke Rupiah
 function formatRupiah(n?: number) {
   if (n == null || isNaN(n)) return "—";
   return new Intl.NumberFormat("id-ID", {
