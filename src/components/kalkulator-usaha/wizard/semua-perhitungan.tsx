@@ -7,7 +7,7 @@ import { useDeepCompareMemo } from "use-deep-compare";
 import { useForm, useStore } from "@tanstack/react-form";
 import { RotateCcw } from "lucide-react";
 import { motion } from "framer-motion";
-
+import { DonasiSection } from "@/components/donasi/DonasiSection";
 import { usePersistedForm } from "@/hooks/usePersistedForm";
 import {
   Dialog,
@@ -286,6 +286,10 @@ export function WizardPerhitungan() {
             hppMode={hppMode}
           />
         </div>
+      </div>
+      {/* DONASI SECTION — sekarang di bawah grid */}
+      <div className="mt-10 border-t pt-10">
+        <DonasiSection />
       </div>
     </section>
   );
