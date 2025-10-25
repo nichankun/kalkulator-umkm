@@ -84,10 +84,8 @@ export const EditorArray = React.memo(function EditorArray<
                 )}
 
                 <div
-                  className={`space-y-4 transition-all duration-300 ${
-                    itemCount > 5
-                      ? "relative max-h-72 overflow-y-auto pr-2 [scrollbar-width:thin] hover:[scrollbar-color:theme(colors.muted.DEFAULT)_transparent]"
-                      : ""
+                  className={`space-y-4 transition-all duration-300 relative max-h-72 overflow-y-auto pr-2 [scrollbar-width:thin] hover:[scrollbar-color:theme(colors.muted.DEFAULT)_transparent] ${
+                    itemCount === 0 ? "overflow-y-hidden" : ""
                   }`}
                 >
                   {fa.state.value.map((_, idx) => (

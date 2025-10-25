@@ -111,11 +111,7 @@ export function StepHppLengkap({
 
                       {/* Rows */}
                       <div
-                        className={`space-y-4 transition-all duration-300 ${
-                          rows.length > 5
-                            ? "relative max-h-72 overflow-y-auto pr-2 [scrollbar-width:thin] hover:[scrollbar-color:theme(colors.muted.DEFAULT)_transparent]"
-                            : ""
-                        }`}
+                        className={`space-y-4 transition-all duration-300 ${"relative max-h-72 overflow-y-auto pr-2 [scrollbar-width:thin] hover:[scrollbar-color:theme(colors.muted.DEFAULT)_transparent]"}`}
                       >
                         {rows.length === 0 && (
                           <div className="py-4 text-center text-sm text-muted-foreground italic">
