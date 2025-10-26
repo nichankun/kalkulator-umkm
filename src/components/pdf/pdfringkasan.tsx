@@ -21,17 +21,17 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
       format: "a4",
     });
 
-    // 🎨 Palet warna elegan
-    const text = "#222";
-    const muted = "#555";
-    const highlight = "#0057ff";
-    const divider = "#cccccc";
+    // 🎨 Warna lebih kontras + profesional
+    const text = "#1e1e1e";
+    const muted = "#333";
+    const highlight = "#0052cc";
+    const divider = "#e0e0e0";
     const sectionBg = "#f8f8f8";
     const highlightBg = "#eef5ff";
 
     const startX = 20;
     const endX = 190;
-    const bottomLimit = 270; // batas bawah halaman
+    const bottomLimit = 270;
     let y = 25;
 
     const now = new Date();
@@ -40,23 +40,48 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
       timeStyle: "short",
     });
 
-    // 🧩 Fungsi bantu buat page break otomatis
+    let pageCount = 1;
+
     const checkPage = (extraSpace = 12) => {
       if (y + extraSpace > bottomLimit) {
+        addFooter();
         doc.addPage();
+        pageCount++;
         y = 25;
+        addHeader();
       }
     };
 
-    // 🧾 Header
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(18);
-    doc.setTextColor(text);
-    doc.text("Ringkasan Usaha", startX, y);
-    y += 6;
-    doc.setDrawColor(divider);
-    doc.line(startX, y, endX, y);
-    y += 10;
+    const addHeader = () => {
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(text);
+      doc.text("Ringkasan Usaha", startX, y);
+      y += 6;
+      doc.setDrawColor(divider);
+      doc.line(startX, y, endX, y);
+      y += 10;
+    };
+
+    const addFooter = () => {
+      const pageNumber = doc.getNumberOfPages();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const footerY = pageHeight - 10;
+
+      doc.setDrawColor(divider);
+      doc.line(startX, footerY - 4, endX, footerY - 4);
+      doc.setFontSize(9);
+      doc.setTextColor(muted);
+      doc.text(`Dibuat: ${formattedDate}`, startX, footerY);
+      doc.text(`Halaman ${pageNumber}`, pageWidth / 2, footerY, {
+        align: "center",
+      });
+      doc.text("© 2025 UMKM Tools", endX, footerY, { align: "right" });
+    };
+
+    // MULAI ISI PDF
+    addHeader();
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
@@ -64,7 +89,6 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
     doc.text("Laporan otomatis berdasarkan data simulasi terakhir.", startX, y);
     y += 12;
 
-    // 🔖 Fungsi bantu
     const sectionTitle = (title: string) => {
       checkPage(20);
       doc.setFillColor(sectionBg);
@@ -79,36 +103,42 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
     const fieldLine = (
       label: string,
       value: string | number,
-      isHighlight = false
+      isHighlight = false,
+      isBoldLabel = false
     ) => {
       checkPage(10);
+
       if (isHighlight) {
         doc.setFillColor(highlightBg);
         doc.rect(startX - 2, y - 4, 172, 8, "F");
       }
 
+      // Label kiri
+      doc.setFont("helvetica", isBoldLabel ? "bold" : "normal");
       doc.setFontSize(10);
-      doc.setTextColor(muted);
+      doc.setTextColor(text);
       doc.text(label, startX, y);
 
-      doc.setDrawColor("#e0e0e0");
-      doc.line(startX, y + 1.5, endX - 15, y + 1.5);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(isHighlight ? "#0040cc" : highlight);
+      // Nilai kanan
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(highlight);
       doc.text(String(value || "—"), endX - 10, y, { align: "right" });
 
-      doc.setFont("helvetica", "normal");
+      // 🔹 Garis pemisah halus antar baris
+      doc.setDrawColor(divider);
+      doc.setLineWidth(0.1);
+      doc.line(startX, y + 2.5, endX - 10, y + 2.5);
+
       y += 8;
     };
 
-    // 📍 Bagian 1 - Identitas
+    // Bagian 1 - Identitas
     sectionTitle("1. Identitas");
-    fieldLine("Nama Usaha", nilai.bizName || "—");
+    fieldLine("Nama Usaha", nilai.bizName || "—", false, true);
     y += 4;
 
-    // 📍 Bagian 2 - Modal Awal
+    // Bagian 2 - Modal Awal
     sectionTitle("2. Modal Awal");
     if (nilai.capitalItems?.length) {
       nilai.capitalItems.forEach((m) => {
@@ -119,7 +149,7 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
     }
     y += 4;
 
-    // 📍 Bagian 3 - Biaya Bulanan
+    // Bagian 3 - Biaya Bulanan
     sectionTitle("3. Biaya Bulanan");
     if (nilai.opexItems?.length) {
       nilai.opexItems.forEach((b) => {
@@ -130,7 +160,7 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
     }
     y += 4;
 
-    // 📍 Bagian 4 - HPP
+    // Bagian 4 - HPP
     sectionTitle("4. HPP");
     const hppItems =
       nilai.hppLengkap && nilai.hppLengkap.length > 0
@@ -152,14 +182,14 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
     }
     y += 4;
 
-    // 📍 Bagian 5 - Harga & Target
+    // Bagian 5 - Harga & Target
     sectionTitle("5. Harga & Target");
     fieldLine("Harga jual", formatRupiah(nilai.price || 0));
     fieldLine("Target per hari", `${nilai.targetPerDay || 0} unit`);
     fieldLine("Hari jual per bulan", `${nilai.daysPerMonth || 0} hari`);
     y += 4;
 
-    // 📍 Bagian 6 - Ringkasan Usaha
+    // Bagian 6 - Ringkasan Usaha
     sectionTitle("6. Ringkasan Usaha");
     fieldLine("Omzet / bulan", formatRupiah(hasil.omzetBulanan));
     fieldLine("Produksi / bulan", formatRupiah(hasil.biayaProduksiBulanan));
@@ -182,17 +212,7 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
       true
     );
 
-    // 📍 Footer
-    checkPage(20);
-    y += 10;
-    doc.setDrawColor(divider);
-    doc.line(startX, y, endX, y);
-    y += 6;
-    doc.setFontSize(9);
-    doc.setTextColor(muted);
-    doc.text(`Dibuat: ${formattedDate}`, startX, y);
-    doc.text("© 2025 UMKM Tools", endX, y, { align: "right" });
-
+    addFooter();
     doc.save(`${nilai.bizName || "ringkasan-usaha"}.pdf`);
   };
 

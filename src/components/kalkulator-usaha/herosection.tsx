@@ -4,7 +4,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
-
+import { InstallPromptButton } from "../buttoninstall";
 export function HeroSection() {
   const scrollToCalculator = React.useCallback(() => {
     document.getElementById("wizard")?.scrollIntoView({ behavior: "smooth" });
@@ -45,6 +45,7 @@ export function HeroSection() {
             <ChevronDown className="h-5 w-5" />
             Mulai Sekarang
           </Button>
+          <InstallPromptButton />
         </div>
       </div>
     </section>

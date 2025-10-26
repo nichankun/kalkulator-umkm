@@ -4,7 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/providertema";
 import { ThemeToggle } from "@/components/toggletema";
-
+import { RegisterSW } from "./register-sw";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
   description:
     "Platform gratis untuk membantu pelaku UMKM menghitung modal awal, biaya produksi, dan laba bersih secara cepat dan praktis.",
   metadataBase: new URL("https://kalkulatorumkm.id"),
+  manifest: "/manifest.webmanifest",
+
   icons: {
     icon: "/favicon.ico",
     apple: "/apple-touch-icon.png",
@@ -62,6 +64,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://kalkulatorumkm.id",
   },
+};
+export const viewport = {
+  themeColor: "#3b82f6",
 };
 
 export default function RootLayout({
@@ -112,6 +117,9 @@ export default function RootLayout({
           <div className="fixed top-6 right-6 z-50">
             <ThemeToggle />
           </div>
+
+          {/* 🧠 PWA service worker aktif */}
+          <RegisterSW />
         </ThemeProvider>
       </body>
     </html>
