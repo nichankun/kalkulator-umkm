@@ -45,7 +45,7 @@ export function HeroSection() {
             <ChevronDown className="h-5 w-5" />
             Mulai Sekarang
           </Button>
-          <div className="mt-6">
+          <div className="pt-8">
             <InstallPromptButton />
           </div>
         </div>
