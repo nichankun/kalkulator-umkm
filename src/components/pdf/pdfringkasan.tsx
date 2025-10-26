@@ -40,13 +40,12 @@ export function PDFRingkasan({ nilai }: PDFRingkasanProps) {
       timeStyle: "short",
     });
 
-    let pageCount = 1;
+    // ✅ pageCount dihapus karena nggak dipakai
 
     const checkPage = (extraSpace = 12) => {
       if (y + extraSpace > bottomLimit) {
         addFooter();
         doc.addPage();
-        pageCount++;
         y = 25;
         addHeader();
       }
